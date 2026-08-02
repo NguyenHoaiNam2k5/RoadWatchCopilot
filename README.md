@@ -5,6 +5,13 @@ Template chính thức cho học viên **VinUni AI20K Build Phase** — cung c�
 
 > 📖 **Technical Guidebook:** [phoenix.note.transformerlabs.ai/technical-book](https://phoenix.note.transformerlabs.ai/technical-book)
 
+## 🗄️ Lưu trữ Dữ liệu lớn (Data, Models, Video)
+
+⚠️ **LƯU Ý QUAN TRỌNG CHO TEAM:**
+Toàn bộ các file dung lượng lớn như Data, Models (weights) và Video test vui lòng **KHÔNG** push lên GitHub để tránh làm nặng repo. Hãy upload toàn bộ vào thư mục Google Drive dùng chung của dự án theo đường link dưới đây:
+
+👉 **[Thư mục Google Drive Dự Án (Data, Models, Video)](https://drive.google.com/drive/folders/101hWUR17bBsLCQosFhrpfXcMemkzBFgk?usp=drive_link)**
+
 ## 🎯 Template này dùng để làm gì?
 
 Khi tham gia AI20K Build Phase, mỗi đội cần xây dựng một AI Agent hoàn chỉnh — từ kiến trúc, code, test, đến deploy. Thay vì bắt đầu từ con số không, template này cung cấp:
@@ -135,15 +142,15 @@ uvicorn src.main:app --reload --port 8000
 
 | # | Deliverable | File vị trí | Template có sẵn |
 |---|-------------|-------------|:---:|
-| 1 | Source Code | `src/` | ✅ |
-| 2 | README.md | `README_boilerplate.md` → copy thành `README.md` | ✅ |
-| 3 | Architecture Diagram | `docs/architecture_diagram.md` | ✅ |
+| 1 | Source Code | `edge_agent/`, `training/`, `web_demo/` | ✅ |
+| 2 | README.md | [README.md](README.md) (Boilerplate cũ ở `docs/archive/`) | ✅ |
+| 3 | Architecture Diagram | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | ✅ |
 | 4 | AI Logs | LangSmith (3 env vars) + Auto AI Usage Logging | ✅ |
 | 5 | Live URL | Deploy lên Render/Vercel | ⚡ CI/CD sẵn |
 | 6 | Video Demo | `presentation/` | 📝 |
 | 7 | Pitch Deck | `presentation/` | 📝 |
-| 8 | Development Journal | `JOURNAL.md` | ✅ |
-| 9 | Worklog | `WORKLOG.md` | ✅ |
+| 8 | Development Journal | [docs/JOURNAL.md](docs/JOURNAL.md) | ✅ |
+| 9 | Worklog | [docs/WORKLOG.md](docs/WORKLOG.md) | ✅ |
 | 10 | Evaluation Evidence | `eval/` | 📝 |
 
 ## 🛠 Tech Stack

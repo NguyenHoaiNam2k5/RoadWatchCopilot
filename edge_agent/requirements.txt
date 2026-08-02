@@ -1,0 +1,6 @@
+# Edge Agent Requirements
+onnxruntime
+numpy
+opencv-python-headless
+pydantic
+requests

@@ -1,19 +1,26 @@
-.PHONY: run test lint format typecheck check clean
+.PHONY: run run-demo train test lint format typecheck check clean
 
-run:
-	uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+run-demo:
+	docker compose up --build
+
+train:
+	@echo "Chạy script huấn luyện..."
+	cd training && python scripts/train.py
+
+run-backend:
+	cd web_demo/backend && uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
 
 test:
-	pytest tests/ -v
+	pytest web_demo/backend/tests/ -v
 
 lint:
-	ruff check src/ tests/
+	ruff check web_demo/backend/src/ web_demo/backend/tests/
 
 format:
-	ruff format src/ tests/
+	ruff format web_demo/backend/src/ web_demo/backend/tests/
 
 typecheck:
-	mypy src/
+	mypy web_demo/backend/src/
 
 check: lint format test
 
