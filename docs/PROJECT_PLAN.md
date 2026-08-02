@@ -5,10 +5,6 @@ Lộ trình phát triển dự án được chia thành các phiên bản (Versi
 ```mermaid
 mindmap
   root((RoadWatch<br/>Roadmap))
-    Phase 0 - Research
-      Tech Stack Selection
-        Đánh giá các Model AI (YOLO vs MobileNet...)
-        Lựa chọn thư viện xử lý ảnh & TTS
     MVP - Sprint 2 Ngày
       Module 1: Nhận diện vật thể
         Dựng luồng Camera/Video
@@ -61,7 +57,6 @@ Mô hình AI chỉ thông minh bằng chính dữ liệu dạy nó.
 ---
 
 ### 📋 Checklist Thực thi MVP 2 Ngày (Module 1 - Cốt lõi)
-- [ ] **Task 0 (R&D):** Đánh giá và chốt danh sách công nghệ (Model AI, Thư viện xử lý ảnh, Framework Web).
 - [ ] Khởi tạo thư mục `edge_agent`.
 - [ ] Viết script xử lý ảnh để đọc luồng video từ webcam hoặc file `.mp4`.
 - [ ] Tích hợp mô hình AI đã chọn vào hệ thống để chạy phân tích.
