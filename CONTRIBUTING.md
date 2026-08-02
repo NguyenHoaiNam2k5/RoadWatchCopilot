@@ -38,6 +38,12 @@ Team sử dụng chuẩn **Conventional Commits** kèm theo tiền tố thư m�
 - `fix(web): lỗi tràn viền dashboard`
 - `docs(core): update tài liệu API`
 
+**Quy tắc đánh dấu Version (Bắt buộc):**
+Mỗi lần kết thúc một phiên làm việc hoặc chạy thử code (dù **thành công hay thất bại**), bạn bắt buộc phải commit và ghi kèm version tăng dần tính từ `v1` ở cuối commit message. Việc này giúp team theo dõi được quá trình fix bug tốn bao nhiêu lần thử.
+- *Ví dụ hoàn thành:* `feat(edge): tích hợp xong YOLOv8 - v1`
+- *Ví dụ thất bại (lưu tạm):* `fix(edge): đang debug lỗi load model ONNX - v2`
+- *Ví dụ sửa lại:* `fix(edge): sửa thành công lỗi model ONNX - v3`
+
 ### 3. Bảo mật thông tin nhạy cảm
 > [!WARNING]
 > **Tuyệt đối không bao giờ** commit file `.env` lên GitHub (đặc biệt là các file chứa LangSmith API Key, OpenAI Key, v.v.).
