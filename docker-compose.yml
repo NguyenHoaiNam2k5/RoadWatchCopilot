@@ -3,7 +3,7 @@ version: "3.8"
 services:
   backend:
     build:
-      context: .
+      context: web_demo/backend
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
@@ -17,3 +17,25 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+
+  frontend:
+    build:
+      context: web_demo/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  edge_agent:
+    build:
+      context: edge_agent
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    volumes:
+      - ./edge_agent/models:/app/models
+    depends_on:
+      - backend
+    restart: unless-stopped

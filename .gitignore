@@ -58,3 +58,10 @@ out/
 # AI logs — tracked structure, ignored content
 .ai-log/*.jsonl
 .ai-log/archive/
+
+# Large Files (Models, Videos, Data)
+*.pt
+*.onnx
+*.mp4
+*.avi
+
