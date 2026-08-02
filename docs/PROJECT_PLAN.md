@@ -5,22 +5,22 @@ Lộ trình phát triển dự án được chia thành các phiên bản (Versi
 ```mermaid
 mindmap
   root((RoadWatch<br/>Roadmap))
-    MVP (Sprint 2 Ngày)
+    MVP - Sprint 2 Ngày
       Module 1: Nhận diện vật thể
-        Dựng luồng Camera/Video (OpenCV)
-        Chạy model AI (YOLOv8)
+        Dựng luồng Camera/Video - OpenCV
+        Chạy model AI - YOLOv8
         Bắt chính xác Ô tô, Xe máy, Người
         Show kết quả mượt mà lên Web
-    Version 2 (Tương lai gần)
+    Version 2 - Tương lai gần
       Module 4: Đo khoảng cách
         Ước lượng chiều sâu qua Tọa độ
-        Tính toán rủi ro va chạm (TTC)
-      Module 3: Giọng nói (TTS)
+        Tính toán rủi ro va chạm - TTC
+      Module 3: Giọng nói - TTS
         Cài đặt Piper TTS
         Phát âm thanh cảnh báo bằng Tiếng Việt
-    Version 3 (Nâng cao)
+    Version 3 - Nâng cao
       Module 6: Dự đoán quỹ đạo
-        Chạy thuật toán Tracking (ByteTrack)
+        Chạy thuật toán Tracking - ByteTrack
         Giải quyết bài toán xe cắt ngang bị khuất
       Module 2 & 5: Xử lý Biển báo
         Detect vị trí biển báo
