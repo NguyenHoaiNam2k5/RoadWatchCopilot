@@ -25,6 +25,9 @@ mindmap
       Module 2 & 5: Xử lý Biển báo
         Detect vị trí biển báo
         Phân loại và đọc ý nghĩa biển báo
+      Module 7: Cảnh báo Lệch làn - LDW
+        Nhận diện vạch kẻ đường - OpenCV
+        Cảnh báo khi xe có dấu hiệu đè vạch
 ```
 
 ---
