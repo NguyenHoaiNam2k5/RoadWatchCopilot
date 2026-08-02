@@ -1,37 +1,35 @@
-# 🗺️ Kế Hoạch Thực Hiện MVP (Sprint 2 Ngày)
+# 🗺️ Kế Hoạch Thực Hiện (Product Roadmap)
 
-Dưới đây là sơ đồ tư duy phân bổ các module chức năng cốt lõi (dựa trên danh sách yêu cầu) để team có thể ra mắt phiên bản MVP đầu tiên chỉ trong 1-2 ngày tới.
+Lộ trình phát triển dự án được chia thành các phiên bản (Version) rành mạch. **Phiên bản MVP (2 ngày tới) sẽ dồn toàn lực 100% để làm thật tốt Module 1 (Nhận diện vật thể)**. Tất cả các tính năng khác sẽ được đưa vào các phiên bản tiếp theo để đảm bảo tiến độ không bị chậm trễ.
 
 ```mermaid
 mindmap
-  root((RoadWatch<br/>MVP 2 Ngày))
-    Ngày 1: Perception (Thị Giác Máy Tính)
-      1. Nhận diện vật thể
-        Sử dụng YOLOv8
-        Detect ô tô, xe máy, người
-      5. Nhận diện biển báo
-        Detect vị trí biển báo giao thông
-      2. Đọc biển báo
-        Phân loại biển báo (Tốc độ, Cấm)
-      4. Đo khoảng cách
-        Ước lượng khoảng cách từ BBox
-        Tính toán nguy cơ va chạm (TTC)
-    Ngày 2: Logic & Action (Xử lý & Cảnh báo)
-      6. Dự đoán quỹ đạo (Khuất tầm nhìn)
-        Theo dõi xe ô tô cắt ngang
-        Ngoại suy hướng đi khi bị che khuất
-      3. Piper TTS Tiếng Việt
-        Tích hợp thư viện Piper offline
-        Phát cảnh báo giọng nói tự nhiên
-      Tích Hợp Hệ Thống
-        Đẩy dữ liệu qua WebSockets
-        Hiển thị lên Web Dashboard HUD
+  root((RoadWatch<br/>Roadmap))
+    MVP (Sprint 2 Ngày)
+      Module 1: Nhận diện vật thể
+        Dựng luồng Camera/Video (OpenCV)
+        Chạy model AI (YOLOv8)
+        Bắt chính xác Ô tô, Xe máy, Người
+        Show kết quả mượt mà lên Web
+    Version 2 (Tương lai gần)
+      Module 4: Đo khoảng cách
+        Ước lượng chiều sâu qua Tọa độ
+        Tính toán rủi ro va chạm (TTC)
+      Module 3: Giọng nói (TTS)
+        Cài đặt Piper TTS
+        Phát âm thanh cảnh báo bằng Tiếng Việt
+    Version 3 (Nâng cao)
+      Module 6: Dự đoán quỹ đạo
+        Chạy thuật toán Tracking (ByteTrack)
+        Giải quyết bài toán xe cắt ngang bị khuất
+      Module 2 & 5: Xử lý Biển báo
+        Detect vị trí biển báo
+        Phân loại và đọc ý nghĩa biển báo
 ```
 
-### 📋 Danh sách Module cần thực hiện (Checklist)
-- [ ] **1. Nhận diện vật thể:** Tích hợp YOLOv8 chạy trên ONNX Runtime.
-- [ ] **2. Đọc biển báo:** Sử dụng OCR hoặc model classification nhỏ để đọc số/ý nghĩa biển báo.
-- [ ] **3. Piper TTS cảnh báo tiếng Việt:** Viết hàm nhận text và phát ra loa máy tính.
-- [ ] **4. Đo khoảng cách:** Dùng thuật toán tam giác đồng dạng (camera calibration) hoặc Depth heuristic.
-- [ ] **5. Nhận diện biển báo:** Train thêm class biển báo vào YOLO.
-- [ ] **6. Dự đoán xe ô tô cắt ngang bị khuất:** Dùng ByteTrack kết hợp Kalman Filter để giữ track ID và dự đoán vận tốc/hướng đi ngay cả khi xe mất hình trong vài frame.
+### 📋 Checklist Thực thi MVP 2 Ngày (Module 1)
+- [ ] Khởi tạo thư mục `edge_agent`.
+- [ ] Viết script OpenCV đọc luồng video từ webcam hoặc file `.mp4`.
+- [ ] Tải mô hình YOLOv8 chuẩn và tích hợp vào code bằng ONNX Runtime.
+- [ ] Vẽ các ô vuông (Bounding Box) bao quanh các xe và người nhận diện được trên mỗi khung hình.
+- [ ] (Tùy chọn) Truyền khung hình đã vẽ lên giao diện Web Dashboard bằng WebSockets để demo.
