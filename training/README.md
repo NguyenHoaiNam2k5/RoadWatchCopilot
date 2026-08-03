@@ -1,7 +1,7 @@
 # 🧠 AI Training Pipeline
 
 Thư mục này chứa toàn bộ quy trình xử lý dữ liệu và huấn luyện (training) các mô hình AI phục vụ dự án (YOLOv8-nano). 
-**Lưu ý:** Thư mục này hoạt động hoàn toàn độc lập và tách biệt khỏi môi trường chạy thực tế (Inference) của thiết bị biên.
+**Lưu ý:** Thư mục này hoạt động hoàn toàn độc lập và tách biệt khỏi môi trường chạy thực tế (Inference) của Jetson Orin Nano.
 
 ## 🗄️ Quản lý Dữ liệu (Dataset)
 Vì dataset chứa hàng ngàn hình ảnh có dung lượng rất lớn, chúng ta **tuyệt đối không push** lên GitHub.

@@ -1,6 +1,6 @@
 # 🚗 RoadWatch Copilot
 
-Trợ lý cảnh báo ADAS đa phương thức hoạt động 100% offline trên thiết bị biên (Edge Device). Hệ thống phân tích luồng video thời gian thực, tổng hợp ngữ cảnh rủi ro (va chạm, lệch làn, tốc độ) và phát cảnh báo giọng nói tiếng Việt tự nhiên, chính xác vị trí.
+Trợ lý cảnh báo ADAS đa phương thức hoạt động 100% offline trên thiết bị biên (Jetson Orin Nano). Hệ thống phân tích luồng video thời gian thực, tổng hợp ngữ cảnh rủi ro (va chạm, lệch làn, tốc độ) và phát cảnh báo giọng nói tiếng Việt tự nhiên, chính xác vị trí.
 
 👉 **[Tài liệu chi tiết: Project Brief & PRD](docs/PROJECT_BRIEF.md)**
 

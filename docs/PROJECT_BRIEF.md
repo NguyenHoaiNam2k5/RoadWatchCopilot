@@ -2,12 +2,12 @@
 
 ## 1. Tóm tắt Dự án (Executive Summary)
 - **Vấn đề cốt lõi:** Giao thông hỗn hợp phức tạp tại Việt Nam đòi hỏi tài xế xử lý nhiều thông tin cùng lúc. Các hệ thống ADAS hiện tại thường gây nhiễu bằng âm thanh "bíp" rời rạc, làm tăng tải nhận thức (alert fatigue) và dễ mất kết nối khi phụ thuộc Cloud.
-- **Giải pháp (RoadWatch Copilot):** Trợ lý cảnh báo ADAS đa phương thức hoạt động 100% offline trên thiết bị biên (Edge Device). Hệ thống phân tích luồng video thời gian thực, tổng hợp ngữ cảnh rủi ro (va chạm, lệch làn, tốc độ) và phát **cảnh báo giọng nói tiếng Việt tự nhiên, chính xác vị trí** (VD: *"Xe máy cắt ngang bên phải, giảm tốc"*). 
+- **Giải pháp (RoadWatch Copilot):** Trợ lý cảnh báo ADAS đa phương thức hoạt động 100% offline trên thiết bị biên (Jetson Orin Nano). Hệ thống phân tích luồng video thời gian thực, tổng hợp ngữ cảnh rủi ro (va chạm, lệch làn, tốc độ) và phát **cảnh báo giọng nói tiếng Việt tự nhiên, chính xác vị trí** (VD: *"Xe máy cắt ngang bên phải, giảm tốc"*). 
 - **Đối tượng:** Tài xế mới, tài xế lái xe công nghệ/đường dài và các hệ thống quản lý đội xe (Fleet Management).
 
 ## 2. Kiến trúc & Công nghệ (Tech Stack)
 - **AI/CV Models:** YOLOv8-nano/YOLOv10-nano (Object), ByteTrack (Tracking), Ultra-Fast Lane Detection, OCR (Traffic Signs).
-- **Inference & Edge:** ONNX Runtime, TensorRT (FP16/INT8), giả lập kiến trúc ARM64 trên GPU/CPU giới hạn.
+- **Inference & Edge:** ONNX Runtime, TensorRT (FP16/INT8), triển khai trên kiến trúc ARM64 của Jetson Orin Nano.
 - **Logic & Cảnh báo:** TTC Estimation, Priority Rule Engine, Piper TTS (Giọng nói Tiếng Việt Offline).
 - **Web Dashboard:** React, TypeScript, Vite (Frontend SPA xử lý Real-time), FastAPI & WebSockets (Backend).
 

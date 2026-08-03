@@ -56,7 +56,7 @@ Mỗi lần kết thúc một phiên làm việc hoặc chạy thử code (dù *
 ## 📌 PHẦN 2: Quy Trình Code & Kiểm Thử
 
 ### 4. Môi trường chuẩn: Ubuntu
-Để đảm bảo tính đồng nhất giữa môi trường dev và thiết bị biên (Edge Device), toàn bộ hệ thống, chức năng, và các script build phải được thiết kế, lập trình và chạy thành công trên nền tảng hệ điều hành **Ubuntu** (hoặc WSL2 trên Windows).
+Để đảm bảo tính đồng nhất giữa môi trường dev và thiết bị biên (Jetson Orin Nano), toàn bộ hệ thống, chức năng, và các script build phải được thiết kế, lập trình và chạy thành công trên nền tảng hệ điều hành **Ubuntu** (hoặc WSL2 trên Windows).
 
 ### 5. Kỷ luật "Code đến đâu - Test đến đó"
 Chất lượng hệ thống được đặt lên hàng đầu. Tuyệt đối không để lại bug sang ngày hôm sau hay đẩy trách nhiệm test cho người khác.

@@ -4,7 +4,7 @@
 ## 1. Tầm nhìn & Phạm vi (Vision & Scope)
 - **Tầm nhìn:** Trở thành "người phụ lái" ảo thấu hiểu ngữ cảnh giao thông Việt Nam, cung cấp thông tin an toàn đúng lúc qua giọng nói, giúp tài xế phản xạ lập tức mà không rời mắt khỏi đường.
 - **Ranh giới an toàn (Guardrails):** Hệ thống chỉ hỗ trợ **nhận thức và cảnh báo**. Tuyệt đối không can thiệp vào vật lý xe (không tự phanh/đánh lái).
-- **Ràng buộc kỹ thuật:** Bắt buộc xử lý Offline 100% (Edge Computing) để đảm bảo độ trễ thấp nhất trong mọi điều kiện hạ tầng mạng.
+- **Ràng buộc kỹ thuật:** Bắt buộc xử lý Offline 100% trên Jetson Orin Nano (Edge Computing) để đảm bảo độ trễ thấp nhất trong mọi điều kiện hạ tầng mạng.
 
 ## 2. Mục tiêu (Goals & MVP)
 **Trong vòng 6 tuần:** Hoàn thành phiên bản MVP phân tích rủi ro từ video camera trước thời gian thực, với luồng xử lý hoàn chỉnh: 
@@ -23,5 +23,5 @@
 - **Là một kỹ sư ADAS**, tôi muốn xem log phân tích của AI (Event Logs, FPS, mAP, Latency) theo thời gian thực trên Web Dashboard để tinh chỉnh thuật toán.
 
 ## 5. Lộ trình Nghiệm thu (Milestones)
-- **Giai đoạn 1 (MVP):** Hoàn thiện Pipeline AI chạy mượt trên CPU/Edge Simulator, tích hợp TTS offline và giao diện Web Dashboard giám sát Real-time.
+- **Giai đoạn 1 (MVP):** Hoàn thiện Pipeline AI chạy mượt trên Jetson Orin Nano, tích hợp TTS offline và giao diện Web Dashboard giám sát Real-time.
 - **Giai đoạn 2 (Scale):** Tối ưu hóa TensorRT, thêm khả năng đánh giá (Evaluation) trên các tệp dữ liệu thời tiết xấu, và hỗ trợ OTA Updates cho quản lý đội xe (Fleet Management).

@@ -1,6 +1,6 @@
 # 📷 Edge Agent (Inference Core)
 
-Đây là thành phần cốt lõi của RoadWatch Copilot, chịu trách nhiệm xử lý thị giác máy tính và phát cảnh báo âm thanh. Module này được thiết kế để chạy 100% offline trên thiết bị biên (Edge Device) như NVIDIA Jetson, Laptop/PC, hoặc mini-PC trên xe.
+Đây là thành phần cốt lõi của RoadWatch Copilot, chịu trách nhiệm xử lý thị giác máy tính và phát cảnh báo âm thanh. Module này được thiết kế để chạy 100% offline trên thiết bị biên Jetson Orin Nano.
 
 ## 🎯 Chức năng chính
 - Xử lý luồng Video/Camera theo thời gian thực (OpenCV).
