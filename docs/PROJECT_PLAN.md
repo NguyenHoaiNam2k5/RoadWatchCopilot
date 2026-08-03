@@ -1,29 +1,29 @@
 # 🗺️ Kế Hoạch Thực Hiện (Product Roadmap)
 
-Lộ trình phát triển dự án được tổ chức theo các Cấp độ (Levels) từ cơ bản đến nâng cao. **Cấp độ 1 (Nhận thức cơ bản) sẽ được ưu tiên phát triển trước**, tạo nền tảng vững chắc cho các tính năng nhận thức và suy luận phức tạp hơn ở các cấp độ tiếp theo.
+Lộ trình phát triển dự án được tổ chức theo các Trụ cột Tính năng (Feature Pillars), trong đó thể hiện rõ sự tiến hóa từ các tính năng cơ bản (Cấp độ 1, 2) lên các tính năng suy luận nâng cao (Cấp độ 3, 4, 5).
 
 ```mermaid
 mindmap
-  root((RoadWatch<br/>Roadmap))
-    Cấp độ 1: Nhận thức cơ bản
-      Nhận diện chướng ngại vật 2D
-      Nhận diện vạch kẻ đường cơ bản
-      Nhận diện vùng cấm/vùng an toàn
-    Cấp độ 2: Đo lường & Trích xuất thông tin
-      Ước lượng chiều sâu qua hình ảnh 2D
-      Đọc biển báo giao thông TSR
-      Cảnh báo va chạm phía trước FCW tĩnh
-    Cấp độ 3: Nhận thức theo thời gian & Động lượng
-      Theo dõi đa mục tiêu thời gian thực
-      Tính toán Thời gian va chạm TTC
-      Nhận diện hành vi Tạt đầu
-    Cấp độ 4: Hợp nhất ngữ cảnh & Lọc nhiễu UX
-      Đàn áp báo động giả
-      Ma trận Ưu tiên Cảnh báo
-      Tạo câu cảnh báo Tiếng Việt động
-    Cấp độ 5: Suy luận Ngữ cảnh Zero-shot
-      Tích hợp SLM cục bộ
-      Thích ứng Môi trường Động
+  root((RoadWatch<br/>Tiến hóa))
+    Thị giác và Chuyển động
+      Cấp 1: Nhận diện vật thể 2D
+        Cấp 2: Ước lượng chiều sâu
+        Cấp 3: Theo dõi đa mục tiêu ByteTrack
+          Cấp 3: Nhận diện hành vi tạt đầu
+    Đánh giá Rủi ro
+      Cấp 2: Cảnh báo va chạm FCW tĩnh
+        Cấp 3: Tính toán Thời gian TTC
+    Nhận thức Hạ tầng
+      Cấp 1: Nhận diện vạch kẻ đường
+      Cấp 1: Nhận diện vùng an toàn
+      Cấp 2: Đọc biển báo giao thông TSR
+    Quyết định và Trải nghiệm
+      Cấp 4: Câu cảnh báo Tiếng Việt động
+      Cấp 4: Ma trận ưu tiên và Lọc nhiễu
+        Cấp 5: Tích hợp SLM Zero-shot
+    Thích ứng Môi trường
+      Ngưỡng tĩnh mặc định
+        Cấp 5: Thích ứng môi trường động
 ```
 
 ---
