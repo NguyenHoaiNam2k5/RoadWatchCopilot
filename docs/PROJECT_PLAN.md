@@ -6,24 +6,24 @@ Lộ trình phát triển dự án được tổ chức theo các Trụ cột T�
 mindmap
   root((RoadWatch<br/>Tiến hóa))
     Thị giác và Chuyển động
-      Cấp 1: Nhận diện vật thể 2D(ưu tiên 5)
-        Cấp 2: Ước lượng chiều sâu(ưu tiên 4)
-        Cấp 3: Theo dõi đa mục tiêu ByteTrack(ưu tiên 4)
-          Cấp 3: Nhận diện hành vi tạt đầu(ưu tiên 3)
+      Cấp 1: Nhận diện vật thể 2D *ưu tiên 5*
+        Cấp 2: Ước lượng chiều sâu *ưu tiên 4*
+        Cấp 3: Theo dõi đa mục tiêu ByteTrack *ưu tiên 4*
+          Cấp 3: Nhận diện hành vi tạt đầu *ưu tiên 3*
     Đánh giá Rủi ro
-      Cấp 2: Cảnh báo va chạm FCW tĩnh(ưu tiên 4)
-        Cấp 3: Tính toán Thời gian TTC(ưu tiên 4)
+      Cấp 2: Cảnh báo va chạm FCW tĩnh *ưu tiên 4*
+        Cấp 3: Tính toán Thời gian TTC *ưu tiên 4*
     Nhận thức Hạ tầng
-      Cấp 1: Nhận diện vạch kẻ đường(ưu tiên 5)
-      Cấp 1: Nhận diện vùng an toàn(ưu tiên 5)
-      Cấp 2: Đọc biển báo giao thông TSR(ưu tiên 3)
+      Cấp 1: Nhận diện vạch kẻ đường *ưu tiên 5*
+      Cấp 1: Nhận diện vùng an toàn *ưu tiên 5*
+      Cấp 2: Đọc biển báo giao thông TSR *ưu tiên 3*
     Quyết định và Trải nghiệm
-      Cấp 4: Câu cảnh báo Tiếng Việt động(ưu tiên 5)
-      Cấp 4: Ma trận ưu tiên và Lọc nhiễu(ưu tiên 5)
-        Cấp 5: Tích hợp SLM Zero-shot(ưu tiên 1)
+      Cấp 4: Câu cảnh báo Tiếng Việt động *ưu tiên 5*
+      Cấp 4: Ma trận ưu tiên và Lọc nhiễu *ưu tiên 5*
+        Cấp 5: Tích hợp SLM Zero-shot *ưu tiên 1*
     Thích ứng Môi trường
       Ngưỡng tĩnh mặc định
-        Cấp 5: Thích ứng môi trường động(ưu tiên 2)
+        Cấp 5: Thích ứng môi trường động *ưu tiên 2*
 ```
 
 ---
