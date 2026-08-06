@@ -1,6 +1,0 @@
-datasets/
-models/
-runs/
-__pycache__/
-*.pyc
-.ipynb_checkpoints/

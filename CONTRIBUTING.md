@@ -74,6 +74,12 @@ Trước khi tạo Pull Request (PR) gộp code cá nhân vào nhánh `develop`,
 > docker compose up --build
 > ```
 
+### 6.1. Quy tắc cấu trúc Docker cho AI Training
+> [!IMPORTANT]
+> Đối với việc phát triển và huấn luyện mô hình trong thư mục `training/`:
+> - **Kiến trúc Modular:** Mỗi bài toán (ví dụ: nhận diện biển báo, phân tích hành vi) phải được tách thành một thư mục con riêng biệt.
+> - **Cách ly môi trường:** Mỗi module **PHẢI CÓ `Dockerfile` và `requirements.txt` độc lập**. Tuyệt đối không dùng chung một Dockerfile khổng lồ ở thư mục gốc để tránh xung đột thư viện. Xem chi tiết tại `training/README.md`.
+
 ---
 
 ## 📌 PHẦN 3: Quản Lý Tài Nguyên & Yêu Cầu BTC

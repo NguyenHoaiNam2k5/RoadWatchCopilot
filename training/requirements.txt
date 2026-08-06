@@ -1,8 +1,0 @@
-# Training Requirements
-torch
-torchvision
-ultralytics
-numpy
-pandas
-matplotlib
-jupyter

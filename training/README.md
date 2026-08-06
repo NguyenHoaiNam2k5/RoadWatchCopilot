@@ -3,6 +3,27 @@
 Thư mục này chứa toàn bộ quy trình xử lý dữ liệu và huấn luyện (training) các mô hình AI phục vụ dự án (YOLOv8-nano). 
 **Lưu ý:** Thư mục này hoạt động hoàn toàn độc lập và tách biệt khỏi môi trường chạy thực tế (Inference) của Jetson Orin Nano.
 
+## 🐳 Kiến trúc Docker cho Training (Modular Architecture)
+Để đảm bảo tính linh hoạt, tránh xung đột thư viện (dependency conflicts) và tối ưu dung lượng khi dự án mở rộng, thư mục `training/` áp dụng quy tắc **mỗi module là một dự án Docker độc lập**.
+
+**Quy tắc bắt buộc:**
+- **KHÔNG** sử dụng chung một `Dockerfile` hay `requirements.txt` ở thư mục gốc `training/` cho tất cả các mô hình.
+- Mỗi bài toán hoặc kiến trúc mô hình phải được đặt trong một thư mục con riêng biệt.
+- **Mỗi thư mục con PHẢI CÓ `Dockerfile` và `requirements.txt` riêng**, chỉ chứa đúng những thư viện cần thiết cho môi trường đó.
+
+**Ví dụ cấu trúc chuẩn:**
+```text
+training/
+├── module_yolov8_traffic/
+│   ├── Dockerfile             <-- Dockerfile riêng cho YOLOv8
+│   ├── requirements.txt       <-- (ultralytics, torch...)
+│   └── train.py
+├── module_face_recognition/
+│   ├── Dockerfile             <-- Dockerfile riêng cho Face Recog
+│   ├── requirements.txt       <-- (opencv, dlib...)
+│   └── train.py
+```
+
 ## 🗄️ Quản lý Dữ liệu (Dataset)
 Vì dataset chứa hàng ngàn hình ảnh có dung lượng rất lớn, chúng ta **tuyệt đối không push** lên GitHub.
 Toàn bộ tập dữ liệu (Images, Labels) được lưu trữ tại:
