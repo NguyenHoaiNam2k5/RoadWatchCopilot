@@ -4,15 +4,14 @@
 
 ---
 
-## [YYYY-MM-DD]
+## 2026-08-08
 
 | Member | Task | Status | Output | Time |
 |--------|------|--------|--------|------|
-| [Tên] | [mô tả task] | ✅ Done | [link/kết quả] | 2h |
-| [Tên] | [mô tả task] | 🔄 WIP | [mô tả tiến độ] | 1.5h |
-| [Tên] | [mô tả task] | ❌ Blocked | [lý do block] | - |
+| Agent | Thiết lập YOLOPv2 Docker Inference | ✅ Done | Dockerfile & scripts | 1h |
+| Agent | Tải video demo & fix lỗi dependency | ✅ Done | /runs_output/ | 0.5h |
 
-**Tổng kết ngày:** [1-2 câu về tiến độ chung]
+**Tổng kết ngày:** Hoàn thiện pipeline chạy inference YOLOPv2 bằng Docker, tự động tải model và nhận diện thành công trên video demo.
 
 ---
 
