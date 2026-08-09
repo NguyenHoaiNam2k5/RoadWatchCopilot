@@ -59,15 +59,15 @@ graph TD
     style TANG4 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#000
     
     %% Định dạng màu sắc cho các node bên trong
-    style Input fill:#f5f5f5,stroke:#9e9e9e,stroke-width:2px
-    style L1_Node fill:#c8e6c9,stroke:#2e7d32
-    style L1_Out fill:#c8e6c9,stroke:#2e7d32
-    style L2_Node fill:#ffe0b2,stroke:#ef6c00
-    style L3_Matrix fill:#e1bee7,stroke:#7b1fa2
-    style L3_FastAlert fill:#ffcdd2,stroke:#c62828,stroke-width:2px
-    style L4_SLM fill:#b3e5fc,stroke:#0288d1
-    style L4_Update fill:#b3e5fc,stroke:#0288d1
-    style L4_TTS fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
+    style Input fill:#f5f5f5,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style L1_Node fill:#c8e6c9,stroke:#2e7d32,color:#000
+    style L1_Out fill:#c8e6c9,stroke:#2e7d32,color:#000
+    style L2_Node fill:#ffe0b2,stroke:#ef6c00,color:#000
+    style L3_Matrix fill:#e1bee7,stroke:#7b1fa2,color:#000
+    style L3_FastAlert fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000
+    style L4_SLM fill:#b3e5fc,stroke:#0288d1,color:#000
+    style L4_Update fill:#b3e5fc,stroke:#0288d1,color:#000
+    style L4_TTS fill:#fff9c4,stroke:#fbc02d,stroke-width:2px,color:#000
     style Speaker fill:#ffcc80,stroke:#e65100,stroke-width:3px,color:#000
 ```
 
