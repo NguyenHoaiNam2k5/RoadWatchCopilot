@@ -1,0 +1,5 @@
+**
+!training/
+!training/module_monocular_depth/
+!training/module_monocular_depth/requirements.txt
+!training/module_monocular_depth/inference.py
