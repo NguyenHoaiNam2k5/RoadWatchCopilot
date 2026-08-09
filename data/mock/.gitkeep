@@ -1,0 +1,2 @@
+# Để trống file .gitkeep này để Git có thể theo dõi cấu trúc thư mục data/mock
+# (Do thư mục data/ đã bị thiết lập ignore toàn bộ nội dung trong file .gitignore)
