@@ -76,7 +76,7 @@ def main():
     output_dir = os.path.join(os.path.dirname(__file__), '../../data/mock')
     os.makedirs(output_dir, exist_ok=True)
     
-    output_file = os.path.join(output_dir, 'scenario_approaching_car.json')
+    output_file = os.path.join(output_dir, 'L1_out_scenario_approaching_car.json')
     
     # Kịch bản tiêu chuẩn ngành (Euro NCAP / ADAS): Mô phỏng 5 giây (150 frames ở 30 fps)
     # Xe bắt đầu ở khoảng cách 60 mét, tiếp cận với tốc độ 10m/s (khoảng 36km/h)
