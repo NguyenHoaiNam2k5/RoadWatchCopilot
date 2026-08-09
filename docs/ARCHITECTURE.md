@@ -7,30 +7,68 @@
 ## Architecture Diagram
 
 ```mermaid
-graph TB
-    subgraph Frontend
-        UI[React/Next.js UI]
+graph TD
+    Input["Camera Input Stream\n(Luồng Dữ liệu Camera Đầu vào)"] --> L1_Node
+
+    subgraph TANG1 ["TẦNG 1: Unified Perception Engine (Động cơ Nhận thức Hợp nhất)"]
+        L1_Node["GPU / TensorRT FP16\nShared Backbone (Mạng xương sống dùng chung)\n+ 3 Heads (3 Nhánh đầu ra tối giản)"]
+        L1_Out["1. Box 2D (Khung nhận diện) & TSR (Nhận diện Biển báo)\n2. Depth Z (Ước lượng Chiều sâu)\n3. Lane Line Geometry (Hình học Vạch kẻ đường)"]
+        L1_Node --> L1_Out
     end
 
-    subgraph Backend[FastAPI Backend]
-        API[API Routes]
-        Agent[LangGraph Agent]
-        LLM[LLM Service]
-        Tools[Agent Tools]
+    %% ===== ĐẦU RA TẦNG 1 =====
+    L1_Out -->|"ĐẦU RA TẦNG 1:\nMảng tọa độ (Arrays), Giá trị Z, Đường cong Lane"| L2_Node
+
+    subgraph TANG2 ["TẦNG 2: Kinematics Engine (Động cơ Động học)"]
+        L2_Node["CPU C++ : Toán học & Vật lý chuyển động\n- ByteTrack (Theo dõi quỹ đạo đa mục tiêu)\n- TTC (Tính thời gian va chạm)\n- Cut-in (Nhận diện hình học tạt đầu)"]
     end
 
-    subgraph Data[Data Layer]
-        DB[(Database)]
-        Vector[Vector Store]
+    %% ===== ĐẦU RA TẦNG 2 =====
+    L2_Node -->|"ĐẦU RA TẦNG 2:\nMa trận Vector (ID xe, Quỹ đạo 3D, TTC, Cờ Tạt đầu)"| L3_Matrix
+
+    subgraph TANG3 ["TẦNG 3: Priority & Decision Matrix (Ma trận Ưu tiên & Quyết định)"]
+        L3_Matrix{"Rule-based\n(Phản xạ cứng dựa trên quy tắc)"}
+        
+        L3_FastAlert["🔴 FCW - Cảnh báo Khẩn cấp (TTC < 1.0s)\nPhát tiếng BÍP tức thì (0ms)\nGửi cờ MUTE (Tắt tiếng) để chặn Tầng 4"]
+        L3_Matrix -- "Báo động Đỏ" --> L3_FastAlert
     end
 
-    UI -->|HTTP/REST| API
-    API --> Agent
-    Agent --> LLM
-    Agent --> Tools
-    Agent --> Vector
-    Tools --> DB
-    API --> DB
+    %% ===== ĐẦU RA TẦNG 3 =====
+    L3_Matrix -->|"ĐẦU RA TẦNG 3:\nGói JSON Ngữ cảnh (Thời tiết, Mật độ, TTC)"| L4_SLM
+
+    subgraph TANG4 ["TẦNG 4: Asynchronous SLM (Mô hình Ngôn ngữ Nhỏ Bất đồng bộ)"]
+        L4_SLM["Background Thread (Luồng chạy ngầm)\nModule Phân tích Ngữ cảnh Động"]
+        
+        L4_Update["Dynamic Thresholding\n(Tính toán & Cập nhật Ngưỡng TTC mới)"]
+        L4_TTS["Phát Tiếng Việt Động\nqua TTS (Chuyển văn bản thành giọng nói)"]
+        
+        L4_SLM -- "Phản hồi Logic" --> L4_Update
+        L4_SLM -- "🟡 Cảnh báo Vàng" --> L4_TTS
+    end
+
+    %% ===== ĐẦU RA TẦNG 4 VÀ HỆ THỐNG VẬT LÝ =====
+    L4_Update -.->|"ĐẦU RA TẦNG 4 (Ngầm):\nTham số Ngưỡng TTC mới"| L3_Matrix
+    
+    L3_FastAlert -->|"Tín hiệu Xung (Beep)"| Speaker(("🔊 HỆ THỐNG LOA\n(Cảnh báo Vật lý)"))
+    L4_TTS -->|"ĐẦU RA ÂM THANH:\nFile Audio Tiếng Việt"| Speaker
+
+    %% Định dạng màu sắc cho từng tầng (Subgraphs)
+    style TANG1 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
+    style TANG2 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
+    style TANG3 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+    style TANG4 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#000
+    
+    %% Định dạng màu sắc cho các node bên trong
+    style Input fill:#f5f5f5,stroke:#9e9e9e,stroke-width:2px
+    style L1_Node fill:#c8e6c9,stroke:#2e7d32
+    style L1_Out fill:#c8e6c9,stroke:#2e7d32
+    style L2_Node fill:#ffe0b2,stroke:#ef6c00
+    style L3_Matrix fill:#e1bee7,stroke:#7b1fa2
+    style L3_FastAlert fill:#ffcdd2,stroke:#c62828,stroke-width:2px
+    style L4_SLM fill:#b3e5fc,stroke:#0288d1
+    style L4_Update fill:#b3e5fc,stroke:#0288d1
+    style L4_TTS fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
+    style Speaker fill:#ffcc80,stroke:#e65100,stroke-width:3px,color:#000
 ```
 
 ## Components
