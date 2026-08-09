@@ -27,11 +27,11 @@ def generate_l2_approaching_scenario(num_frames=150, start_depth=60.0, fps=30):
         if current_depth < 0.1:
             current_depth = 0.1
             
-        # Tính TTC (Time To Collision)
-        ttc = current_depth / relative_speed if relative_speed > 0 else 99.9
+        # Tính TTC (Time To Collision) và làm tròn 2 chữ số
+        ttc = round(current_depth / relative_speed if relative_speed > 0 else 99.9, 2)
         
         # Phân loại mức độ nguy hiểm theo chuẩn ADAS
-        if ttc < 1.0:
+        if ttc <= 1.0:
             hazard_level = "critical"
             trigger_fcw = True
         elif ttc <= 2.5:
@@ -70,7 +70,7 @@ def generate_l2_approaching_scenario(num_frames=150, start_depth=60.0, fps=30):
                     "depth_z": round(current_depth, 2),
                     "kinematics": {
                         "relative_velocity_z": -relative_speed, # Tiến lại gần là số âm
-                        "ttc": round(ttc, 2),
+                        "ttc": ttc,
                         "is_cut_in": False,
                         "hazard_level": hazard_level
                     }

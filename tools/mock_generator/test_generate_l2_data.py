@@ -27,7 +27,7 @@ def test_l2_logic():
         hazard = kinematics["hazard_level"]
         fcw = frame["system_alerts"]["trigger_fcw"]
         
-        if ttc < 1.0:
+        if ttc <= 1.0:
             assert hazard == "critical", f"Lỗi logic: TTC={ttc} nhưng hazard={hazard} (Phải là critical)"
             assert fcw is True, f"Lỗi logic: TTC={ttc} nhưng không kích hoạt FCW cờ"
             fcw_triggered_at_end = True
