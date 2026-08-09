@@ -30,6 +30,18 @@ make run-demo
 
 ---
 
+## 🧠 Kiến trúc Cốt lõi (4-Tier Architecture)
+
+RoadWatch Copilot vận hành dựa trên kiến trúc 4 tầng tối ưu hóa cho thiết bị biên (Edge Device):
+1. **Tầng 1 - Unified Perception Engine:** Xử lý bằng GPU (TensorRT FP16) trích xuất đặc trưng hình ảnh (Box 2D, Depth Z, Lane Line) siêu tốc.
+2. **Tầng 2 - Kinematics Engine:** Xử lý bằng CPU (C++) đa mục tiêu, theo dõi quỹ đạo, định lượng Time-to-Collision (TTC) và Cut-in.
+3. **Tầng 3 - Priority & Decision Matrix:** Rule-based logic cấp thấp đưa ra quyết định cảnh báo khẩn cấp (FCW) tức thì (0ms).
+4. **Tầng 4 - Asynchronous SLM:** Chạy ngầm phi tuyến tính phân tích ngữ cảnh động, cập nhật ngưỡng TTC và phát thanh TTS cảnh báo sớm.
+
+👉 **[Xem chi tiết Thiết kế Kiến trúc](docs/ARCHITECTURE.md)**
+
+---
+
 ## 📁 Cấu trúc dự án
 
 ```text

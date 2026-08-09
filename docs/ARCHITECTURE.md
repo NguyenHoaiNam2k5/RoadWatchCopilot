@@ -71,78 +71,60 @@ graph TD
     style Speaker fill:#ffcc80,stroke:#e65100,stroke-width:3px,color:#000
 ```
 
-## Components
+## Chi tiết Kiến trúc Hệ thống (4 Tầng)
 
-### 1. Frontend (React/Next.js)
-- **Purpose:** [mô tả]
-- **Key Features:** [danh sách]
-- **State Management:** [approach]
+### 1. Nguồn cung cấp Dữ liệu Đầu vào (Data Ingestion Stream)
 
-### 2. Backend (FastAPI)
-- **Purpose:** [mô tả]
-- **API Design:** RESTful
-- **Authentication:** [JWT/None]
+* **Camera Input Stream (Luồng thu nhận tín hiệu quang học):** Đóng vai trò là cảm biến ngoại vi đầu nguồn. Phân hệ này chịu trách nhiệm thu nhận tín hiệu hình ảnh thô (raw frames) và truyền tải vào pipeline xử lý với tần số quét tiêu chuẩn (hoạch định ở mức 30 FPS). Quá trình này duy trì một luồng dữ liệu thời gian thực (real-time data streaming) liên tục, không ngắt quãng.
 
-### 3. AI Agent (LangGraph)
-- **Agent Type:** [ReAct / Plan-and-Execute / Custom]
-- **State:** [mô tả state schema]
-- **Nodes:** [danh sách nodes]
-- **Tools:** [danh sách tools]
-- **Flow:**
+### 2. TẦNG 1: Unified Perception Engine (Phân hệ Nhận thức Thị giác Đa nhiệm)
 
-```mermaid
-graph LR
-    START --> A[Node A]
-    A --> B{Decision}
-    B -->|Yes| C[Node C]
-    B -->|No| D[Node D]
-    C --> E[END]
-    D --> E
-```
+Tầng này vận hành như một module trích xuất đặc trưng không gian (Spatial Feature Extraction Module), chuyên biệt cho việc giải mã và phân tách thông tin hình ảnh thành dữ liệu có cấu trúc.
 
-### 4. Database
-- **Type:** [PostgreSQL / SQLite]
-- **Tables:** [danh sách]
-- **Migrations:** Alembic
+* **Gia tốc Phần cứng (Hardware Acceleration):** Toàn bộ pipeline suy luận được phân luồng trực tiếp xử lý trên GPU. Việc ứng dụng thư viện TensorRT với định dạng độ chính xác bán định (Half-precision floating-point - FP16) giúp tối ưu hóa băng thông bộ nhớ bộ đệm và triệt tiêu độ trễ suy luận (inference latency).
+* **Kiến trúc Mạng Nền tảng Chia sẻ (Shared Backbone Architecture):** Tích hợp duy nhất một bộ mã hóa (Encoder) để trích xuất tập đặc trưng chung (feature maps), khắc phục triệt để điểm nghẽn cổ chai (bottleneck) về VRAM so với việc phân mảnh thành nhiều mô hình CNN đơn nhiệm.
+* **Kiến trúc Ba Nhánh Phân tách (Tri-Head Architecture):** Từ tập đặc trưng nền tảng, kiến trúc phân nhánh thành 3 luồng giải mã (decoders) để thu xuất thông tin:
+  1. *2D Object Detection & TSR:* Định vị tọa độ hộp giới hạn (Bounding Box) của các tác nhân giao thông và phân loại ngữ nghĩa biển báo (Traffic Sign Recognition).
+  2. *Monocular Depth Estimation:* Khởi tạo bản đồ chiều sâu (Depth Map), ước tính tọa độ $Z$ (khoảng cách tương đối) của các Bounding Box.
+  3. *Lane Line Segmentation:* Nội suy cấu trúc hình học của vạch kẻ đường, xuất ra phương trình đường cong mô tả ranh giới làn.
+* **Payload Đầu ra (Data Output):** Dữ liệu được tuần tự hóa thành các định dạng mảng (Tensors/Arrays), bao gồm ma trận tọa độ, vector $Z$, và thông số hình học, để chuyển giao cho Tầng 2. Tầng này được thiết kế thuần túy tĩnh (static analysis), tuyệt đối không bao hàm các thuật toán nội suy chuyển động.
 
-### 5. Vector Store
-- **Type:** [ChromaDB / FAISS / Pinecone]
-- **Embeddings:** [model]
-- **Purpose:** [RAG / similarity search]
+### 3. TẦNG 2: Kinematics Engine (Phân hệ Tính toán Động học)
 
-## Data Flow
+Đảm nhiệm vai trò phân tích chuỗi thời gian (Time-series analysis) và biến đổi không gian. Nhận dữ liệu không gian tĩnh từ Tầng 1 và thiết lập các hệ quy chiếu động học.
 
-1. User gửi request từ Frontend
-2. API route nhận và validate input
-3. Agent xử lý qua LangGraph pipeline
-4. LLM generate response
-5. Tools thực thi actions (nếu cần)
-6. Response trả về Frontend
+* **Xử lý Đa luồng trên CPU (CPU-based Parallel Processing):** Nhằm cô lập hoàn toàn tài nguyên tính toán với mạng Neural, phân hệ này được thực thi thuần túy bằng ngôn ngữ C++ và các thư viện tính toán ma trận (như OpenCV, Eigen), đảm bảo độ trễ ở mức vi giây (microsecond latency).
+* **Các thuật toán cốt lõi:**
+  * *Multi-Object Tracking (ByteTrack):* Thuật toán liên kết dữ liệu (Data Association), gán định danh duy nhất (ID) để nội suy và bám sát quỹ đạo di chuyển (Trajectory) của từng mục tiêu qua chuỗi khung hình liên tiếp.
+  * *TTC Calculation (Định lượng Time-to-Collision):* Giải quyết phương trình động học vi phân $TTC = \frac{Z}{\Delta v_z}$ giữa khoảng cách tương đối ($Z$) và vận tốc tiếp cận ($\Delta v_z$) nhằm lượng hóa rủi ro va chạm trực diện.
+  * *Cut-in Detection (Phân tích Lấn làn):* Tính toán giao cắt hình học giữa vector quỹ đạo phương tiện lân cận và hàm số biên của làn đường để kích hoạt cờ cảnh báo hành vi tạt đầu.
+* **Payload Đầu ra (Data Output):** Kết xuất một Ma trận Trạng thái (State Matrix) toàn diện, chứa các định lượng rủi ro: ID thực thể, Quỹ đạo tọa độ 3D, Giá trị biến thiên TTC, và Cờ Boolean (Cut-in Flag).
 
-## Deployment Architecture
+### 4. TẦNG 3: Priority & Decision Matrix (Ma trận Quyết định & Định tuyến Ưu tiên)
 
-```mermaid
-graph LR
-    subgraph Docker
-        FE[Frontend Container]
-        BE[Backend Container]
-        DB_C[Database Container]
-    end
-    FE --> BE --> DB_C
-```
+Hoạt động như một bộ điều khiển logic khả trình cấp thấp (Low-level Logic Controller), đảm bảo hệ thống phản ứng với các tình huống sinh tồn trong thời gian thực.
 
-## Security
+* **Cơ chế Tiền định (Deterministic Rule-based Mechanism):** Vận hành nghiêm ngặt dựa trên các điều kiện biên (Boundary Conditions) và cây quyết định logic (Logic Trees) được thiết lập sẵn, không phụ thuộc vào suy luận AI để tránh độ trễ không xác định.
+* **Chu trình Xử lý Khẩn cấp (FCW - Forward Collision Warning):** Khi chỉ số rủi ro vượt ngưỡng tới hạn (Ví dụ: $TTC < 1.0\text{s}$), Tầng 3 lập tức thực thi chuỗi ngắt (Interrupt Sequence):
+  1. Khởi chạy tín hiệu âm thanh cảnh báo tần số cao (BEEP) với độ trễ tiệm cận 0ms.
+  2. Kích hoạt cờ trạng thái **MUTE (Ngắt can thiệp)**, tạm đình chỉ quyền truy cập loa của Tầng 4 nhằm ngăn chặn hiện tượng chồng lấn âm thanh (Audio Overlap) gây nhiễu loạn nhận thức người lái.
+* **Payload Đầu ra (Data Output):** Đối với các khung hình phi khẩn cấp, hệ thống đóng gói các tham số vi mô (TTC, biến thiên vận tốc) vào cấu trúc JSON và chuyển tiếp vào Hàng đợi Thông điệp (Message Queue) của Tầng 4.
 
-- API keys stored in `.env` (never commit)
-- Input validation via Pydantic
-- Rate limiting on API endpoints
-- CORS configured for frontend domain
+### 5. TẦNG 4: Asynchronous SLM (Phân hệ Mô hình Ngôn ngữ Bất đồng bộ)
 
-## Design Decisions
+Đóng vai trò là Bộ não Suy luận Ngữ cảnh bậc cao (High-level Contextual Reasoning Engine), xử lý các bài toán thích ứng và ra quyết định phi tuyến tính.
 
-| Decision | Choice | Reason |
-|----------|--------|--------|
-| Framework | FastAPI | Async, auto-docs, type-safe |
-| Agent | LangGraph | Flexible state management |
-| Database | [choice] | [reason] |
-| Frontend | Next.js | [reason] |
+* **Cơ chế Thực thi Bất đồng bộ (Asynchronous Execution):** SLM (Small Language Model) được khởi tạo trong một luồng công việc nền (Background Worker Thread). Quá trình nội suy ngôn ngữ tự nhiên tiêu thụ 1-2 giây nhưng được thiết kế độc lập (Non-blocking), bảo toàn hoàn toàn băng thông duy trì tốc độ khung hình 30 FPS của Tầng 1 và 2.
+* **Module Phân tích Ngữ cảnh Động (Dynamic Contextual Profiling):** Phân tích và trích xuất ngữ nghĩa từ gói JSON do Tầng 3 cung cấp nhằm tái tạo bức tranh toàn cảnh (Ví dụ: Lưu lượng giao thông dày đặc, điều kiện thời tiết khắc nghiệt).
+* **Chu trình Phản hồi Kép (Dual Feedback Loop):**
+  1. *Tham số hóa Ngưỡng động (Dynamic Thresholding):* Tính toán và điều phối lại các siêu tham số (Hyperparameters) về lại Tầng 3 (Data Pipeline ẩn). Ví dụ: SLM chủ động tăng biên độ cảnh báo rủi ro TTC từ 1.0s lên 1.5s khi suy luận được hệ số ma sát đường bộ giảm do mưa.
+  2. *Cảnh báo Ngữ nghĩa (Semantic Alerting):* Khi phát hiện rủi ro tiệm cận (Báo động Vàng), SLM sinh ra các chỉ thị bằng ngôn ngữ tự nhiên và chuyển giao qua module Text-to-Speech (TTS), tuy nhiên luôn vận hành dưới sự ủy quyền ưu tiên của cờ MUTE từ Tầng 3.
+
+### 6. Giao diện Đầu ra Vật lý (Physical Output Interface / Actuator)
+
+Hệ thống Loa (Speaker System) là thiết bị ngoại vi cuối cùng, đóng vai trò giao diện tương tác Người - Máy (Human-Machine Interface - HMI).
+
+* **Quản lý Định tuyến Âm thanh (Audio Routing Management):** Bộ điều khiển xử lý 2 dải tín hiệu độc lập:
+  * *Tín hiệu Xung (Impulse Signal):* Kích hoạt trực tiếp từ Tầng 3, đòi hỏi băng thông ưu tiên tuyệt đối, tốc độ phản hồi tính bằng mili-giây, mang tính chất cưỡng chế phản xạ.
+  * *Tín hiệu Audio Phổ rộng:* Chuỗi âm thanh TTS định dạng ngôn ngữ từ Tầng 4, mang tính chất khuyến nghị và cảnh báo sớm. Giao thức điều khiển của Tầng 3 đảm bảo không bao giờ xảy ra xung đột cấp phát tài nguyên (Resource Collision) giữa hai dải tín hiệu này.
+
