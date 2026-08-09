@@ -78,13 +78,15 @@ def main():
     
     output_file = os.path.join(output_dir, 'scenario_approaching_car.json')
     
-    # Kịch bản: Mô phỏng 2 giây (60 frames ở 30 fps), xe bắt đầu ở khoảng cách 30 mét
-    data = generate_approaching_car_scenario(num_frames=60, start_depth=30.0, fps=30)
+    # Kịch bản tiêu chuẩn ngành (Euro NCAP / ADAS): Mô phỏng 5 giây (150 frames ở 30 fps)
+    # Xe bắt đầu ở khoảng cách 60 mét, tiếp cận với tốc độ 10m/s (khoảng 36km/h)
+    # Sau 5 giây, khoảng cách sẽ còn 10 mét (kích hoạt báo động)
+    data = generate_approaching_car_scenario(num_frames=150, start_depth=60.0, fps=30)
     
     with open(output_file, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         
-    print(f"✅ Đã tạo thành công dữ liệu mock (Kịch bản tiến lại gần) tại: {output_file}")
+    print(f"✅ Đã tạo thành công dữ liệu mock (Kịch bản 5 giây) tại: {output_file}")
     print(f"✅ Tổng số frame mô phỏng: {len(data)}")
 
 if __name__ == "__main__":

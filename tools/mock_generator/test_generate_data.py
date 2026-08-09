@@ -4,10 +4,10 @@ from generate_data import generate_approaching_car_scenario
 
 def test_approaching_logic():
     print("Bắt đầu chạy Test Case kiểm tra Dữ liệu Mock...")
-    # Tạo 30 frame với khoảng cách bắt đầu là 30 mét
-    data = generate_approaching_car_scenario(num_frames=30, start_depth=30.0)
+    # Tạo 150 frame (5 giây) với khoảng cách bắt đầu là 60 mét
+    data = generate_approaching_car_scenario(num_frames=150, start_depth=60.0)
     
-    assert len(data) == 30, "Lỗi: Số lượng frame không khớp"
+    assert len(data) == 150, "Lỗi: Số lượng frame không khớp"
     
     prev_z = float('inf')
     prev_bbox_area = 0
