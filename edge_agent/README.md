@@ -35,3 +35,16 @@ python main.py --source test_video.mp4
 # Chạy thực tế bằng Camera máy tính (ID: 0)
 python main.py --source 0
 ```
+
+### 4. Chạy IoU Data Association (Tầng 1 → Tầng 2)
+
+Đọc chuỗi frame đầu ra Tầng 1 và gán `track_id` bằng class-aware IoU matching:
+
+```bash
+python -m edge_agent.src.iou_tracker \
+  --input data/mock/L1_out_scenario_approaching_car.json \
+  --output data/mock/L1_out_scenario_approaching_car_tracked.json \
+  --iou-threshold 0.5
+```
+
+Output giữ nguyên metadata, ngữ cảnh, làn đường và thay `objects` bằng `tracked_objects`.
