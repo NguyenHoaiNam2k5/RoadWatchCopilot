@@ -34,17 +34,6 @@ class RawObjectDetection(BaseModel):
     bbox: List[float]  # [x1, y1, x2, y2]
     depth_z: float = Field(ge=0.0)
 
-class AssociatedObject(RawObjectDetection):
-    """Detection đã được liên kết qua các frame, trước bước tính động học."""
-    track_id: int = Field(ge=1)
-
-class TrackingOutput(BaseModel):
-    """Đầu ra trung gian của Data Association tại đầu vào Tầng 2."""
-    frame_metadata: FrameMetadata
-    scene_understanding: SceneUnderstanding
-    tracked_objects: List[AssociatedObject]
-    lanes: Lanes
-
 class Layer1_PerceptionOutput(BaseModel):
     """Đầu ra của Tầng 1 (YOLO + Depth + Lane) - Truyền xuống Tầng 2"""
     frame_metadata: FrameMetadata
@@ -56,6 +45,10 @@ class Layer1_PerceptionOutput(BaseModel):
 # ==========================================
 # TẦNG 2: KINEMATICS OUTPUT (Động học)
 # ==========================================
+
+class AssociatedObject(RawObjectDetection):
+    """Detection đã có track_id, là kết quả Data Association ở đầu Tầng 2."""
+    track_id: int = Field(ge=1)
 
 class KinematicsState(BaseModel):
     relative_velocity_z: float # m/s (Âm = tiến lại gần)

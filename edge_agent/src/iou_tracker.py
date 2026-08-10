@@ -13,7 +13,6 @@ from edge_agent.src.contracts import (
     AssociatedObject,
     Layer1_PerceptionOutput,
     RawObjectDetection,
-    TrackingOutput,
 )
 
 BoundingBox = tuple[float, float, float, float]
@@ -113,7 +112,7 @@ class IoUTracker:
         self.next_track_id = 1
         self.active_tracks = []
 
-    def update(self, objects: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    def update(self, objects: Sequence[Mapping[str, Any]]) -> list[AssociatedObject]:
         """Associate one frame of detections and return objects carrying track IDs."""
         detections = [_normalize_detection(detection) for detection in objects]
         iou_matrix = build_class_aware_iou_matrix(self.active_tracks, detections)
@@ -138,7 +137,7 @@ class IoUTracker:
             used_detections.add(detection_index)
             matched_track_ids[detection_index] = self.active_tracks[track_index].track_id
 
-        tracked_objects: list[dict[str, Any]] = []
+        tracked_objects: list[AssociatedObject] = []
         next_active_tracks: list[ActiveTrack] = []
         for detection_index, detection in enumerate(detections):
             track_id = matched_track_ids.get(detection_index)
@@ -147,8 +146,7 @@ class IoUTracker:
                 self.next_track_id += 1
 
             associated = AssociatedObject(track_id=track_id, **detection)
-            tracked_object = _model_to_dict(associated)
-            tracked_objects.append(tracked_object)
+            tracked_objects.append(associated)
             next_active_tracks.append(
                 ActiveTrack(
                     track_id=track_id,
@@ -175,14 +173,16 @@ def track_frames(frames: Sequence[Mapping[str, Any]], iou_threshold: float = 0.5
             raise ValueError("frames must be ordered by strictly increasing frame_id")
         previous_frame_id = frame_id
 
-        tracked_objects = tracker.update(_model_to_dict(layer1_frame)["objects"])
-        tracking_output = TrackingOutput(
-            frame_metadata=layer1_frame.frame_metadata,
-            scene_understanding=layer1_frame.scene_understanding,
-            tracked_objects=tracked_objects,
-            lanes=layer1_frame.lanes,
+        layer1_payload = _model_to_dict(layer1_frame)
+        tracked_objects = tracker.update(layer1_payload["objects"])
+        output_frames.append(
+            {
+                "frame_metadata": layer1_payload["frame_metadata"],
+                "scene_understanding": layer1_payload["scene_understanding"],
+                "tracked_objects": [_model_to_dict(obj) for obj in tracked_objects],
+                "lanes": layer1_payload["lanes"],
+            }
         )
-        output_frames.append(_model_to_dict(tracking_output))
 
     return output_frames
 

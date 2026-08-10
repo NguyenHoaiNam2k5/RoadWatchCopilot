@@ -2,6 +2,7 @@ import math
 
 import pytest
 
+from edge_agent.src.contracts import AssociatedObject
 from edge_agent.src.iou_tracker import IoUTracker, calculate_iou, track_frames, validate_bbox
 from tools.mock_generator.generate_data import generate_approaching_car_scenario
 
@@ -41,8 +42,8 @@ def test_iou_threshold_is_strictly_greater_than_half() -> None:
     first = tracker.update([detection("car", [0, 0, 2, 2])])
     second = tracker.update([detection("car", [0, 0, 1, 2])])
 
-    assert first[0]["track_id"] == 1
-    assert second[0]["track_id"] == 2
+    assert first[0].track_id == 1
+    assert second[0].track_id == 2
 
 
 def test_matching_is_class_aware() -> None:
@@ -51,7 +52,8 @@ def test_matching_is_class_aware() -> None:
 
     tracked_objects = tracker.update([detection("person", [0, 0, 10, 10])])
 
-    assert tracked_objects[0]["track_id"] == 2
+    assert isinstance(tracked_objects[0], AssociatedObject)
+    assert tracked_objects[0].track_id == 2
 
 
 def test_greedy_matching_is_one_to_one_and_allocates_unmatched_id() -> None:
@@ -65,7 +67,7 @@ def test_greedy_matching_is_one_to_one_and_allocates_unmatched_id() -> None:
         ]
     )
 
-    assert [tracked_object["track_id"] for tracked_object in tracked_objects] == [1, 2]
+    assert [tracked_object.track_id for tracked_object in tracked_objects] == [1, 2]
 
 
 def test_approaching_car_keeps_track_id_one_for_all_150_frames() -> None:
