@@ -2,13 +2,12 @@
 
 Đây là thành phần cốt lõi của RoadWatch Copilot, chịu trách nhiệm xử lý thị giác máy tính và phát cảnh báo âm thanh. Module này được thiết kế để chạy 100% offline trên thiết bị biên Jetson Orin Nano.
 
-## 🎯 Chức năng chính
-- Xử lý luồng Video/Camera theo thời gian thực (OpenCV).
-- Nhận diện đối tượng (YOLO) & Theo dõi quỹ đạo (ByteTrack).
-- Tính toán nguy cơ va chạm (Time-to-Collision - TTC).
-- Lọc nhiễu cảnh báo (Alert Fusion Engine).
-- Xuất âm thanh cảnh báo bằng giọng nói tiếng Việt (Piper TTS).
-- Gửi luồng dữ liệu theo thời gian thực (WebSockets) về Backend để hiển thị Dashboard.
+## 🎯 Kiến trúc Pipeline (4 Tầng)
+- **Tầng 1 (Unified Perception Engine):** GPU/TensorRT trích xuất đặc trưng hình ảnh (Box 2D, Depth Z, Lane Line) siêu tốc.
+- **Tầng 2 (Kinematics Engine):** Xử lý động học đa mục tiêu (ByteTrack), tính toán TTC và lấn làn (Cut-in) bằng C++ trên CPU.
+- **Tầng 3 (Priority & Decision Matrix):** Đưa ra quyết định cảnh báo khẩn cấp (FCW) dựa trên Rule-based với độ trễ 0ms.
+- **Tầng 4 (Asynchronous SLM):** Luồng chạy ngầm phân tích ngữ cảnh, điều chỉnh ngưỡng tự động và cảnh báo bằng tiếng Việt (Piper TTS).
+- **Hệ thống truyền dẫn:** Gửi luồng dữ liệu theo thời gian thực (WebSockets) về Backend để hiển thị Dashboard.
 
 ## ⚙️ Hướng dẫn cài đặt & Chạy (Local)
 
