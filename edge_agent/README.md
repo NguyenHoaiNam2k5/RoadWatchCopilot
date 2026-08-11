@@ -36,15 +36,18 @@ python main.py --source test_video.mp4
 python main.py --source 0
 ```
 
-### 4. Chạy IoU Data Association (Tầng 1 → Tầng 2)
+### 4. Chạy Multi-Object Data Association (Tầng 1 → Tầng 2)
 
-Đọc chuỗi frame đầu ra Tầng 1 và gán `track_id` bằng class-aware IoU matching:
+Đọc chuỗi frame đầu ra Tầng 1 và gán `track_id` bằng hai lượt matching kiểu ByteTrack, Hungarian assignment và Kalman motion prediction:
 
 ```bash
 python -m edge_agent.src.iou_tracker \
   --input data/mock/L1_out_scenario_approaching_car.json \
   --output data/mock/L1_out_scenario_approaching_car_tracked.json \
-  --iou-threshold 0.5
+  --iou-threshold 0.5 \
+  --high-confidence-threshold 0.6 \
+  --low-confidence-threshold 0.1 \
+  --max-age 30
 ```
 
-Output giữ nguyên metadata, ngữ cảnh, làn đường và thay `objects` bằng `tracked_objects`.
+Detection confidence cao được match trước và có thể tạo track mới. Detection confidence thấp chỉ được dùng để duy trì track cũ. Track đi qua vòng đời `active → lost → removed`: Kalman tiếp tục dự đoán bbox khi `lost`, khôi phục `active` nếu match lại trong `max-age` frame, và xóa sau frame mất dấu thứ `max-age + 1`. Output giữ nguyên metadata, ngữ cảnh, làn đường và thay `objects` bằng `tracked_objects`.
