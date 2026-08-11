@@ -39,10 +39,10 @@ UNSUPPORTED_DETAILS = (
     "phía trái",
     "phía phải",
 )
-EVENT_ANCHORS = {
-    "FCW": ("va chạm", "nguy cơ", "phía trước"),
-    "LDW": ("lệch làn", "làn đường"),
-    "Cut-in": ("nhập làn", "tạt đầu", "cắt ngang"),
+REQUIRED_EVENT_ANCHOR_GROUPS = {
+    "FCW": (("va chạm",), ("phía trước",)),
+    "LDW": (("lệch làn",),),
+    "Cut-in": (("nhập làn", "tạt đầu", "cắt ngang"),),
 }
 CONFLICTING_ANCHORS = {
     "FCW": ("lệch làn", "nhập làn", "tạt đầu"),
@@ -145,7 +145,12 @@ def _invalid_reason(text: object, event_type: str, max_words: int) -> str | None
         return "unsupported_detail"
     if any(anchor in folded for anchor in CONFLICTING_ANCHORS[event_type]):
         return "event_mismatch"
-    if not any(anchor in folded for anchor in EVENT_ANCHORS[event_type]):
+    if not folded.startswith("chú ý"):
+        return "missing_alert_cue"
+    if not all(
+        any(anchor in folded for anchor in alternatives)
+        for alternatives in REQUIRED_EVENT_ANCHOR_GROUPS[event_type]
+    ):
         return "missing_event_semantics"
     return None
 

@@ -33,16 +33,18 @@ def make_event(
     )
 
 
-def test_rainy_night_context_is_kept() -> None:
+def test_prompt_uses_only_speech_relevant_event_semantics() -> None:
     prompt = generate_prompt(
         make_event(weather="rainy", lighting="night"), WordCounter()
     )
 
-    assert "Sự kiện FCW" in prompt
-    assert "TTC 2.0 giây" in prompt
-    assert "trời mưa" in prompt
-    assert "ban đêm" in prompt
+    assert "Ý bắt buộc: nguy cơ va chạm phía trước" in prompt
+    assert "TTC" not in prompt
+    assert "trời mưa" not in prompt
+    assert "ban đêm" not in prompt
     assert "tiếng Việt" in prompt
+    assert 'bắt đầu bằng "Chú ý"' in prompt
+    assert "ra lệnh" in prompt
 
 
 def test_clear_day_context_is_pruned() -> None:
@@ -59,40 +61,35 @@ def test_prompt_does_not_invent_object_direction_or_distance(event_type) -> None
     prompt = generate_prompt(make_event(event_type), WordCounter())
     lowered = prompt.lower()
 
-    assert event_type in prompt
+    expected_semantics = {
+        "LDW": "Ý bắt buộc: xe đang lệch làn",
+        "Cut-in": "Ý bắt buộc: phương tiện đang nhập làn",
+    }
+    assert expected_semantics[event_type] in prompt
     for unsupported in ("xe máy", "ô tô", "bên trái", "bên phải", " mét"):
         assert unsupported not in lowered
 
 
-def test_prompt_is_deterministic_and_formats_ttc_to_one_decimal() -> None:
+def test_prompt_is_deterministic_and_does_not_expose_numeric_context() -> None:
     event = make_event(ttc=1.26, weather="foggy", lighting="twilight")
 
     first = generate_prompt(event, WordCounter())
     second = generate_prompt(event, WordCounter())
 
     assert first == second
-    assert "TTC 1.3 giây" in first
-    assert "sương mù" in first
-    assert "chạng vạng" in first
+    assert "TTC" not in first
+    assert "1.3" not in first
+    assert "sương mù" not in first
+    assert "chạng vạng" not in first
 
 
-def test_budget_prunes_context_then_ttc() -> None:
-    class SelectiveCounter:
-        def count(self, text: str) -> int:
-            if "TTC" in text:
-                return 101
-            return 20
-
+def test_event_semantics_are_preserved_without_optional_context() -> None:
     prompt = generate_prompt(
-        make_event(weather="rainy", lighting="night"),
-        SelectiveCounter(),
-        max_tokens=100,
+        make_event(weather="rainy", lighting="night"), WordCounter()
     )
 
-    assert "Sự kiện FCW" in prompt
+    assert "Ý bắt buộc: nguy cơ va chạm phía trước" in prompt
     assert "TTC" not in prompt
-    assert "trời mưa" not in prompt
-    assert "ban đêm" not in prompt
 
 
 def test_typed_error_when_minimal_prompt_exceeds_budget() -> None:
@@ -110,7 +107,7 @@ def test_typed_error_when_minimal_prompt_exceeds_budget() -> None:
 def test_rendered_prompt_obeys_injected_budget() -> None:
     counter = WordCounter()
     prompt = generate_prompt(
-        make_event(weather="rainy", lighting="night"), counter, max_tokens=30
+        make_event(weather="rainy", lighting="night"), counter, max_tokens=40
     )
 
-    assert counter.count(prompt) <= 30
+    assert counter.count(prompt) <= 40

@@ -5,13 +5,10 @@ from typing import Protocol
 from .config import DEFAULT_CONFIG
 from .models import AlertEvent
 
-WEATHER_CONTEXT = {
-    "rainy": "trời mưa",
-    "foggy": "trời có sương mù",
-}
-LIGHTING_CONTEXT = {
-    "night": "ban đêm",
-    "twilight": "trời chạng vạng",
+EVENT_SEMANTICS = {
+    "FCW": "nguy cơ va chạm phía trước",
+    "LDW": "xe đang lệch làn",
+    "Cut-in": "phương tiện đang nhập làn",
 }
 
 
@@ -46,39 +43,12 @@ def generate_prompt(
     if max_warning_words <= 0:
         raise ValueError("max_warning_words must be greater than zero")
 
-    instruction = (
-        f"Viết đúng một cảnh báo tiếng Việt, tối đa {max_warning_words} từ; "
-        "không thêm dữ kiện."
+    prompt = (
+        f"Ý bắt buộc: {EVENT_SEMANTICS[event.event_type]}. "
+        f'Chỉ trả cảnh báo tiếng Việt bắt đầu bằng "Chú ý", tối đa '
+        f"{max_warning_words} từ; không ra lệnh, giải thích hoặc thêm dữ kiện."
     )
-    base = f"Sự kiện {event.event_type}"
-    ttc = f"TTC {event.ttc_closest:.1f} giây"
-    optional_context = [
-        context
-        for context in (
-            WEATHER_CONTEXT.get(event.weather),
-            LIGHTING_CONTEXT.get(event.lighting),
-        )
-        if context is not None
-    ]
-
-    candidates = [
-        _join_prompt([base, ttc, *optional_context], instruction),
-        _join_prompt([base, ttc], instruction),
-        _join_prompt([base], instruction),
-    ]
-
-    seen: set[str] = set()
-    last_count = 0
-    for candidate in candidates:
-        if candidate in seen:
-            continue
-        seen.add(candidate)
-        last_count = token_counter.count(candidate)
-        if last_count <= max_tokens:
-            return candidate
-
-    raise PromptBudgetExceededError(token_count=last_count, max_tokens=max_tokens)
-
-
-def _join_prompt(facts: list[str], instruction: str) -> str:
-    return f"{'; '.join(facts)}. {instruction}"
+    token_count = token_counter.count(prompt)
+    if token_count <= max_tokens:
+        return prompt
+    raise PromptBudgetExceededError(token_count=token_count, max_tokens=max_tokens)

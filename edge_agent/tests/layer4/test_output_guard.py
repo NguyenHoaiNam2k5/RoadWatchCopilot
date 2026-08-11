@@ -48,6 +48,9 @@ def test_valid_warning_is_accepted(event_type, warning) -> None:
         ("Xe máy bên phải có nguy cơ va chạm.", "unsupported_detail"),
         ("Chú ý xe đang lệch làn.", "event_mismatch"),
         ("Chú ý thời tiết xấu.", "missing_event_semantics"),
+        ("Bảo vệ phía trước, trời mưa, ban đêm.", "missing_alert_cue"),
+        ("Chú ý nguy cơ phía trước.", "missing_event_semantics"),
+        ("Chú ý nguy cơ va chạm.", "missing_event_semantics"),
     ],
 )
 def test_invalid_warning_uses_event_fallback(warning, reason) -> None:
