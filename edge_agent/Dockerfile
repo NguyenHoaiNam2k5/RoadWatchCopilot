@@ -7,4 +7,5 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY . /app/edge_agent
 
-CMD ["python", "-m", "edge_agent.src.main", "--help"]
+ENTRYPOINT ["python", "-m", "edge_agent.src.main"]
+CMD ["--help"]

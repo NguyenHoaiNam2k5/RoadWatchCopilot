@@ -68,4 +68,6 @@ out/
 *.wav
 *.mp4
 *.avi
+edge_agent/artifacts/
+edge_agent/piper/
 

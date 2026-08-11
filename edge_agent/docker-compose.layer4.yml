@@ -1,0 +1,69 @@
+name: roadwatch-layer4
+
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-b10156
+    command:
+      - --model
+      - /models/${L4_GGUF_FILE:?Set L4_GGUF_FILE in .env.layer4}
+      - --alias
+      - ${L4_MODEL_ALIAS:-roadwatch}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "512"
+      - --n-predict
+      - "32"
+    volumes:
+      - ${L4_MODEL_DIR:?Set L4_MODEL_DIR in .env.layer4}:/models:ro
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 30s
+    networks:
+      - layer4-internal
+
+  edge-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      llama:
+        condition: service_healthy
+    command:
+      - replay
+      - --mock
+      - /data/mock/L3_out_scenario_decision.json
+      - --no-realtime
+      - --backend
+      - llama_server
+      - --slm-base-url
+      - http://llama:8080
+      - --slm-model
+      - ${L4_MODEL_ALIAS:-roadwatch}
+      - --tts
+      - ${L4_TTS_BACKEND:-fake}
+      - --piper-bin
+      - ${L4_PIPER_BIN:-/usr/local/bin/piper}
+      - --piper-model
+      - /piper/${L4_PIPER_MODEL:-voice.onnx}
+      - --piper-config
+      - /piper/${L4_PIPER_CONFIG:-voice.onnx.json}
+      - --output-dir
+      - /artifacts
+    volumes:
+      - ${L4_MOCK_DIR:-../data/mock}:/data/mock:ro
+      - ${L4_OUTPUT_DIR:-./artifacts/layer4}:/artifacts
+      - ${L4_PIPER_DIR:-./piper}:/piper:ro
+    networks:
+      - layer4-internal
+
+networks:
+  layer4-internal:
+    internal: true

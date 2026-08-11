@@ -14,6 +14,8 @@ from edge_agent.src.layer4.tts_backend import (
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
 
 GOLDEN_PHRASES = (
     "Chú ý nguy cơ va chạm phía trước.",

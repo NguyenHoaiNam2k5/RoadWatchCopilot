@@ -124,7 +124,9 @@ class Layer4Orchestrator:
         """Wait for all currently scheduled alert processing tasks."""
 
         while self._alert_tasks:
-            await asyncio.gather(*tuple(self._alert_tasks), return_exceptions=True)
+            tasks = tuple(self._alert_tasks)
+            await asyncio.gather(*tasks, return_exceptions=True)
+            self._alert_tasks.difference_update(task for task in tasks if task.done())
 
     async def shutdown(self) -> None:
         """Idempotently cancel alert work and release audio ownership."""

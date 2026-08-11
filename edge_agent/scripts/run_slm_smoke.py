@@ -18,6 +18,8 @@ from edge_agent.src.layer4.templates import FALLBACK_WARNINGS
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
 
 
 class _WordCounter:

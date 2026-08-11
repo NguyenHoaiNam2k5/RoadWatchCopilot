@@ -24,6 +24,8 @@ from edge_agent.src.layer4.tts_backend import FakeTTSBackend, PiperTTSBackend
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MOCK_PATH = REPO_ROOT / "data" / "mock" / "L3_out_scenario_decision.json"
