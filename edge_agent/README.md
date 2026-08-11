@@ -41,7 +41,7 @@ python main.py --source 0
 Đọc chuỗi frame đầu ra Tầng 1 và gán `track_id` bằng hai lượt matching kiểu ByteTrack, Hungarian assignment và Kalman motion prediction:
 
 ```bash
-python -m edge_agent.src.iou_tracker \
+python -m edge_agent.src.Layer2.iou_tracker \
   --input data/mock/L1_out_scenario_approaching_car.json \
   --output data/mock/L1_out_scenario_approaching_car_tracked.json \
   --iou-threshold 0.5 \
