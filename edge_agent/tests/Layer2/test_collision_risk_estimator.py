@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from edge_agent.src.Layer2.collision_risk_estimator import (
     NO_COLLISION_TTC_SECONDS,
+    RelativeAccelerationEstimator,
     estimate_collision_risk,
     estimate_risk_frames,
     estimate_risk_json_file,
@@ -60,6 +61,45 @@ def test_ttc_and_hazard_boundaries(
 
 
 @pytest.mark.parametrize(
+    ("depth_z", "velocity", "acceleration", "expected_ttc", "expected_hazard"),
+    [
+        (20.0, -5.0, -5.0, 2.0, "warning"),
+        (10.0, -5.0, 2.0, 99.9, "safe"),
+        (5.0, -5.0, 1.0, 5.0 - math.sqrt(15.0), "warning"),
+        (10.0, 0.0, -2.0, math.sqrt(10.0), "safe"),
+    ],
+)
+def test_kinematic_ttc_uses_smallest_physical_quadratic_root(
+    depth_z: float,
+    velocity: float,
+    acceleration: float,
+    expected_ttc: float,
+    expected_hazard: str,
+) -> None:
+    estimate = estimate_collision_risk(depth_z, velocity, acceleration)
+
+    assert estimate.ttc == pytest.approx(expected_ttc)
+    assert estimate.hazard_level == expected_hazard
+
+
+def test_acceleration_estimator_ignores_warmup_then_smooths_and_clamps() -> None:
+    estimator = RelativeAccelerationEstimator(
+        smoothing_factor=0.2,
+        max_abs_acceleration=10.0,
+    )
+
+    first = estimator.update(1, 0.0, 0.0)
+    second = estimator.update(1, -5.0, 1.0)
+    third = estimator.update(1, -6.0, 2.0)
+    fourth = estimator.update(1, -30.0, 3.0)
+
+    assert first == 0.0
+    assert second == 0.0
+    assert third == pytest.approx(-1.0)
+    assert fourth == pytest.approx(-2.8)
+
+
+@pytest.mark.parametrize(
     ("depth_z", "velocity"),
     [(-1.0, -1.0), (math.nan, -1.0), (10.0, math.inf)],
 )
@@ -97,6 +137,7 @@ def test_frames_map_to_layer2_pydantic_contract() -> None:
     assert validated[0].tracked_objects[0].kinematics.hazard_level == "safe"
     assert validated[1].tracked_objects[0].kinematics.hazard_level == "safe"
     assert validated[1].tracked_objects[0].kinematics.is_cut_in is False
+    assert validated[1].tracked_objects[0].kinematics.relative_acceleration_z == 0.0
     assert all(frame.system_alerts.trigger_fcw is False for frame in validated)
 
 
@@ -146,7 +187,26 @@ def test_json_integration_can_complete_layer2_file_in_place(tmp_path) -> None:
     assert written == result
     assert written[0]["tracked_objects"][0]["kinematics"] == {
         "relative_velocity_z": -20.0,
+        "relative_acceleration_z": 0.0,
         "ttc": 0.5,
         "is_cut_in": False,
         "hazard_level": "critical",
     }
+
+
+def test_frame_pipeline_estimates_acceleration_after_two_observations() -> None:
+    output = estimate_risk_frames(
+        [
+            momentum_frame(1, 20.0, 0.0),
+            momentum_frame(2, 19.8, -5.0),
+            momentum_frame(3, 19.6, -5.1),
+        ],
+        emit_warnings=False,
+    )
+
+    accelerations = [
+        frame["tracked_objects"][0]["kinematics"]["relative_acceleration_z"]
+        for frame in output
+    ]
+    assert accelerations[:2] == [0.0, 0.0]
+    assert accelerations[2] == pytest.approx(-3.0)
