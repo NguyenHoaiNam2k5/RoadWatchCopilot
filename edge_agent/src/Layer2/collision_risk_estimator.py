@@ -244,6 +244,11 @@ def estimate_risk_frames(
                 relative_velocity_z=relative_velocity_z,
                 relative_acceleration_z=relative_acceleration_z,
                 ttc=estimate.ttc,
+                lateral_velocity_x=kinematics.get("lateral_velocity_x", 0.0),
+                tlc=kinematics.get("tlc", 99.9),
+                is_predictive_cut_in=kinematics.get(
+                    "is_predictive_cut_in", False
+                ),
                 is_cut_in=kinematics.get("is_cut_in", False),
                 hazard_level=estimate.hazard_level,
             )

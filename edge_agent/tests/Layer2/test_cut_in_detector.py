@@ -49,12 +49,20 @@ def test_point_in_polygon_includes_lane_boundary() -> None:
 def test_detector_flags_only_outside_to_inside_transition() -> None:
     detector = CutInDetector()
 
-    outside = detector.update(1, [450.0, 380.0, 550.0, 450.0], LEFT_LANE, RIGHT_LANE)
-    crossing = detector.update(1, [500.0, 380.0, 600.0, 450.0], LEFT_LANE, RIGHT_LANE)
-    inside = detector.update(1, [510.0, 380.0, 610.0, 450.0], LEFT_LANE, RIGHT_LANE)
+    outside = detector.update(
+        1, [450.0, 380.0, 550.0, 450.0], 0.0, LEFT_LANE, RIGHT_LANE
+    )
+    crossing = detector.update(
+        1, [500.0, 380.0, 600.0, 450.0], 1.0, LEFT_LANE, RIGHT_LANE
+    )
+    inside = detector.update(
+        1, [510.0, 380.0, 610.0, 450.0], 2.0, LEFT_LANE, RIGHT_LANE
+    )
 
     assert outside.is_in_ego_lane is False
     assert outside.is_cut_in is False
+    assert crossing.is_actual_cut_in is True
+    assert crossing.is_predictive_cut_in is False
     assert crossing.is_cut_in is True
     assert inside.is_cut_in is False
 
@@ -63,7 +71,7 @@ def test_object_born_inside_is_not_a_cut_in() -> None:
     detector = CutInDetector()
 
     assignment = detector.update(
-        1, [590.0, 380.0, 690.0, 450.0], LEFT_LANE, RIGHT_LANE
+        1, [590.0, 380.0, 690.0, 450.0], 0.0, LEFT_LANE, RIGHT_LANE
     )
 
     assert assignment.is_in_ego_lane is True
@@ -82,6 +90,9 @@ def test_frame_processing_preserves_existing_kinematics_and_input() -> None:
     assert output[0]["tracked_objects"][0]["kinematics"]["is_cut_in"] is False
     assert output[1]["tracked_objects"][0]["kinematics"] == {
         "relative_velocity_z": -5.0,
+        "lateral_velocity_x": pytest.approx(180.0),
+        "tlc": 99.9,
+        "is_predictive_cut_in": False,
         "is_cut_in": True,
     }
 
@@ -91,14 +102,71 @@ def test_mock_cut_in_is_detected_on_exact_footprint_crossing_frame() -> None:
     tracked_frames = track_frames(raw_frames)
 
     output = detect_cut_in_frames(tracked_frames)
-    cut_in_frames = [
+    predictive_frames = [
+        frame["frame_metadata"]["frame_id"]
+        for frame in output
+        if frame["tracked_objects"][0]["kinematics"]["is_predictive_cut_in"]
+    ]
+    actual_cut_in_frames = [
         frame["frame_metadata"]["frame_id"]
         for frame in output
         if frame["tracked_objects"][0]["kinematics"]["is_cut_in"]
+        and not frame["tracked_objects"][0]["kinematics"]["is_predictive_cut_in"]
     ]
 
     assert {frame["tracked_objects"][0]["track_id"] for frame in output} == {1}
-    assert cut_in_frames == [26]
+    assert predictive_frames == list(range(2, 26))
+    assert actual_cut_in_frames == [26]
+
+
+def test_tlc_predicts_line_crossing_from_lateral_velocity() -> None:
+    detector = CutInDetector(tlc_warning_seconds=1.5)
+    detector.update(
+        1, [350.0, 380.0, 450.0, 450.0], 0.0, LEFT_LANE, RIGHT_LANE
+    )
+
+    prediction = detector.update(
+        1,
+        [356.0, 380.0, 456.0, 450.0],
+        1 / 30,
+        LEFT_LANE,
+        RIGHT_LANE,
+    )
+
+    assert prediction.lateral_velocity_x == pytest.approx(180.0)
+    assert prediction.tlc == pytest.approx(94.0 / 180.0)
+    assert prediction.is_actual_cut_in is False
+    assert prediction.is_predictive_cut_in is True
+    assert prediction.is_cut_in is True
+
+
+def test_tlc_does_not_warn_when_vehicle_moves_away_from_lane() -> None:
+    detector = CutInDetector()
+    detector.update(
+        1, [350.0, 380.0, 450.0, 450.0], 0.0, LEFT_LANE, RIGHT_LANE
+    )
+
+    moving_away = detector.update(
+        1,
+        [344.0, 380.0, 444.0, 450.0],
+        1 / 30,
+        LEFT_LANE,
+        RIGHT_LANE,
+    )
+
+    assert moving_away.lateral_velocity_x == pytest.approx(-180.0)
+    assert moving_away.tlc == 99.9
+    assert moving_away.is_predictive_cut_in is False
+
+
+def test_lane_geometry_is_cached_for_repeated_curved_lane_queries() -> None:
+    detector = CutInDetector()
+
+    first = detector.prepare_lane_geometry(LEFT_LANE, RIGHT_LANE)
+    second = detector.prepare_lane_geometry(LEFT_LANE, RIGHT_LANE)
+
+    assert first is second
+    assert first.polygon.contains((640.0, 450.0)) is True
 
 
 def test_json_integration_writes_cut_in_flag(tmp_path) -> None:

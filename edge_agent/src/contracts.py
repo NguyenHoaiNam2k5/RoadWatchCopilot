@@ -54,6 +54,9 @@ class KinematicsState(BaseModel):
     relative_velocity_z: float # m/s (Âm = tiến lại gần)
     ttc: float = Field(ge=0.0) # Time to collision (giây)
     relative_acceleration_z: float = 0.0
+    lateral_velocity_x: float = 0.0
+    tlc: float = Field(default=99.9, ge=0.0)
+    is_predictive_cut_in: bool = False
     is_cut_in: bool
     hazard_level: Literal["safe", "warning", "critical"]
 

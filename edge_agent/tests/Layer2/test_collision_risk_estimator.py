@@ -189,6 +189,9 @@ def test_json_integration_can_complete_layer2_file_in_place(tmp_path) -> None:
         "relative_velocity_z": -20.0,
         "relative_acceleration_z": 0.0,
         "ttc": 0.5,
+        "lateral_velocity_x": 0.0,
+        "tlc": 99.9,
+        "is_predictive_cut_in": False,
         "is_cut_in": False,
         "hazard_level": "critical",
     }
