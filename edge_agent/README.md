@@ -35,3 +35,45 @@ python main.py --source test_video.mp4
 # Chạy thực tế bằng Camera máy tính (ID: 0)
 python main.py --source 0
 ```
+
+## Layer 4 — Phase 1–3
+
+Chạy từ thư mục gốc repository. Test mặc định chỉ dùng backend fake và không
+cần model, mạng hoặc thiết bị âm thanh:
+
+```bash
+python -m pytest edge_agent/tests/layer4 -v
+python -m edge_agent.scripts.run_slm_smoke --backend fake
+python -m edge_agent.scripts.run_tts_smoke --backend fake --output-dir edge_agent/artifacts/layer4
+```
+
+Smoke local `llama-server` đã khởi động sẵn (không tải model tự động):
+
+```bash
+python -m edge_agent.scripts.run_slm_smoke \
+  --backend llama_server \
+  --base-url http://127.0.0.1:8080 \
+  --model local
+```
+
+Smoke Piper với binary/model/config đã pre-stage ngoài Git:
+
+```bash
+python -m edge_agent.scripts.run_tts_smoke \
+  --backend piper \
+  --piper-bin /path/to/piper \
+  --piper-model /path/to/vi_VN-voice.onnx \
+  --piper-config /path/to/vi_VN-voice.onnx.json \
+  --output-dir edge_agent/artifacts/layer4
+```
+
+Manual interrupt với WAV dài và player có thể dừng được:
+
+```bash
+python -m edge_agent.scripts.run_interrupt_demo \
+  --wav /path/to/long-warning.wav \
+  --interrupt-after 2 \
+  --player-command ffplay -nodisp -autoexit "{path}"
+```
+
+Model GGUF, Piper voice và WAV sinh ra là artifact local, không commit vào Git.

@@ -63,6 +63,9 @@ out/
 # Large Files (Models, Videos, Data)
 *.pt
 *.onnx
+*.onnx.json
+*.gguf
+*.wav
 *.mp4
 *.avi
 

@@ -105,7 +105,10 @@
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
 | Agent | Triển khai RoadWatch Layer 4 Phase 1 | ✅ Done | Frame replay, Event Gate, Prompt Generator và 24 test Phase 1; regression 27/27 pass | 0.5h |
+| Agent | Triển khai RoadWatch Layer 4 Phase 2 | ✅ Done | Fake/local llama-server, cancel semantics, Output Guard, fallback và smoke test opt-in | 0.75h |
+| Agent | Triển khai RoadWatch Layer 4 Phase 3 | ✅ Done | Fake/Piper TTS, Audio Arbiter, interrupt, mute watcher và manual scripts | 0.75h |
 
 **Tổng kết ngày:**
 
 - **Agent:** Hoàn thành pipeline frame-to-event nền tảng; mock 150 frame tạo đúng một P2 alert và một critical transition mà không cần SLM/TTS/model.
+- **Agent:** Hoàn thành backend SLM/TTS thật phía sau protocol, test fake deterministic và đường chạy smoke/manual không tự tải artifact.
