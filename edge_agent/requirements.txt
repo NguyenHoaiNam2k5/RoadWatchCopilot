@@ -1,6 +1,7 @@
 # Edge Agent Requirements
 onnxruntime
 numpy
+matplotlib
 scipy
 opencv-python-headless
 pydantic
