@@ -97,3 +97,20 @@
 
 - **Nguyễn Hoài Nam:** Hoàn thiện module Docker inference, evaluation và cấu hình GPU.
 - **Đỗ Trung Kiên:** Xác định hướng thực hiện tiếp theo cho tầng SLM chạy offline.
+
+---
+
+## 2026-08-11
+
+| Member | Task | Status | Output | Time |
+| ------ | ---- | ------ | ------ | ---- |
+| Agent | Triển khai RoadWatch Layer 4 Phase 1 | ✅ Done | Frame replay, Event Gate, Prompt Generator và 24 test Phase 1; regression 27/27 pass | 0.5h |
+| Agent | Triển khai RoadWatch Layer 4 Phase 2 | ✅ Done | Fake/local llama-server, cancel semantics, Output Guard, fallback và smoke test opt-in | 0.75h |
+| Agent | Triển khai RoadWatch Layer 4 Phase 3 | ✅ Done | Fake/Piper TTS, Audio Arbiter, interrupt, mute watcher và manual scripts | 0.75h |
+| Agent | Triển khai RoadWatch Layer 4 Phase 4 | ✅ Done | Orchestrator, CLI, E2E race tests, Docker CPU local và offline/manual acceptance | 1h |
+
+**Tổng kết ngày:**
+
+- **Agent:** Hoàn thành pipeline frame-to-event nền tảng; mock 150 frame tạo đúng một P2 alert và một critical transition mà không cần SLM/TTS/model.
+- **Agent:** Hoàn thành backend SLM/TTS thật phía sau protocol, test fake deterministic và đường chạy smoke/manual không tự tải artifact.
+- **Agent:** Hoàn thiện Layer 4 end-to-end; critical path hủy SLM/TTS và dừng voice, Docker dùng model/voice mount ngoài Git.
