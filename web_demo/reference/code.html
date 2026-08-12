@@ -1,0 +1,265 @@
+<!DOCTYPE html><html class="dark" lang="vi" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>RoadWatch Copilot - HUD Phân tích</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#3d484f",
+                        "on-primary": "#003548",
+                        "on-error-container": "#ffdad6",
+                        "on-background": "#dae2fd",
+                        "surface-container-highest": "#2d3449",
+                        "on-surface-variant": "#bcc8d1",
+                        "inverse-on-surface": "#283044",
+                        "surface-container-high": "#222a3d",
+                        "on-tertiary": "#4e2600",
+                        "secondary-fixed-dim": "#00e290",
+                        "surface-bright": "#31394d",
+                        "on-primary-fixed": "#001e2b",
+                        "surface-tint": "#75d1ff",
+                        "on-secondary-fixed-variant": "#005231",
+                        "surface-variant": "#2d3449",
+                        "on-secondary": "#003920",
+                        "background": "#0b1326",
+                        "tertiary": "#ffc498",
+                        "on-secondary-fixed": "#002111",
+                        "on-tertiary-fixed": "#2f1500",
+                        "secondary-fixed": "#52ffac",
+                        "on-error": "#690005",
+                        "surface-dim": "#0b1326",
+                        "surface-container-lowest": "#060e20",
+                        "error": "#ffb4ab",
+                        "on-primary-container": "#004c66",
+                        "on-tertiary-fixed-variant": "#6f3900",
+                        "surface-container": "#171f33",
+                        "tertiary-fixed": "#ffdcc4",
+                        "on-secondary-container": "#007146",
+                        "inverse-primary": "#006688",
+                        "primary-container": "#00c2ff",
+                        "tertiary-fixed-dim": "#ffb77f",
+                        "surface-container-low": "#131b2e",
+                        "primary": "#92d9ff",
+                        "secondary-container": "#00ffa3",
+                        "primary-fixed-dim": "#75d1ff",
+                        "on-primary-fixed-variant": "#004d67",
+                        "on-tertiary-container": "#6e3800",
+                        "surface": "#0b1326",
+                        "inverse-surface": "#dae2fd",
+                        "outline": "#86929a",
+                        "secondary": "#f5fff5",
+                        "primary-fixed": "#c2e8ff",
+                        "on-surface": "#dae2fd",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#ff9d48"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "module-gap": "0.75rem",
+                        "container-padding": "1.5rem",
+                        "unit": "4px",
+                        "gutter": "1rem",
+                        "safe-area-margin": "2rem"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Space Grotesk"],
+                        "body-sm": ["JetBrains Mono"],
+                        "telemetry-data": ["JetBrains Mono"],
+                        "label-caps": ["Space Grotesk"],
+                        "body-lg": ["JetBrains Mono"],
+                        "headline-md": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+                        "telemetry-data": ["14px", { "lineHeight": "20px", "fontWeight": "700" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(134, 146, 154, 0.2);
+        }
+        .glow-active {
+            box-shadow: 0 0 15px rgba(0, 194, 255, 0.4);
+            border-color: #00c2ff;
+        }
+        .hud-overlay {
+            background: linear-gradient(180deg, rgba(11, 19, 38, 0.8) 0%, rgba(11, 19, 38, 0) 20%, rgba(11, 19, 38, 0) 80%, rgba(11, 19, 38, 0.8) 100%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col font-body-sm overflow-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top App Bar -->
+<header class="flex justify-between items-center w-full px-container-padding py-4 h-16 bg-surface dark:bg-surface-dim border-b border-outline-variant shrink-0 relative z-20">
+<div class="flex items-center gap-6">
+<span class="font-headline-lg text-headline-lg font-black text-primary tracking-tighter">RoadWatch Copilot</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Dashboard</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">History</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Calibration</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Settings</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors scale-95 duration-100 flex items-center justify-center p-2 rounded-full hover:bg-surface-container-high">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors scale-95 duration-100 flex items-center justify-center p-2 rounded-full hover:bg-surface-container-high">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Layout -->
+<div class="flex flex-1 h-[calc(100vh-64px)] w-full relative">
+<!-- Side Navigation (Left) -->
+<!-- Main Workspace (Center & Right) -->
+<main class="flex-1 flex p-container-padding gap-container-padding overflow-hidden relative">
+<!-- Video Projection Area (Center) -->
+<section class="flex-[3] relative rounded-xl overflow-hidden border border-outline-variant bg-surface-container-lowest shadow-lg flex flex-col">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-80" data-alt="A high-contrast, futuristic night-time dashcam view of a modern highway. The road is illuminated by sleek vehicle headlights and faint cyan neon accents from roadside infrastructure. Bounding boxes and telemetry grids are overlaid in bright neon green and blue, identifying other vehicles and lanes. The mood is highly technical and precise, typical of a high-end autonomous vehicle simulator." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAy1pYFYDFResaNXe_zalQam5Z7-Os1n1raekRIU1y_3EYuUGoVb6r11L_lUu4zEq9LxkqGZqkHwSSNTD2vk4i-uklyd3PISkrjQNh_ttFEr-n9ySHnnq6akzc98B8OFOvi2cKAWTu0-blR2pPTulr6EKSsko5baZDngfsbiSFHXhlQBd-iNntv7mppNLJmHcIHmepuFGEUr-bOshEoduQrHcZv-cYHPKKOD9qZxndXUCPrwLfacO14A">
+<div class="absolute inset-0 hud-overlay pointer-events-none"></div>
+</div>
+<!-- HUD Elements -->
+<div class="relative z-10 p-4 flex justify-between items-start pointer-events-none">
+<div class="glass-panel p-3 rounded-lg flex flex-col gap-1">
+<div class="flex items-center gap-2 text-secondary-fixed">
+<span class="material-symbols-outlined text-sm">speed</span>
+<span class="font-telemetry-data text-telemetry-data">85 KM/H</span>
+</div>
+<div class="flex items-center gap-2 text-primary-container">
+<span class="material-symbols-outlined text-sm">route</span>
+<span class="font-telemetry-data text-telemetry-data">LANE KEEP ON</span>
+</div>
+</div>
+<div class="glass-panel p-3 rounded-lg border-error/50 bg-error/10 animate-pulse">
+<div class="flex items-center gap-2 text-error">
+<span class="material-symbols-outlined text-sm">warning</span>
+<span class="font-label-caps text-label-caps">PROXIMITY ALERT</span>
+</div>
+</div>
+</div>
+<!-- Center Crosshair/Focus -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+<div class="w-32 h-32 border border-primary/30 rounded-full flex items-center justify-center">
+<div class="w-2 h-2 bg-primary rounded-full"></div>
+<div class="absolute top-0 w-[1px] h-4 bg-primary/50"></div>
+<div class="absolute bottom-0 w-[1px] h-4 bg-primary/50"></div>
+<div class="absolute left-0 w-4 h-[1px] bg-primary/50"></div>
+<div class="absolute right-0 w-4 h-[1px] bg-primary/50"></div>
+</div>
+</div>
+</section>
+<!-- Analysis Panel (Right) -->
+<section class="flex-1 flex flex-col gap-module-gap overflow-y-auto pr-2 custom-scrollbar">
+<!-- Video Mini-map / Original -->
+<div class="bg-surface-container rounded-xl p-4 border border-outline-variant/50 flex flex-col gap-3">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">preview</span>
+                        Video Gốc
+                    </h3>
+<div class="aspect-video bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden relative group cursor-pointer hover:border-primary-container transition-colors">
+<img class="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all" data-alt="A small, secondary feed showing a raw, unannotated wide-angle view from the vehicle's rear camera. The scene is a dark highway with blurred tail lights of passing cars, rendered in a slightly desaturated tone to contrast with the vibrant HUD of the main view." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsa_ck12Kxz6hhTks-vDaYpWziw23zgdru_neVqDluN6uIG4Fj-Q8UOF4i2jB3-BngSBCDyiXbC2gRKZ8PaMHMsHl8un8xxAQw6xdMJ3W_9xfN3ChlSf9WZPzXMbsDzOenIR6CBl6PP3SkhYuUgJk5ou6_5GwdvCSBeyOJtwdL2HbadoRKfO7f2On3EhIuSUmkJJgYXjTRhHeeMq6Bs4MaZc_hPmmc73e97aptCCiAy3URjwsc1aHxNQ">
+<div class="absolute inset-0 flex items-center justify-center bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white text-3xl">open_in_full</span>
+</div>
+</div>
+</div>
+<!-- Source Selection -->
+<div class="bg-surface-container rounded-xl p-4 border border-outline-variant/50 flex flex-col gap-3">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">input</span>
+                        Nguồn Phân Tích
+                    </h3>
+<div class="flex gap-2">
+<button class="flex-1 py-2 px-3 rounded-lg border border-primary text-primary bg-primary/10 font-telemetry-data text-sm hover:bg-primary/20 transition-colors flex items-center justify-center gap-2 glow-active">
+<span class="material-symbols-outlined text-[18px]">camera</span>
+                            Camera
+                        </button>
+<button class="flex-1 py-2 px-3 rounded-lg border border-outline-variant text-on-surface-variant hover:border-primary-container hover:text-primary-container transition-colors flex items-center justify-center gap-2 group relative overflow-hidden">
+<span class="material-symbols-outlined text-[18px] shrink-0">folder_open</span>
+<span class="truncate">Chọn Video</span>
+<input class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" type="file">
+</button>
+</div>
+</div>
+<!-- Preferences -->
+<div class="bg-surface-container rounded-xl p-4 border border-outline-variant/50 flex flex-col gap-4">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-sm">notifications_active</span>Cài đặt cảnh báo</h3>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center text-sm font-body-sm">
+<span class="text-on-surface">Âm lượng (Volume)</span>
+<span class="text-primary-container font-telemetry-data">75%</span>
+</div>
+<input class="w-full h-1 bg-surface-variant rounded-lg appearance-none cursor-pointer accent-primary-container" max="100" min="0" type="range" value="75" placeholder="81">
+</div>
+<div class="flex flex-col gap-2">
+<span class="text-sm font-body-sm text-on-surface">Độ chi tiết</span>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 rounded-lg border border-primary bg-primary/10 text-primary text-xs font-bold">Ngắn gọn</button>
+<button class="py-2 rounded-lg border border-outline-variant text-on-surface-variant text-xs hover:bg-surface-container-high">Chi tiết</button>
+</div>
+</div>
+</div>
+<!-- Simulator Controls -->
+<div class="bg-surface-container rounded-xl p-4 border border-outline-variant/50 flex flex-col gap-4 mt-auto">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">joystick</span>
+                        Mô Phỏng (Simulator)
+                    </h3>
+<div class="flex flex-col items-center gap-4 py-2">
+<span class="text-xs font-body-sm text-on-surface-variant">Xi nhan</span>
+<div class="flex gap-8">
+<button class="w-16 h-12 rounded-xl border border-outline-variant bg-surface-container-high hover:bg-surface-container-highest hover:border-primary-container transition-all flex items-center justify-center text-on-surface group active:scale-95">
+<span class="material-symbols-outlined text-3xl group-hover:text-primary-container transition-colors">chevron_left</span>
+</button>
+<button class="w-16 h-12 rounded-xl border border-outline-variant bg-surface-container-high hover:bg-surface-container-highest hover:border-primary-container transition-all flex items-center justify-center text-on-surface group active:scale-95">
+<span class="material-symbols-outlined text-3xl group-hover:text-primary-container transition-colors">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-4 mt-2">
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant flex flex-col items-center"><div class="flex flex-col items-center gap-2 w-full"><span class="text-xs text-on-surface-variant mb-1">Tốc độ (Km/h)</span><span class="font-telemetry-data text-xl text-primary">85.4</span><input class="w-full h-1 bg-surface-variant rounded-lg appearance-none cursor-pointer accent-primary-container mt-2" max="200" min="0" type="range" value="85" placeholder="85"></div></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(11, 19, 38, 0.5); 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3d484f; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #86929a; 
+        }
+    </style>
+
+
+</body></html>
