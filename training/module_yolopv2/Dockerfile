@@ -13,7 +13,7 @@ WORKDIR /workspace
 
 # Copy requirements
 COPY requirements.txt /workspace/
-RUN pip install -r requirements.txt
+RUN pip install -r requirements.txt && pip install pydantic
 
 # Copy run script
 COPY setup_and_run.sh /workspace/

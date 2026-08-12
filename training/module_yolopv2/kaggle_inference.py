@@ -45,7 +45,7 @@ try:
     from utils.utils import \
         time_synchronized, select_device, increment_path, \
         scale_coords, xyxy2xywh, non_max_suppression, split_for_trace_model, \
-        driving_area_mask, lane_line_mask, LoadImages
+        driving_area_mask, lane_line_mask, LoadImages, plot_one_box, show_seg_result
 except ImportError:
     print("Error: utils not found. Please ensure you are running this script from inside the YOLOPv2 directory.")
     sys.exit(1)
@@ -148,6 +148,8 @@ def detect(opt):
     frame_idx = 0
     start_time = time.time()
     
+    vid_path, vid_writer = None, None
+    
     # Class names for YOLOPv2 (usually just 'car' or standard COCO, here we map to 'car')
     # Since YOLOPv2 object detection focuses on vehicles
     names = ['car'] 
@@ -231,8 +233,29 @@ def detect(opt):
             
         frame_idx += 1
 
+        # Visual output rendering
+        da_seg_mask = driving_area_mask(seg)
+        show_seg_result(im0s, (da_seg_mask, ll_seg_mask), is_demo=True)
+        for obj in objects_list:
+            plot_one_box(obj.bbox, im0s, label=f"{obj.class_name} {obj.confidence:.2f} d:{obj.depth_z:.1f}m", line_thickness=3)
+            
+        save_path = str(Path(opt.output_jsonl).with_suffix('.mp4'))
+        if vid_path != save_path:  # new video
+            vid_path = save_path
+            if isinstance(vid_writer, cv2.VideoWriter):
+                vid_writer.release()
+            if vid_cap:  
+                fps = vid_cap.get(cv2.CAP_PROP_FPS)
+                w, h = im0s.shape[1], im0s.shape[0]
+            else:  
+                fps, w, h = 30, im0s.shape[1], im0s.shape[0]
+            vid_writer = cv2.VideoWriter(save_path, cv2.VideoWriter_fourcc(*'mp4v'), fps, (w, h))
+        vid_writer.write(im0s)
+
     out_file.close()
-    print(f"Finished processing {frame_idx} frames. Output saved to {opt.output_jsonl}")
+    if isinstance(vid_writer, cv2.VideoWriter):
+        vid_writer.release()
+    print(f"Finished processing {frame_idx} frames. Output saved to {opt.output_jsonl} and {save_path}")
 
 
 if __name__ == '__main__':

@@ -15,4 +15,5 @@ docker run --rm --gpus all \
     -v "$DIR/../../data:/workspace/data" \
     -v "$DIR/runs_output:/workspace/runs_output" \
     -v "$DIR/demo.py:/workspace/demo_modified.py" \
+    -v "$DIR/kaggle_inference.py:/workspace/kaggle_inference_local.py" \
     yolopv2-test

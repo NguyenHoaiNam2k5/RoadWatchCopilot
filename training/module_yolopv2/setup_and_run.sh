@@ -25,16 +25,13 @@ if [ ! -f "data/1.mp4" ]; then
     wget -qO data/1.mp4 "https://raw.githubusercontent.com/hustvl/YOLOP/main/inference/videos/1.mp4"
 fi
 
-echo "5. Running inference demo on video..."
-cp /workspace/demo_modified.py demo.py
-# demo.py outputs to `runs/detect/exp`
-# Không truyền --weights vào vì code của CAIC-AD bị lỗi xử lý list khi dùng cờ này (mặc định của nó đã tự lấy data/weights/yolopv2.pt rồi)
-python demo.py --source /workspace/data/test/test_video_01_hd.mp4 --save-txt --save-conf
+echo "5. Running Layer 1 Inference (Local JSONL output)..."
+cp /workspace/kaggle_inference_local.py kaggle_inference.py
+python kaggle_inference.py --source /workspace/data/test/test_video_01_hd.mp4 --output-jsonl /workspace/runs_output/layer1_output.jsonl
 
-
-echo "6. Copying results to host mounted dir..."
+echo "6. Moving results to timestamped dir..."
 OUTPUT_NAME="$(date +%Y%m%d_%H%M%S)"
 mkdir -p /workspace/runs_output/$OUTPUT_NAME
-cp -r runs/detect/exp/* /workspace/runs_output/$OUTPUT_NAME/
+mv /workspace/runs_output/layer1_output.* /workspace/runs_output/$OUTPUT_NAME/
 
 echo "Done!"
