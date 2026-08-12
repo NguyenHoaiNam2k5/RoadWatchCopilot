@@ -12,5 +12,6 @@ echo "Running Docker container with GPU access..."
 mkdir -p "$DIR/runs_output"
 
 docker run --rm --gpus all \
+    -v "$DIR/../../data:/workspace/data" \
     -v "$DIR/runs_output:/workspace/runs_output" \
     yolopv2-test

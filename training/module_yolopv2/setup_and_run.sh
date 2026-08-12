@@ -28,10 +28,12 @@ fi
 echo "5. Running inference demo on video..."
 # demo.py outputs to `runs/detect/exp`
 # Không truyền --weights vào vì code của CAIC-AD bị lỗi xử lý list khi dùng cờ này (mặc định của nó đã tự lấy data/weights/yolopv2.pt rồi)
-python demo.py --source data/1.mp4
+python demo.py --source /workspace/data/test/test_video_01_hd.mp4 --save-txt --save-conf
 
 
 echo "6. Copying results to host mounted dir..."
-cp -r runs/detect /workspace/runs_output/
+OUTPUT_NAME="$(date +%Y%m%d_%H%M%S)"
+mkdir -p /workspace/runs_output/$OUTPUT_NAME
+cp -r runs/detect/exp/* /workspace/runs_output/$OUTPUT_NAME/
 
 echo "Done!"
