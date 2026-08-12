@@ -86,6 +86,31 @@ def extract_lanes_from_mask(mask: np.ndarray, sample_step=20) -> Lanes:
             
     return Lanes(left_lane=left_lane_pts, right_lane=right_lane_pts)
 
+def estimate_depth_pinhole(y_max: float, img_h: int = 720, cam_h: float = 1.5, vfov_deg: float = 60.0) -> float:
+    """
+    Ước lượng chiều sâu dựa trên Pinhole Camera Model.
+    Giả định: camera đặt song song với mặt đường (pitch = 0).
+    - y_max: Tọa độ y dưới cùng của bounding box (điểm chạm đất).
+    - img_h: Chiều cao ảnh thực tế (pixels).
+    - cam_h: Chiều cao camera so với mặt đất (mét).
+    - vfov_deg: Góc nhìn dọc (Vertical FOV) của camera (độ).
+    """
+    c_y = img_h / 2.0
+    
+    # Nếu điểm chạm đất nằm ở nửa trên bức ảnh (trên đường chân trời)
+    # thì coi như vật thể ở rất xa, gán tạm 100m.
+    if y_max <= c_y:
+        return 100.0
+        
+    # Tính tiêu cự dọc f_y (đơn vị: pixels)
+    vfov_rad = np.deg2rad(vfov_deg)
+    f_y = c_y / np.tan(vfov_rad / 2.0)
+    
+    # Công thức tam giác đồng dạng (Inverse Perspective)
+    depth_z = (cam_h * f_y) / (y_max - c_y)
+    
+    return float(depth_z)
+
 def make_parser():
     parser = argparse.ArgumentParser()
     parser.add_argument('--weights', type=str, default='data/weights/yolopv2.pt', help='model.pt path(s)')
@@ -164,14 +189,17 @@ def detect(opt):
                 cls_id = int(cls)
                 class_name = names[cls_id] if cls_id < len(names) else str(cls_id)
                 x1, y1, x2, y2 = [float(c) for c in xyxy]
+                # Tính depth_z bằng hàm toán học Pinhole (không cần model nặng)
+                # im0s là frame ảnh gốc có shape (H, W, C)
+                img_height = im0s.shape[0] if len(im0s.shape) > 1 else 720
+                depth_est = estimate_depth_pinhole(y2, img_h=img_height, cam_h=1.5)
                 
                 # Create RawObjectDetection object
-                # Depth is ignored as per requirements (set to 0.0)
                 obj = RawObjectDetection(
                     class_name=class_name,
                     confidence=float(conf),
                     bbox=[x1, y1, x2, y2],
-                    depth_z=0.0
+                    depth_z=depth_est
                 )
                 objects_list.append(obj)
         
