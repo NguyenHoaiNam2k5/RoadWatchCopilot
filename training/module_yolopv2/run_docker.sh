@@ -14,4 +14,5 @@ mkdir -p "$DIR/runs_output"
 docker run --rm --gpus all \
     -v "$DIR/../../data:/workspace/data" \
     -v "$DIR/runs_output:/workspace/runs_output" \
+    -v "$DIR/demo.py:/workspace/demo_modified.py" \
     yolopv2-test

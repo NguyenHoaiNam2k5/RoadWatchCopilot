@@ -26,6 +26,7 @@ if [ ! -f "data/1.mp4" ]; then
 fi
 
 echo "5. Running inference demo on video..."
+cp /workspace/demo_modified.py demo.py
 # demo.py outputs to `runs/detect/exp`
 # Không truyền --weights vào vì code của CAIC-AD bị lỗi xử lý list khi dùng cờ này (mặc định của nó đã tự lấy data/weights/yolopv2.pt rồi)
 python demo.py --source /workspace/data/test/test_video_01_hd.mp4 --save-txt --save-conf

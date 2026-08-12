@@ -3,6 +3,8 @@ import time
 from pathlib import Path
 import cv2
 import torch
+import json
+import numpy as np
 
 # Conclude setting / general reprocessing / plots / metrices / datasets
 from utils.utils import \
@@ -120,6 +122,38 @@ def detect():
 
                     if save_img :  # Add bbox to image
                         plot_one_box(xyxy, im0, line_thickness=3)
+
+            # Extract and save lanes
+            if save_txt:
+                json_dir = save_dir / 'lanes'
+                json_dir.mkdir(parents=True, exist_ok=True)
+                json_path = str(json_dir / p.stem) + ('' if dataset.mode == 'image' else f'_{frame}') + '.json'
+                
+                ll_mask = ll_seg_mask.cpu().numpy() if hasattr(ll_seg_mask, 'cpu') else ll_seg_mask
+                if ll_mask.ndim == 3:
+                    ll_mask = ll_mask[0]
+                elif ll_mask.ndim == 4:
+                    ll_mask = ll_mask[0, 0]
+                    
+                H, W = ll_mask.shape
+                mid = W // 2
+                
+                left_lane_pts = []
+                right_lane_pts = []
+                step = max(1, H // 20)
+                
+                for y in range(H-1, 0, -step):
+                    row = ll_mask[y, :]
+                    left_indices = np.where(row[:mid] > 0)[0]
+                    if len(left_indices) > 0:
+                        left_lane_pts.append([float(np.mean(left_indices)) / W, y / float(H)])
+                        
+                    right_indices = np.where(row[mid:] > 0)[0]
+                    if len(right_indices) > 0:
+                        right_lane_pts.append([float(mid + np.mean(right_indices)) / W, y / float(H)])
+                
+                with open(json_path, 'w') as f:
+                    json.dump({"left_lane": left_lane_pts, "right_lane": right_lane_pts}, f)
 
             # Print time (inference)
             print(f'{s}Done. ({t2 - t1:.3f}s)')
