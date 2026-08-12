@@ -8,7 +8,7 @@ on:
 
 jobs:
   lint-and-test:
-    runs-on: ubuntu-latest
+    runs-on: eph-vmrunner-f701b943
 
     steps:
       - uses: actions/checkout@v4

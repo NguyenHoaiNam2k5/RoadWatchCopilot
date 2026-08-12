@@ -1,0 +1,17 @@
+services:
+  inference:
+    image: roadwatch-monocular-depth:latest
+    build:
+      context: ../..
+      dockerfile: training/module_monocular_depth/Dockerfile
+      args:
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}
+    volumes:
+      - ./models:/models:ro
+      - ./image:/image:ro
+      - ./groundtruth:/groundtruth:ro
+      - ./outputs:/outputs
+      - huggingface-cache:/cache/huggingface
+
+volumes:
+  huggingface-cache:
