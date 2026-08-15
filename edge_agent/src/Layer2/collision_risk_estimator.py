@@ -285,6 +285,7 @@ def estimate_risk_frames(
                 "trigger_fcw": frame_has_critical_risk,
                 "trigger_ldw": existing_alerts.get("trigger_ldw", False),
             },
+            lanes=raw_frame.get("lanes")
         )
         output_frames.append(_model_to_dict(layer2_frame))
 

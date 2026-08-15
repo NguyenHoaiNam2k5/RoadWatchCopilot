@@ -77,6 +77,7 @@ class Layer2_KinematicsOutput(BaseModel):
     scene_understanding: SceneUnderstanding
     tracked_objects: List[TrackedObject]
     system_alerts: SystemAlertFlags
+    lanes: Lanes | None = None
 
 
 # ==========================================
@@ -96,6 +97,8 @@ class DecisionMatrix(BaseModel):
 class PassthroughContext(BaseModel):
     scene_understanding: SceneUnderstanding
     ttc_closest: float
+    tracked_objects: List[TrackedObject] = Field(default_factory=list)
+    lanes: Lanes | None = None
 
 class Layer3_DecisionOutput(BaseModel):
     """Đầu ra của Tầng 3 (Priority Matrix) - Truyền ra Loa/Màn hình và truyền xuống Tầng 4"""

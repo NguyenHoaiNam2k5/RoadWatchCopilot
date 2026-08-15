@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadWatch Copilot - Layer 1 Demo</title>
+    <style>
+        :root {
+            --primary: #0288d1;
+            --bg-color: #f5f5f5;
+            --text-color: #333;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 2rem;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        
+        .panel {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .left-panel {
+            flex: 7;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right-panel {
+            flex: 3;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+        }
+
+        h1, h2 {
+            color: var(--primary);
+            margin-top: 0;
+            text-align: center;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            background: #fafafa;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: #e1f5fe;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        label.file-label {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-block;
+            transition: background 0.3s;
+        }
+        label.file-label:hover {
+            background: #0277bd;
+        }
+        #file-name {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        button {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        button:hover {
+            background: #1b5e20;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        #loading {
+            display: none;
+            margin-top: 1.5rem;
+            color: var(--primary);
+            font-weight: bold;
+            text-align: center;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #result-area {
+            display: none;
+            margin-top: 1.5rem;
+            width: 100%;
+            text-align: center;
+        }
+        video {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            background: black;
+        }
+        
+        .log-container {
+            background: #1e1e1e;
+            color: #00ff00;
+            flex-grow: 1;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            margin-top: 1rem;
+            max-height: calc(100vh - 8rem);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT PANEL: Video & Upload -->
+    <div class="panel left-panel">
+        <h1>Layer 1 (Perception) Tester</h1>
+        <p style="text-align: center;">Tải lên một video ngắn (dưới 10 giây) để chạy YOLOv2 nhận diện phương tiện & ước lượng chiều sâu.</p>
+        
+        <div class="upload-area">
+            <label class="file-label">
+                Chọn Video
+                <input type="file" id="video-input" accept="video/mp4,video/x-m4v,video/*">
+            </label>
+            <span id="file-name">Chưa có file nào được chọn</span>
+        </div>
+
+        <button id="submit-btn" disabled>Chạy AI (Inference)</button>
+
+        <div id="loading">
+            <div class="spinner"></div>
+            <p>AI đang phân tích từng frame... (Vui lòng chờ)</p>
+        </div>
+
+        <div id="result-area">
+            <h3>Kết quả:</h3>
+            <video id="result-video" controls autoplay muted playsinline></video>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL: AI Log -->
+    <div class="panel right-panel">
+        <h2>AI Log</h2>
+        <div class="log-container" id="ai-log">
+Waiting for system initialization...
+Ready.
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('video-input');
+        const fileNameDisplay = document.getElementById('file-name');
+        const submitBtn = document.getElementById('submit-btn');
+        const loadingDiv = document.getElementById('loading');
+        const resultArea = document.getElementById('result-area');
+        const resultVideo = document.getElementById('result-video');
+        const aiLog = document.getElementById('ai-log');
+
+        function appendLog(msg) {
+            aiLog.innerHTML += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+            aiLog.scrollTop = aiLog.scrollHeight;
+        }
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileNameDisplay.textContent = e.target.files[0].name;
+                submitBtn.disabled = false;
+                appendLog(`File selected: ${e.target.files[0].name}`);
+            } else {
+                fileNameDisplay.textContent = "Chưa có file nào được chọn";
+                submitBtn.disabled = true;
+            }
+        });
+
+        submitBtn.addEventListener('click', async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            // Prepare UI
+            submitBtn.disabled = true;
+            loadingDiv.style.display = 'block';
+            resultArea.style.display = 'none';
+            appendLog(`Uploading file ${file.name}...`);
+            appendLog(`Running Layer 1 Perception Model (YOLOPv2)...`);
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || "Có lỗi xảy ra");
+                }
+
+                const data = await response.json();
+                const videoUrl = data.video_url;
+
+                appendLog(`Inference complete! Processing video format...`);
+                appendLog(`Video ready: ${videoUrl}`);
+                
+                // Read JSONL file if we can (to simulate AI log output)
+                // For now, just show a success message since we don't have an endpoint to fetch jsonl
+                appendLog(`Layer 1 Output JSON generated successfully.`);
+
+                // Force video element to reload source
+                resultVideo.src = videoUrl + "?t=" + new Date().getTime();
+                resultArea.style.display = 'block';
+                resultVideo.load();
+                
+            } catch (error) {
+                appendLog(`ERROR: ${error.message}`);
+                alert("Lỗi: " + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                loadingDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -29,7 +29,6 @@ def test_pipeline_produces_pydantic_valid_layer2_without_intermediate_files() ->
     assert {obj.track_id for frame in validated for obj in frame.tracked_objects} == {1}
     assert validated[0].tracked_objects[0].kinematics.relative_velocity_z == 0.0
     assert validated[1].tracked_objects[0].kinematics.relative_velocity_z < 0.0
-    assert all("lanes" not in frame for frame in output)
     assert all("objects" not in frame for frame in output)
 
 

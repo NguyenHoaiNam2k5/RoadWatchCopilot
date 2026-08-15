@@ -27,11 +27,9 @@ fi
 
 echo "5. Running Layer 1 Inference (Local JSONL output)..."
 cp /workspace/kaggle_inference_local.py kaggle_inference.py
-python kaggle_inference.py --source /workspace/data/test/test_video_01_hd.mp4 --output-jsonl /workspace/runs_output/layer1_output.jsonl
+python kaggle_inference.py --source /workspace/data/test/test_video_01_hd.mp4 --output-jsonl /workspace/data/test_video_01_hd_l1_out.jsonl
 
-echo "6. Moving results to timestamped dir..."
-OUTPUT_NAME="$(date +%Y%m%d_%H%M%S)"
-mkdir -p /workspace/runs_output/$OUTPUT_NAME
-mv /workspace/runs_output/layer1_output.* /workspace/runs_output/$OUTPUT_NAME/
+echo "Done!"
+
 
 echo "Done!"

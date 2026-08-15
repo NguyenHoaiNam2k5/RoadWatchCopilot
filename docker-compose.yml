@@ -1,41 +1,41 @@
 version: "3.8"
 
 services:
-  backend:
-    build:
-      context: web_demo/backend
-      dockerfile: Dockerfile
-    ports:
-      - "8000:8000"
-    env_file:
-      - .env
-    volumes:
-      - ./data:/app/data
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  frontend:
-    build:
-      context: web_demo/frontend
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    depends_on:
-      - backend
-    restart: unless-stopped
-
   edge_agent:
     build:
       context: edge_agent
       dockerfile: Dockerfile
+    entrypoint: ["sh", "-c"]
+    command: |
+      while [ ! -f /app/data/test_video_01_hd_l1_out.jsonl ]; do
+        echo "Waiting for AI inference to complete... (This may take several minutes)";
+        sleep 5;
+      done;
+      python -m edge_agent.src.pipeline_runner \
+        --input /app/data/test_video_01_hd_l1_out.jsonl \
+        --offline \
+        --video-source /app/data/test/test_video_01_hd.mp4 \
+        --output-log /app/data/test_layer3_output.jsonl \
+        --output-video /app/data/output_video.mp4
     env_file:
       - .env
     volumes:
       - ./edge_agent/models:/app/models
-    depends_on:
-      - backend
+      - ./data:/app/data
     restart: unless-stopped
+
+  ai_inference:
+    build:
+      context: training/module_yolopv2
+      dockerfile: Dockerfile
+    volumes:
+      - ./data:/workspace/data
+      - ./training/module_yolopv2/kaggle_inference.py:/workspace/kaggle_inference_local.py
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
