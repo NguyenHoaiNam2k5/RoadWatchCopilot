@@ -1,7 +1,5 @@
-
-
 services:
-  backend:
+  edge-agent:
     build:
       context: ./edge_agent
       dockerfile: Dockerfile.backend
@@ -11,7 +9,6 @@ services:
       - ./edge_agent:/edge_agent
     environment:
       - PYTHONPATH=/
-    # Enable runtime nvidia for GPU access
     deploy:
       resources:
         reservations:
@@ -19,9 +16,23 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
+
+  web-backend:
+    build:
+      context: ./web_demo
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8005:8005"
+    environment:
+      - EDGE_AGENT_URL=http://edge-agent:8001
+    depends_on:
+      - edge-agent
+
   frontend:
     build:
       context: ./web_demo
       dockerfile: Dockerfile.frontend
     ports:
       - "5173:80"
+    depends_on:
+      - web-backend

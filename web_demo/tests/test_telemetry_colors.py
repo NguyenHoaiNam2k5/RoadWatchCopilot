@@ -342,16 +342,27 @@ def test_backend_api_health():
         return
 
     try:
-        res = requests.get("http://localhost:8001/openapi.json", timeout=3)
-        if res.status_code != 200:
-            print(f"FAIL: backend returned {res.status_code}")
-            return
-
-        spec = res.json()
-        paths = list(spec["paths"].keys())
-        assert "/api/upload" in paths, "Missing /api/upload endpoint"
-        assert "/api/pause" in paths, "Missing /api/pause endpoint"
-        print(f"PASS: Backend API healthy. Endpoints: {paths} ✅")
+        # Check Web Backend (8000)
+        res_web = requests.get("http://localhost:8000/openapi.json", timeout=3)
+        if res_web.status_code == 200:
+            spec = res_web.json()
+            paths = list(spec["paths"].keys())
+            assert "/api/upload" in paths, "Missing /api/upload endpoint in Web Backend"
+            assert "/api/pause" in paths, "Missing /api/pause endpoint in Web Backend"
+            print(f"PASS: Web Backend API healthy. Endpoints: {paths} ✅")
+        else:
+            print(f"FAIL: Web backend returned {res_web.status_code}")
+            
+        # Check Edge Agent (8001)
+        res_edge = requests.get("http://localhost:8001/openapi.json", timeout=3)
+        if res_edge.status_code == 200:
+            spec = res_edge.json()
+            paths = list(spec["paths"].keys())
+            assert "/edge/input" in paths, "Missing /edge/input endpoint in Edge Agent"
+            assert "/edge/pause" in paths, "Missing /edge/pause endpoint in Edge Agent"
+            print(f"PASS: Edge Agent API healthy. Endpoints: {paths} ✅")
+        else:
+            print(f"FAIL: Edge agent returned {res_edge.status_code}")
 
     except Exception as e:
         print(f"SKIP: backend not running ({e})")

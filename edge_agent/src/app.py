@@ -55,7 +55,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.post("/api/upload")
+@app.post("/edge/input")
 async def upload_video(file: UploadFile = File(...)):
     if not app.state.pipeline:
         raise HTTPException(status_code=500, detail="AI Pipeline không sẵn sàng.")
@@ -71,18 +71,18 @@ async def upload_video(file: UploadFile = File(...)):
 
     try:
         app.state.pipeline.start(str(input_path.resolve()))
-        return {"stream_url": "/ws/stream"}
+        return {"stream_url": "/edge/stream"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Lỗi khi khởi động pipeline: {str(e)}")
 
-@app.post("/api/pause")
+@app.post("/edge/pause")
 async def toggle_pause():
     if not app.state.pipeline:
         raise HTTPException(status_code=500, detail="AI Pipeline không sẵn sàng.")
     is_paused = app.state.pipeline.toggle_pause()
     return {"paused": is_paused}
 
-@app.websocket("/ws/stream")
+@app.websocket("/edge/stream")
 async def websocket_stream(websocket: WebSocket):
     await websocket.accept()
     pipeline = app.state.pipeline

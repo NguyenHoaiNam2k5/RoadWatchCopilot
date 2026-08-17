@@ -105,7 +105,7 @@ export default function App() {
 
   const togglePause = async () => {
     try {
-      const res = await fetch('http://localhost:8001/api/pause', {
+      const res = await fetch('http://localhost:8005/api/pause', {
         method: 'POST'
       });
       const data = await res.json();
@@ -130,9 +130,9 @@ export default function App() {
     formData.append('file', file);
 
     try {
-      // Point to backend port 8001
-      const API_BASE = 'http://localhost:8001';
-      const WS_BASE = 'ws://localhost:8001';
+      // Point to backend port 8005
+      const API_BASE = 'http://localhost:8005';
+      const WS_BASE = 'ws://localhost:8005';
 
       const res = await fetch(`${API_BASE}/api/upload`, {
         method: 'POST',
