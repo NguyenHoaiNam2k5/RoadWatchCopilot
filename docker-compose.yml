@@ -1,41 +1,27 @@
-version: "3.8"
+
 
 services:
-  edge_agent:
+  backend:
     build:
-      context: edge_agent
-      dockerfile: Dockerfile
-    entrypoint: ["sh", "-c"]
-    command: |
-      while [ ! -f /app/data/test_video_01_hd_l1_out.jsonl ]; do
-        echo "Waiting for AI inference to complete... (This may take several minutes)";
-        sleep 5;
-      done;
-      python -m edge_agent.src.pipeline_runner \
-        --input /app/data/test_video_01_hd_l1_out.jsonl \
-        --offline \
-        --video-source /app/data/test/test_video_01_hd.mp4 \
-        --output-log /app/data/test_layer3_output.jsonl \
-        --output-video /app/data/output_video.mp4
-    env_file:
-      - .env
+      context: ./edge_agent
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8001:8001"
     volumes:
-      - ./edge_agent/models:/app/models
-      - ./data:/app/data
-    restart: unless-stopped
-
-  ai_inference:
-    build:
-      context: training/module_yolopv2
-      dockerfile: Dockerfile
-    volumes:
-      - ./data:/workspace/data
-      - ./training/module_yolopv2/kaggle_inference.py:/workspace/kaggle_inference_local.py
+      - ./edge_agent:/edge_agent
+    environment:
+      - PYTHONPATH=/
+    # Enable runtime nvidia for GPU access
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: all
+              count: 1
               capabilities: [gpu]
-
+  frontend:
+    build:
+      context: ./web_demo
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:80"
