@@ -110,6 +110,30 @@ class PerceptionModel:
         self.model.eval()
         print("Mô hình đã load thành công.")
 
+        # Khởi tạo cụm mô hình đọc biển báo tốc độ (nếu có ONNX runtime và có model)
+        self.traffic_signs_engine = None
+        detector_path = os.path.join(os.path.dirname(weights_path), "../../../models/roadwatch_detector_v2.onnx")
+        classifier_path = os.path.join(os.path.dirname(weights_path), "../../../models/roadwatch_speed_digits_v2.onnx")
+        
+        # Resolve absolute paths properly based on the project structure (models folder is at edge_agent/models)
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+        detector_path = os.path.join(base_dir, "models", "roadwatch_detector_v2.onnx")
+        classifier_path = os.path.join(base_dir, "models", "roadwatch_speed_digits_v2.onnx")
+        
+        if os.path.exists(detector_path) and os.path.exists(classifier_path):
+            try:
+                from .traffic_signs import TrafficSignEnsemble
+                print(f"Loading Traffic Sign ONNX models from {base_dir}/models...")
+                self.traffic_signs_engine = TrafficSignEnsemble(detector_path, classifier_path)
+                if self.traffic_signs_engine.error:
+                    print(f"Lỗi khi load Traffic Sign Ensemble: {self.traffic_signs_engine.error}")
+                    self.traffic_signs_engine = None
+                else:
+                    print("Tích hợp Traffic Sign Phase 2 thành công.")
+            except Exception as e:
+                print(f"Không thể khởi tạo Traffic Sign Ensemble: {e}")
+        else:
+            print("Không tìm thấy model biển báo ONNX. Chức năng đọc biển báo sẽ bị bỏ qua.")
 
     def predict(self, frame_np: np.ndarray, frame_id: int = 0, return_masks: bool = False):
         """
@@ -178,30 +202,54 @@ class PerceptionModel:
             det[:, :4] = self.scale_coords(img_tensor.shape[2:], det[:, :4], frame_np.shape).round()
             
             for *xyxy, conf, cls in reversed(det):
+                x1, y1, x2, y2 = xyxy
                 cls_id = int(cls)
                 class_name = names[cls_id] if cls_id < len(names) else str(cls_id)
-                x1, y1, x2, y2 = [float(c) for c in xyxy]
-                
-                img_height = frame_np.shape[0] if len(frame_np.shape) > 1 else 720
-                depth_est = estimate_depth_pinhole(y2, img_h=img_height, cam_h=1.5)
+                z_depth = estimate_depth_pinhole(y_max=y2)
                 
                 obj = RawObjectDetection(
                     class_name=class_name,
                     confidence=float(conf),
-                    bbox=[x1, y1, x2, y2],
-                    depth_z=depth_est
+                    bbox=[float(x1), float(y1), float(x2), float(y2)],
+                    depth_z=z_depth,
+                    extra_info={"source": "yolopv2"}
                 )
                 objects_list.append(obj)
-                
+
+        # Chạy Traffic Sign Ensemble nếu có
+        if getattr(self, 'traffic_signs_engine', None) is not None:
+            try:
+                sign_detections = self.traffic_signs_engine.infer(frame_np)
+                for s_det in sign_detections:
+                    sx1, sy1, sx2, sy2 = s_det["bbox"]
+                    z_depth = estimate_depth_pinhole(y_max=sy2)
+                    
+                    obj = RawObjectDetection(
+                        class_name="speed_sign",
+                        confidence=s_det.get("speed_confidence", s_det["confidence"]),
+                        bbox=[float(sx1), float(sy1), float(sx2), float(sy2)],
+                        depth_z=z_depth,
+                        extra_info={
+                            "source": "roadwatch_sign_phase2",
+                            "speed_value": s_det.get("speed_value"),
+                            "detector_confidence": s_det["confidence"],
+                            "detector_label": s_det["label"]
+                        }
+                    )
+                    objects_list.append(obj)
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).exception(f"Lỗi khi nhận diện biển báo: {e}")
+
+        # Thông tin cảnh mặc định (Do YOLOPv2 ko có classification thời tiết)
+        scene = SceneUnderstanding(weather="clear", lighting="day")
+        
         output = Layer1_PerceptionOutput(
             frame_metadata=FrameMetadata(
                 frame_id=frame_id,
                 timestamp=time.time() - start_time
             ),
-            scene_understanding=SceneUnderstanding(
-                weather="clear",
-                lighting="day"
-            ),
+            scene_understanding=scene,
             objects=objects_list,
             lanes=lanes
         )

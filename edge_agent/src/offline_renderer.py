@@ -66,7 +66,9 @@ def render_video(video_source: Path, log_file: Path, output_video: Path):
                     hazard = kinematics.get("hazard_level", "safe")
 
                     # Choose color based on hazard level
-                    if hazard == "critical":
+                    if class_name == "speed_sign":
+                        color = (255, 0, 0) # Blue in BGR
+                    elif hazard == "critical":
                         color = (0, 0, 255) # Red
                     elif hazard == "warning":
                         color = (0, 165, 255) # Orange
@@ -77,10 +79,17 @@ def render_video(video_source: Path, log_file: Path, output_video: Path):
                         color = (0, 0, 255)
 
                     cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-                    label = f"ID:{track_id} {class_name} TTC:{ttc:.1f}s"
-                    cv2.putText(frame, label, (x1, max(y1 - 10, 0)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
-                    if is_cut_in:
-                        cv2.putText(frame, "CUT-IN!", (x1, y1 - 25), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
+                    
+                    if class_name == "speed_sign":
+                        extra = obj.get("extra_info", {})
+                        speed_val = extra.get("speed_value", "Unknown") if extra else "Unknown"
+                        label = f"Speed Limit: {speed_val} km/h"
+                        cv2.putText(frame, label, (x1, max(y1 - 10, 0)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
+                    else:
+                        label = f"ID:{track_id} {class_name} TTC:{ttc:.1f}s"
+                        cv2.putText(frame, label, (x1, max(y1 - 10, 0)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
+                        if is_cut_in:
+                            cv2.putText(frame, "CUT-IN!", (x1, y1 - 25), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
 
             # Render overall metrics on top left
             decision_matrix = frame_data.get("decision_matrix", {})

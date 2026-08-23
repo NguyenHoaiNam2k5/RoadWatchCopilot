@@ -1,0 +1,24 @@
+# Sử dụng Base Image chính chủ từ NVIDIA JetPack dành cho Jetson (ARM64)
+# Môi trường này đã cài sẵn CUDA, TensorRT và PyTorch tương thích với chip Jetson (L4T).
+FROM nvcr.io/nvidia/l4t-pytorch:r35.2.1-pth2.0-py3
+
+WORKDIR /edge_agent
+
+# Cài đặt các thư viện hệ thống cần thiết cho OpenCV
+RUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements nhưng LƯU Ý: Phải loại bỏ torch và torchvision 
+# vì chúng đã được cài sẵn trong base image. Cài lại qua pip sẽ làm hỏng bản L4T.
+COPY requirements.txt .
+RUN sed -i '/^torch$/d' requirements.txt && \
+    sed -i '/^torchvision$/d' requirements.txt && \
+    sed -i '/^onnxruntime$/d' requirements.txt
+
+# Cài đặt các gói còn lại
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+# Copy mã nguồn
+COPY . .
+
+# Chạy ứng dụng
+CMD ["uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "8001"]

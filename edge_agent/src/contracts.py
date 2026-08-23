@@ -33,6 +33,7 @@ class RawObjectDetection(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0)
     bbox: List[float]  # [x1, y1, x2, y2]
     depth_z: float = Field(ge=0.0)
+    extra_info: dict = Field(default_factory=dict) # To store things like speed_value, etc.
 
 class Layer1_PerceptionOutput(BaseModel):
     """Đầu ra của Tầng 1 (YOLO + Depth + Lane) - Truyền xuống Tầng 2"""

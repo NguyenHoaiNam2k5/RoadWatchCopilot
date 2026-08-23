@@ -117,13 +117,20 @@ class RealtimePipeline:
                 else:
                     est = self.depth_filters[track_id].update(depth_z, timestamp)
                     ttc = 999.0
-                    if est.relative_velocity_z < -0.1:
+                    
+                    # Tinh chỉnh: Tránh TTC bị False Positive do nhiễu depth
+                    # Yêu cầu vận tốc tiếp cận (closing speed) tối thiểu 1.5 m/s (~5.4 km/h) mới tính toán TTC
+                    if est.relative_velocity_z < -1.5:
                         ttc = est.filtered_depth_z / abs(est.relative_velocity_z)
+                        
+                        # Nếu khoảng cách trên 30m, TTC thường không chính xác do monocular depth, bỏ qua
+                        if est.filtered_depth_z > 30.0:
+                            ttc = 999.0
                     
                     priority = "LOW"
-                    if ttc < 1.0:
+                    if ttc <= 1.0:
                         priority = "EMERGENCY"
-                    elif ttc < 2.5 or is_cut_in:
+                    elif ttc <= 2.5 or is_cut_in:
                         priority = "HIGH"
                 
                 objects_out.append({
@@ -134,7 +141,8 @@ class RealtimePipeline:
                     "z_distance": assoc_obj.depth_z,
                     "ttc": round(ttc, 2) if ttc < 999.0 else None,
                     "priority": priority,
-                    "is_cut_in": is_cut_in
+                    "is_cut_in": is_cut_in,
+                    "extra_info": assoc_obj.extra_info
                 })
 
             # ====================================================

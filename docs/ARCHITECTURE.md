@@ -4,6 +4,8 @@
 
 [Tóm tắt 2-3 câu về kiến trúc hệ thống]
 
+> **Lưu ý triển khai:** Hệ thống RoadWatch Copilot hỗ trợ kiến trúc phân tán (Distributed) để tách biệt Edge Agent và Web Cloud Dashboard. Vui lòng xem [DEPLOYMENT.md](file:///home/t9/code/P-162/docs/DEPLOYMENT.md) để biết chi tiết cấu hình Docker Compose cho AWS và nền tảng NVIDIA Jetson Orin NX.
+
 ## Architecture Diagram
 
 ```mermaid

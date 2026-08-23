@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
     yolopv2_dir = EDGE_AGENT_DIR / "src" / "Layer1" / "vendor" / "YOLOPv2"
     
     try:
-        model = PerceptionModel(weights_path=str(weights_path), yolopv2_dir=str(yolopv2_dir))
+        model = PerceptionModel(weights_path=str(weights_path), yolopv2_dir=str(yolopv2_dir), device='cpu')
         app.state.pipeline = RealtimePipeline(model=model, max_fps=30.0)
         print("AI Models and Pipeline initialized successfully.")
     except Exception as e:

@@ -79,6 +79,10 @@ export default function App() {
         if (obj.priority === 'EMERGENCY') color = '#ef4444'; // Red
         else if (obj.priority === 'HIGH') color = '#f97316'; // Orange
 
+        if (obj.label === 'speed_sign') {
+          color = '#3b82f6'; // Blue for traffic signs
+        }
+
         ctx.strokeStyle = color;
         ctx.lineWidth = obj.is_cut_in ? 4 : 2;
         ctx.strokeRect(scaledX, scaledY, width, height);
@@ -86,8 +90,16 @@ export default function App() {
         // Draw Label
         ctx.fillStyle = color;
         ctx.font = obj.is_cut_in ? 'bold 16px "JetBrains Mono"' : '14px "JetBrains Mono"';
-        const ttcStr = obj.ttc ? `${obj.ttc.toFixed(1)}s` : 'N/A';
-        const label = `#${obj.track_id} ${obj.label} | Z:${obj.z_distance.toFixed(1)}m | TTC:${ttcStr}${obj.is_cut_in ? ' | ⚠️ CUT-IN' : ''}`;
+        
+        let label = '';
+        if (obj.label === 'speed_sign') {
+          const speedVal = (obj.extra_info && obj.extra_info.speed_value) ? obj.extra_info.speed_value : 'Unknown';
+          label = `Tốc độ: ${speedVal} km/h | Z:${obj.z_distance.toFixed(1)}m`;
+        } else {
+          const ttcStr = obj.ttc ? `${obj.ttc.toFixed(1)}s` : 'N/A';
+          label = `#${obj.track_id} ${obj.label} | Z:${obj.z_distance.toFixed(1)}m | TTC:${ttcStr}${obj.is_cut_in ? ' | ⚠️ CUT-IN' : ''}`;
+        }
+        
         ctx.fillText(label, scaledX, scaledY - 5);
       });
     }
@@ -131,8 +143,8 @@ export default function App() {
 
     try {
       // Point to backend port 8005
-      const API_BASE = 'http://localhost:8005';
-      const WS_BASE = 'ws://localhost:8005';
+      const API_BASE = `http://${window.location.hostname}:8005`;
+      const WS_BASE = `ws://${window.location.hostname}:8005`;
 
       const res = await fetch(`${API_BASE}/api/upload`, {
         method: 'POST',

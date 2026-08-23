@@ -24,7 +24,7 @@ services:
     ports:
       - "8005:8005"
     environment:
-      - EDGE_AGENT_URL=http://edge-agent:8001
+      - EDGE_AGENT_URL=${EDGE_AGENT_URL:-http://edge-agent:8001}
     depends_on:
       - edge-agent
 
