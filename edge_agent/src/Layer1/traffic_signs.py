@@ -194,3 +194,62 @@ class TrafficSignEnsemble:
                 results.append(det)
                 
         return results
+
+class TrafficSignYOLO:
+    """
+    Tích hợp mô hình nhận diện biển báo YOLO (End-to-End).
+    """
+    def __init__(self, model_path: str, confidence: float = 0.5):
+        self.model_path = Path(model_path)
+        self.confidence = confidence
+        self.model = None
+        self.error = None
+        self.load()
+
+    def load(self):
+        try:
+            from ultralytics import YOLO
+            if self.model_path.exists():
+                self.model = YOLO(str(self.model_path))
+            else:
+                self.error = f"Model file not found: {self.model_path}"
+                LOGGER.warning(self.error)
+        except ImportError:
+            self.error = "ultralytics is not installed."
+            LOGGER.warning(self.error)
+        except Exception as exc:
+            self.error = str(exc)
+            LOGGER.exception("Error loading YOLO model.")
+
+    def infer(self, frame: np.ndarray) -> List[Dict[str, Any]]:
+        if self.model is None:
+            return []
+            
+        results = self.model(frame, verbose=False, conf=self.confidence)
+        
+        detections = []
+        if len(results) > 0:
+            result = results[0]
+            boxes = result.boxes
+            for i in range(len(boxes)):
+                box = boxes[i]
+                conf = float(box.conf[0])
+                class_id = int(box.cls[0])
+                label = result.names[class_id]
+                x1, y1, x2, y2 = box.xyxy[0].tolist()
+                
+                det = {
+                    "bbox": [x1, y1, x2, y2],
+                    "confidence": conf,
+                    "class_id": class_id,
+                    "label": label,
+                }
+                
+                s_val = speed_value(label)
+                if s_val is not None:
+                    det["speed_value"] = s_val
+                    det["speed_confidence"] = conf
+                    
+                detections.append(det)
+                
+        return detections

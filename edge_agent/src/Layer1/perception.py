@@ -110,17 +110,27 @@ class PerceptionModel:
         self.model.eval()
         print("Mô hình đã load thành công.")
 
-        # Khởi tạo cụm mô hình đọc biển báo tốc độ (nếu có ONNX runtime và có model)
+        # Khởi tạo cụm mô hình đọc biển báo tốc độ
         self.traffic_signs_engine = None
-        detector_path = os.path.join(os.path.dirname(weights_path), "../../../models/roadwatch_detector_v2.onnx")
-        classifier_path = os.path.join(os.path.dirname(weights_path), "../../../models/roadwatch_speed_digits_v2.onnx")
-        
-        # Resolve absolute paths properly based on the project structure (models folder is at edge_agent/models)
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+        
+        yolo_path = os.path.join(base_dir, "models", "yolo11s_vietnam_traffic.pt")
         detector_path = os.path.join(base_dir, "models", "roadwatch_detector_v2.onnx")
         classifier_path = os.path.join(base_dir, "models", "roadwatch_speed_digits_v2.onnx")
         
-        if os.path.exists(detector_path) and os.path.exists(classifier_path):
+        if os.path.exists(yolo_path):
+            try:
+                from .traffic_signs import TrafficSignYOLO
+                print(f"Loading Traffic Sign YOLO model from {yolo_path}...")
+                self.traffic_signs_engine = TrafficSignYOLO(yolo_path)
+                if self.traffic_signs_engine.error:
+                    print(f"Lỗi khi load Traffic Sign YOLO: {self.traffic_signs_engine.error}")
+                    self.traffic_signs_engine = None
+                else:
+                    print("Tích hợp Traffic Sign YOLO (End-to-End) thành công.")
+            except Exception as e:
+                print(f"Không thể khởi tạo Traffic Sign YOLO: {e}")
+        elif os.path.exists(detector_path) and os.path.exists(classifier_path):
             try:
                 from .traffic_signs import TrafficSignEnsemble
                 print(f"Loading Traffic Sign ONNX models from {base_dir}/models...")
@@ -133,7 +143,7 @@ class PerceptionModel:
             except Exception as e:
                 print(f"Không thể khởi tạo Traffic Sign Ensemble: {e}")
         else:
-            print("Không tìm thấy model biển báo ONNX. Chức năng đọc biển báo sẽ bị bỏ qua.")
+            print("Không tìm thấy model biển báo ONNX hay YOLO. Chức năng đọc biển báo sẽ bị bỏ qua.")
 
     def predict(self, frame_np: np.ndarray, frame_id: int = 0, return_masks: bool = False):
         """

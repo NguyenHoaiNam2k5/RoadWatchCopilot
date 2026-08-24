@@ -267,9 +267,9 @@ class RealtimePipeline:
     def stop(self):
         self.is_running = False
         if self._producer_thread and self._producer_thread.is_alive():
-            self._producer_thread.join(timeout=2.0)
+            self._producer_thread.join()
         if self._inference_thread and self._inference_thread.is_alive():
-            self._inference_thread.join(timeout=2.0)
+            self._inference_thread.join()
         
         if self.cap:
             self.cap.release()

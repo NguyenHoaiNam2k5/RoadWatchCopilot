@@ -11,3 +11,4 @@ torchvision
 gdown
 httpx
 onnxruntime
+ultralytics

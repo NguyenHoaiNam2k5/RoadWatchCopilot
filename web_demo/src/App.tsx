@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { UploadCloud, Terminal, Play, Square, Pause, Moon } from 'lucide-react';
 
-type LogLevel = 'INFO' | 'WARNING' | 'HIGH' | 'EMERGENCY' | 'CUT_IN' | 'L4_CRITICAL' | 'L4_WARNING';
+type LogLevel = 'INFO' | 'WARNING' | 'HIGH' | 'EMERGENCY' | 'CUT_IN' | 'L4_CRITICAL' | 'L4_WARNING' | 'TRAFFIC_SIGN';
 interface LogEntry { msg: string; level: LogLevel; }
 
 const LOG_COLORS: Record<LogLevel, string> = {
@@ -12,13 +12,15 @@ const LOG_COLORS: Record<LogLevel, string> = {
   CUT_IN:      '#ffaa00',   // Vàng cam
   WARNING:     '#eab308',   // Vàng
   INFO:        '#9ca3af',   // Xám nhạt
+  TRAFFIC_SIGN:'#3b82f6',   // Xanh dương
 };
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [isStartingEdge, setIsStartingEdge] = useState(false);
+  const isPausedRef = useRef(false);
+  const [serverStatus, setServerStatus] = useState<string>('unknown');
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [fps, setFps] = useState(0);
   const fpsRef = useRef({ frames: 0, lastTime: performance.now() });
@@ -33,10 +35,52 @@ export default function App() {
   const addLog = (msg: string, level: LogLevel = 'INFO') => {
     setLogs((prev) => {
       const newLogs = [...prev, { msg, level }];
-      if (newLogs.length > 50) newLogs.shift();
+      if (newLogs.length > 400) newLogs.shift();
       return newLogs;
     });
   };
+
+  const hasAutoStarted = useRef(false);
+
+  const restartEdgeNode = async () => {
+    try {
+      addLog('Sending request to Start/Restart AI Server...', 'INFO');
+      const API_BASE = `http://${window.location.hostname}:8005`;
+      const res = await fetch(`${API_BASE}/api/edge/start`, { method: 'POST' });
+      const data = await res.json();
+      
+      if (!res.ok) {
+        addLog(`Start failed: ${data.detail || res.statusText}`, 'WARNING');
+      } else {
+        addLog(`AI Server: ${data.message}`, 'INFO');
+        setServerStatus('pending'); // optimistically update UI
+      }
+    } catch (e) {
+      addLog(`Error starting AI Server: ${e}`, 'WARNING');
+    }
+  };
+
+  // Poll server status
+  useEffect(() => {
+    const fetchStatus = async () => {
+      try {
+        const res = await fetch(`http://${window.location.hostname}:8005/api/edge/status`);
+        const data = await res.json();
+        setServerStatus(data.status);
+        
+        // Auto-start if stopped
+        if (data.status === 'stopped' && !hasAutoStarted.current) {
+            hasAutoStarted.current = true;
+            restartEdgeNode();
+        }
+      } catch (e) {
+        setServerStatus('offline');
+      }
+    };
+    fetchStatus();
+    const interval = setInterval(fetchStatus, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const drawFrame = () => {
     const canvas = canvasRef.current;
@@ -49,15 +93,6 @@ export default function App() {
     // Draw background
     ctx.fillStyle = '#0a0a0f';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // FPS calculation
-    fpsRef.current.frames++;
-    const now = performance.now();
-    if (now - fpsRef.current.lastTime >= 1000) {
-      setFps(Math.round((fpsRef.current.frames * 1000) / (now - fpsRef.current.lastTime)));
-      fpsRef.current.frames = 0;
-      fpsRef.current.lastTime = now;
-    }
 
     if (image) {
       // Draw video frame
@@ -117,35 +152,24 @@ export default function App() {
   }, [isStreaming]);
 
   const togglePause = async () => {
+    // Optimistically pause the frontend immediately
+    const nextPaused = !isPaused;
+    setIsPaused(nextPaused);
+    isPausedRef.current = nextPaused;
+    
     try {
       const res = await fetch(`http://${window.location.hostname}:8005/api/pause`, {
         method: 'POST'
       });
       const data = await res.json();
       setIsPaused(data.paused);
+      isPausedRef.current = data.paused;
       addLog(data.paused ? 'Pipeline Paused' : 'Pipeline Resumed');
     } catch (e) {
       addLog(`Failed to toggle pause: ${e}`, 'WARNING');
-    }
-  };
-
-  const startEdgeNode = async () => {
-    try {
-      setIsStartingEdge(true);
-      addLog('Sending request to start AI Server...', 'INFO');
-      const API_BASE = `http://${window.location.hostname}:8005`;
-      const res = await fetch(`${API_BASE}/api/edge/start`, { method: 'POST' });
-      const data = await res.json();
-      
-      if (!res.ok) {
-        addLog(`Start failed: ${data.detail || res.statusText}`, 'WARNING');
-      } else {
-        addLog(`AI Server: ${data.message}`, 'INFO');
-      }
-    } catch (e) {
-      addLog(`Error starting AI Server: ${e}`, 'WARNING');
-    } finally {
-      setIsStartingEdge(false);
+      // Revert if failed
+      setIsPaused(!nextPaused);
+      isPausedRef.current = !nextPaused;
     }
   };
 
@@ -190,6 +214,20 @@ export default function App() {
       };
 
       ws.onmessage = (event) => {
+        if (isPausedRef.current) {
+            // Drop frames instantly if paused
+            return;
+        }
+
+        // Video FPS calculation
+        fpsRef.current.frames++;
+        const now = performance.now();
+        if (now - fpsRef.current.lastTime >= 1000) {
+          setFps(Math.round((fpsRef.current.frames * 1000) / (now - fpsRef.current.lastTime)));
+          fpsRef.current.frames = 0;
+          fpsRef.current.lastTime = now;
+        }
+
         const arrayBuffer = event.data;
         const dataView = new DataView(arrayBuffer);
         
@@ -216,6 +254,13 @@ export default function App() {
         if (hasHigh && !hasEmergency) logStr += ` | 🟠 HIGH RISK`;
         if (hasCutIn) logStr += ` | ⚠️ CUT-IN (${metadata.objects.filter((o: any) => o.is_cut_in).length})`;
         addLog(logStr, frameLevel);
+
+        // Handle speed signs (separate log line with distinct color)
+        const speedSigns = metadata.objects.filter((o: any) => o.label === 'speed_sign');
+        if (speedSigns.length > 0) {
+            const signsStr = speedSigns.map((s: any) => s.extra_info?.speed_value || 'Unknown').join(', ');
+            addLog(`[Frame ${metadata.frame_id}] 🛑 Phát hiện biển báo: ${signsStr} km/h`, 'TRAFFIC_SIGN');
+        }
 
         // Layer 4 Telemetry
         const l4 = metadata.layer4;
@@ -272,14 +317,29 @@ export default function App() {
           <h1 className="text-base font-bold text-white tracking-widest uppercase">RoadWatch Copilot</h1>
         </div>
         <div className="flex items-center gap-3">
-          <button 
-            onClick={startEdgeNode}
-            disabled={isStartingEdge}
-            className={`cursor-pointer border px-3 py-1.5 text-sm rounded flex items-center gap-2 transition-colors ${isStartingEdge ? 'bg-white/10 border-white/20 text-white/50' : 'bg-green-500/20 border-green-500/50 text-green-400 hover:bg-green-500/30'}`}
+          <div 
+            onClick={restartEdgeNode}
+            title="Click to Start or Reboot Edge Node"
+            className="cursor-pointer flex items-center gap-2 px-3 py-1.5 border border-white/10 rounded bg-white/5 text-sm uppercase hover:bg-white/10 transition-colors"
           >
-            <Play size={16} />
-            <span>{isStartingEdge ? 'Starting...' : 'Start AI Server'}</span>
-          </button>
+            <span className="text-white/70">Edge Node:</span>
+            {serverStatus === 'running' ? (
+              <span className="text-green-400 font-bold flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                ONLINE
+              </span>
+            ) : serverStatus === 'offline' || serverStatus === 'stopped' ? (
+              <span className="text-red-400 font-bold flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-red-500"></span>
+                OFFLINE
+              </span>
+            ) : (
+              <span className="text-yellow-400 font-bold flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
+                {serverStatus}
+              </span>
+            )}
+          </div>
           {isStreaming && (
             <button 
               onClick={togglePause}

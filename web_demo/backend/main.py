@@ -33,13 +33,27 @@ async def start_edge_node():
         state = response['Reservations'][0]['Instances'][0]['State']['Name']
         
         if state == 'running':
-            return {"status": "running", "message": "Edge Node đang hoạt động."}
+            ec2.reboot_instances(InstanceIds=[EDGE_INSTANCE_ID])
+            return {"status": "rebooting", "message": "Đã gửi lệnh KHỞI ĐỘNG LẠI Edge Node. Vui lòng chờ vài phút."}
             
         # Start instance
         ec2.start_instances(InstanceIds=[EDGE_INSTANCE_ID])
-        return {"status": "starting", "message": "Đã gửi lệnh bật Edge Node. Vui lòng chờ 30s - 1 phút."}
+        return {"status": "starting", "message": "Đã gửi lệnh BẬT Edge Node. Vui lòng chờ 30s - 1 phút."}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Lỗi khi bật Edge Node: {str(e)}")
+
+@app.get("/api/edge/status")
+async def check_edge_status():
+    if not EDGE_INSTANCE_ID:
+        return {"status": "unknown"}
+    try:
+        import boto3
+        ec2 = boto3.client('ec2', region_name=AWS_REGION)
+        response = ec2.describe_instances(InstanceIds=[EDGE_INSTANCE_ID])
+        state = response['Reservations'][0]['Instances'][0]['State']['Name']
+        return {"status": state}
+    except Exception:
+        return {"status": "error"}
 
 @app.post("/api/upload")
 async def upload_video(file: UploadFile = File(...)):
