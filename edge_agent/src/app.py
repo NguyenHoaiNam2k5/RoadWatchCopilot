@@ -1,6 +1,7 @@
 import os
 import sys
 import shutil
+import time
 from pathlib import Path
 from contextlib import asynccontextmanager
 import asyncio
@@ -8,6 +9,12 @@ import uuid
 
 from fastapi import FastAPI, UploadFile, File, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+
+def touch_activity():
+    try:
+        Path("/edge_agent/last_activity.txt").write_text(str(time.time()))
+    except Exception:
+        pass
 
 # Create necessary directories
 BASE_DIR = Path(__file__).parent.resolve()
@@ -33,12 +40,19 @@ async def lifespan(app: FastAPI):
     yolopv2_dir = EDGE_AGENT_DIR / "src" / "Layer1" / "vendor" / "YOLOPv2"
     
     try:
-        model = PerceptionModel(weights_path=str(weights_path), yolopv2_dir=str(yolopv2_dir), device='cpu')
+        model = PerceptionModel(weights_path=str(weights_path), yolopv2_dir=str(yolopv2_dir), device='cuda')
         app.state.pipeline = RealtimePipeline(model=model, max_fps=30.0)
-        print("AI Models and Pipeline initialized successfully.")
+        print("✅ AI Models initialized successfully on CUDA (GPU).")
     except Exception as e:
-        print(f"Failed to initialize models: {e}")
-        app.state.pipeline = None
+        print(f"⚠️ CUDA initialization failed: {e}")
+        print("🔄 Falling back to CPU mode...")
+        try:
+            model = PerceptionModel(weights_path=str(weights_path), yolopv2_dir=str(yolopv2_dir), device='cpu')
+            app.state.pipeline = RealtimePipeline(model=model, max_fps=30.0)
+            print("✅ AI Models initialized successfully on CPU (fallback).")
+        except Exception as e2:
+            print(f"❌ CPU fallback also failed: {e2}")
+            app.state.pipeline = None
         
     yield
     print("Shutting down AI Models...")
@@ -57,6 +71,7 @@ app.add_middleware(
 
 @app.post("/edge/input")
 async def upload_video(file: UploadFile = File(...)):
+    touch_activity()
     if not app.state.pipeline:
         raise HTTPException(status_code=500, detail="AI Pipeline không sẵn sàng.")
         
@@ -77,6 +92,7 @@ async def upload_video(file: UploadFile = File(...)):
 
 @app.post("/edge/pause")
 async def toggle_pause():
+    touch_activity()
     if not app.state.pipeline:
         raise HTTPException(status_code=500, detail="AI Pipeline không sẵn sàng.")
     is_paused = app.state.pipeline.toggle_pause()
@@ -84,6 +100,7 @@ async def toggle_pause():
 
 @app.websocket("/edge/stream")
 async def websocket_stream(websocket: WebSocket):
+    touch_activity()
     await websocket.accept()
     pipeline = app.state.pipeline
     if not pipeline or not pipeline.is_running:

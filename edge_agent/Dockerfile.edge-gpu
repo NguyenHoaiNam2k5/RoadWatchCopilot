@@ -1,0 +1,32 @@
+# Dockerfile cho AWS EC2 G5g (ARM64 + NVIDIA T4G GPU)
+# Sử dụng NVIDIA CUDA runtime image chính thức cho ARM64
+FROM nvidia/cuda:12.6.3-runtime-ubuntu24.04
+
+WORKDIR /edge_agent
+
+# Cài đặt Python 3.10 và các thư viện hệ thống cần thiết
+RUN apt-get update && apt-get install -y \
+    python3.12 python3.12-venv python3-pip \
+    libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Tạo symlink python
+RUN ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
+    ln -sf /usr/bin/python3 /usr/bin/python
+
+# Cài PyTorch với CUDA 12.6 support cho ARM64 (aarch64)
+# QUAN TRỌNG: Phải dùng --index-url cu126, KHÔNG dùng default PyPI (sẽ cài CPU-only)
+RUN pip3 install --no-cache-dir --break-system-packages \
+    torch torchvision --index-url https://download.pytorch.org/whl/cu126
+
+# Copy requirements và cài đặt phần còn lại (loại bỏ torch/torchvision đã cài ở trên)
+COPY requirements.txt .
+RUN sed -i '/^torch$/d' requirements.txt && \
+    sed -i '/^torchvision$/d' requirements.txt
+RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt
+
+# Copy mã nguồn
+COPY . .
+
+# Chạy ứng dụng
+CMD ["uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "8001"]

@@ -18,6 +18,7 @@ export default function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isStartingEdge, setIsStartingEdge] = useState(false);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [fps, setFps] = useState(0);
   const fpsRef = useRef({ frames: 0, lastTime: performance.now() });
@@ -117,7 +118,7 @@ export default function App() {
 
   const togglePause = async () => {
     try {
-      const res = await fetch('http://localhost:8005/api/pause', {
+      const res = await fetch(`http://${window.location.hostname}:8005/api/pause`, {
         method: 'POST'
       });
       const data = await res.json();
@@ -125,6 +126,26 @@ export default function App() {
       addLog(data.paused ? 'Pipeline Paused' : 'Pipeline Resumed');
     } catch (e) {
       addLog(`Failed to toggle pause: ${e}`, 'WARNING');
+    }
+  };
+
+  const startEdgeNode = async () => {
+    try {
+      setIsStartingEdge(true);
+      addLog('Sending request to start AI Server...', 'INFO');
+      const API_BASE = `http://${window.location.hostname}:8005`;
+      const res = await fetch(`${API_BASE}/api/edge/start`, { method: 'POST' });
+      const data = await res.json();
+      
+      if (!res.ok) {
+        addLog(`Start failed: ${data.detail || res.statusText}`, 'WARNING');
+      } else {
+        addLog(`AI Server: ${data.message}`, 'INFO');
+      }
+    } catch (e) {
+      addLog(`Error starting AI Server: ${e}`, 'WARNING');
+    } finally {
+      setIsStartingEdge(false);
     }
   };
 
@@ -251,6 +272,14 @@ export default function App() {
           <h1 className="text-base font-bold text-white tracking-widest uppercase">RoadWatch Copilot</h1>
         </div>
         <div className="flex items-center gap-3">
+          <button 
+            onClick={startEdgeNode}
+            disabled={isStartingEdge}
+            className={`cursor-pointer border px-3 py-1.5 text-sm rounded flex items-center gap-2 transition-colors ${isStartingEdge ? 'bg-white/10 border-white/20 text-white/50' : 'bg-green-500/20 border-green-500/50 text-green-400 hover:bg-green-500/30'}`}
+          >
+            <Play size={16} />
+            <span>{isStartingEdge ? 'Starting...' : 'Start AI Server'}</span>
+          </button>
           {isStreaming && (
             <button 
               onClick={togglePause}

@@ -8,6 +8,8 @@ services:
     environment:
       # Lấy biến môi trường EDGE_AGENT_URL từ host hoặc file .env
       - EDGE_AGENT_URL=${EDGE_AGENT_URL:-http://localhost:8001}
+      - EDGE_INSTANCE_ID=${EDGE_INSTANCE_ID}
+      - AWS_REGION=${AWS_REGION:-ap-southeast-1}
     # Tắt depends_on edge-agent vì đây là bản Cloud độc lập
 
   frontend:

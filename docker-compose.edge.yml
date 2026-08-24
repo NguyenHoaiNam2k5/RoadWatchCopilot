@@ -3,6 +3,7 @@ services:
     build:
       context: ./edge_agent
       dockerfile: Dockerfile.backend
+    restart: always
     ports:
       - "8001:8001"
     volumes:
