@@ -71,3 +71,5 @@ out/
 edge_agent/artifacts/
 edge_agent/piper/
 
+# Tools
+tools/gemini_fetcher/
