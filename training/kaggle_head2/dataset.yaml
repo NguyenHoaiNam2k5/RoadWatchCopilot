@@ -1,0 +1,11 @@
+# ĐÃ CẬP NHẬT ĐƯỜNG DẪN CHO AWS EC2
+path: /home/ubuntu/dataset/bdd100k_images_100k
+train: images/train
+val: images/val
+
+# 4 Classes của Traffic Lights
+names:
+  0: red
+  1: yellow
+  2: green
+  3: none
