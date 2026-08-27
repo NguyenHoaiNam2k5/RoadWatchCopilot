@@ -318,27 +318,29 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
   untracked ngoài `web_demo/`; nếu kiểm tra hoặc commit lỗi thì dừng, giữ source
   nguyên trạng và rollback bằng commit trước đó hoặc revert commit mới.
 
-**POST-WORK — 2026-08-27 (checkpoint trước commit)**
+**POST-WORK — 2026-08-27**
 
 - Trạng thái cuối: `PARTIAL`. Đã thay đúng phạm vi `web_demo/` trên `main` bằng
   snapshot `origin/develop:web_demo` và bổ sung hướng dẫn chạy local/tài khoản demo
   vào README gốc; không merge toàn bộ `develop` và không đưa `training/roadwatch/`
   untracked vào staging.
-- Bằng chứng phạm vi: staged tree có 372 path gồm `README.md` và `web_demo/`;
-  đối chiếu `git diff origin/develop -- web_demo` chỉ còn thay đổi ledger này.
+- Bằng chứng phạm vi: commit `693fac9` gồm 372 path chỉ trong `README.md` và
+  `web_demo/`, đã push fast-forward thành công lên `origin/main` từ `cded65e`.
+  Đối chiếu với `origin/develop` cho thấy `web_demo/` chỉ khác phần ledger này;
   `README.md` đã qua `git diff --cached --check` không có lỗi whitespace.
 - Verification: `python -m compileall -q web_demo/backend/roadwatch web_demo/scripts`
   pass; chạy từ `web_demo/`, các test không phụ thuộc asset pass. Full suite còn 3
   test contract fail vì clone này không chứa model/video bị Git ignore: library
   rỗng, `test_video10.mp4` không có và release artifact chưa có trong `models/`.
   Đây là limitation dữ liệu runtime, không phải conflict khi thay thư mục.
-- Decision: giữ nguyên policy không commit model/video/voice/.env; sau khi người
-  dùng tải asset theo `web_demo/README.md`, cần chạy lại full suite và smoke test.
-- Rollback: revert commit đồng bộ này bằng `git revert <commit-hash>`; không force
-  push và không xóa `training/roadwatch/`. Push remote chỉ thực hiện nếu remote
-  chấp nhận fast-forward; nếu mạng hoặc remote diverge thì giữ commit local.
+- Decision: giữ nguyên policy không commit model/video/voice/.env; `training/roadwatch/`
+  vẫn untracked và không bị chạm tới. Sau khi người dùng tải asset theo
+  `web_demo/README.md`, cần chạy lại full suite và smoke test.
+- Rollback: revert commit đồng bộ `693fac9` bằng `git revert 693fac9` nếu cần;
+  không force push và không xóa `training/roadwatch/`. Commit ledger kế tiếp chỉ
+  là tài liệu và có thể revert độc lập.
 - Khác kế hoạch: test đầy đủ chưa thể pass do thiếu asset nặng trong checkout, nên
-  checkpoint được ghi `PARTIAL` thay vì che giấu lỗi bằng cách commit asset.
+  kết quả được ghi `PARTIAL` thay vì che giấu lỗi bằng cách commit asset.
 
 ### WORK-20260826-012 — VieNeu TTS A/B candidate và provider abstraction
 
