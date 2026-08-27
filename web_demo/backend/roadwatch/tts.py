@@ -1,0 +1,386 @@
+from __future__ import annotations
+
+import hashlib
+import io
+import os
+import threading
+import time
+import urllib.error
+import urllib.request
+import wave
+from collections import OrderedDict
+from dataclasses import dataclass
+from pathlib import Path
+from collections.abc import Iterable
+from typing import Any, Callable, Protocol
+
+from .config import PROJECT_ROOT
+
+
+DEFAULT_VOICE = "voices/vi_VN-vais1000-medium.onnx"
+MAX_TEXT_LENGTH = 240
+
+
+@dataclass(frozen=True)
+class TtsAudio:
+    wav: bytes
+    provider: str
+    cache_hit: bool
+    synthesis_ms: float
+    fallback_reason: str | None = None
+
+
+class TTSProvider(Protocol):
+    """Small contract shared by Piper and optional Vietnamese TTS candidates."""
+
+    @property
+    def provider(self) -> str: ...
+
+    def warmup(self, messages: Iterable[str] | None = None) -> None: ...
+
+    def synthesize(self, text: str) -> TtsAudio: ...
+
+    def status(self) -> dict[str, Any]: ...
+
+
+def _normalise_text(text: str) -> str:
+    value = " ".join(str(text).split())
+    if not value:
+        raise ValueError("Thông điệp TTS trống")
+    if len(value) > MAX_TEXT_LENGTH:
+        raise ValueError(f"Thông điệp TTS vượt {MAX_TEXT_LENGTH} ký tự")
+    return value
+
+
+def default_alert_corpus() -> tuple[str, ...]:
+    """Enumerate bounded RoadWatch messages so public TTS is cache-first."""
+
+    from .signs import spoken_sign_messages
+
+    labels = (
+        "Người đi bộ",
+        "Người đi xe hai bánh",
+        "Xe đạp",
+        "Xe máy",
+        "Ô tô",
+        "Xe buýt",
+        "Xe tải",
+    )
+    locations = ("phía trước", "phía trước bên trái", "phía trước bên phải")
+    messages = set(spoken_sign_messages())
+    messages.update({"Hãy chú ý.", "Cảnh báo va chạm phía trước!"})
+    messages.update({"Cảnh báo lệch làn bên trái.", "Cảnh báo lệch làn bên phải."})
+    for label in labels:
+        for location in locations:
+            messages.add(f"{label} {location}, đang tiến gần. Hãy chú ý.")
+            messages.add(f"{label} {location}, chú ý khoảng cách an toàn.")
+        for origin in locations[1:]:
+            messages.add(f"{label} {origin} có xu hướng nhập làn.")
+        for direction in ("từ trái sang phải", "từ phải sang trái"):
+            messages.add(f"{label} đang cắt ngang {direction} phía trước. Hãy chú ý.")
+    for label in ("Ô tô", "Xe buýt", "Xe tải"):
+        messages.add(f"{label} phía trước đang giảm tốc. Hãy chú ý.")
+    return tuple(sorted(messages))
+
+
+class PiperSynthesizer:
+    """Thread-safe Piper voice with a small bounded WAV cache."""
+
+    def __init__(
+        self,
+        voice_path: str | Path | None = None,
+        *,
+        cache_size: int = 64,
+        voice_factory: Callable[[str], Any] | None = None,
+    ) -> None:
+        configured = voice_path or os.getenv("ROADWATCH_TTS_VOICE", DEFAULT_VOICE)
+        path = Path(configured)
+        if not path.is_absolute():
+            path = PROJECT_ROOT / path
+        self.voice_path = path.resolve()
+        self.cache_size = max(1, min(int(cache_size), 256))
+        self._voice_factory = voice_factory
+        self._voice: Any | None = None
+        self._lock = threading.RLock()
+        self._cache: OrderedDict[str, bytes] = OrderedDict()
+        self.requests = 0
+        self.cache_hits = 0
+        self.syntheses = 0
+        self.last_synthesis_ms = 0.0
+        self.load_ms = 0.0
+        self.error: str | None = None
+        self.precache_target = 0
+
+    @property
+    def provider(self) -> str:
+        return "piper/vi_VN-vais1000-medium"
+
+    def available(self) -> bool:
+        return self.voice_path.is_file() and Path(f"{self.voice_path}.json").is_file()
+
+    def warmup(self, messages: Iterable[str] | None = None) -> None:
+        with self._lock:
+            self._load_voice()
+        # Loading the ONNX session alone does not execute its first graph or
+        # initialise Vietnamese phonemisation. Prime both during Cloud Run
+        # startup so the first real road hazard never pays that cold cost.
+        corpus = tuple(messages or ("Hãy chú ý.",))
+        self.precache_target = len(corpus)
+        for message in corpus:
+            self.synthesize(message)
+
+    def _load_voice(self) -> Any:
+        if self._voice is not None:
+            return self._voice
+        if not self.available():
+            raise FileNotFoundError(f"Thiếu Piper voice/config: {self.voice_path.name}")
+        started = time.perf_counter()
+        if self._voice_factory is not None:
+            self._voice = self._voice_factory(str(self.voice_path))
+        else:
+            from piper import PiperVoice
+
+            self._voice = PiperVoice.load(str(self.voice_path))
+        self.load_ms = (time.perf_counter() - started) * 1000.0
+        return self._voice
+
+    def synthesize(self, text: str) -> TtsAudio:
+        message = _normalise_text(text)
+        key = hashlib.sha256(f"v1:{message}".encode("utf-8")).hexdigest()
+        with self._lock:
+            self.requests += 1
+            cached = self._cache.get(key)
+            if cached is not None:
+                self._cache.move_to_end(key)
+                self.cache_hits += 1
+                return TtsAudio(cached, self.provider, True, 0.0)
+
+            started = time.perf_counter()
+            output = io.BytesIO()
+            with wave.open(output, "wb") as wav_file:
+                self._load_voice().synthesize_wav(message, wav_file)
+            audio = output.getvalue()
+            if len(audio) < 44 or audio[:4] != b"RIFF" or audio[8:12] != b"WAVE":
+                raise RuntimeError("Piper không sinh WAV hợp lệ")
+            elapsed_ms = (time.perf_counter() - started) * 1000.0
+            self._cache[key] = audio
+            self._cache.move_to_end(key)
+            while len(self._cache) > self.cache_size:
+                self._cache.popitem(last=False)
+            self.syntheses += 1
+            self.last_synthesis_ms = elapsed_ms
+            self.error = None
+            return TtsAudio(audio, self.provider, False, elapsed_ms)
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "available": self.available(),
+            "provider": self.provider,
+            "voice": self.voice_path.name,
+            "language": "vi_VN",
+            "sample_rate": 22050,
+            "loaded": self._voice is not None,
+            "requests": self.requests,
+            "cache_hits": self.cache_hits,
+            "syntheses": self.syntheses,
+            "cache_entries": len(self._cache),
+            "precache_target": self.precache_target,
+            "load_ms": round(self.load_ms, 3),
+            "last_synthesis_ms": round(self.last_synthesis_ms, 3),
+            "error": self.error,
+        }
+
+
+class PiperGateway:
+    """Route Piper/VieNeu without changing the event-ID TTS API.
+
+    Piper remains the release default. VieNeu is deliberately local-only while
+    it is a candidate: a cloud Piper endpoint must never be silently used when
+    an operator selected the candidate provider.
+    """
+
+    def __init__(self) -> None:
+        self.remote_url = os.getenv("ROADWATCH_TTS_SERVICE_URL", "").strip().rstrip("/")
+        self.timeout_seconds = float(os.getenv("ROADWATCH_TTS_TIMEOUT_SECONDS", "8"))
+        self.local = PiperSynthesizer()
+        requested = os.getenv("ROADWATCH_TTS_PROVIDER", "piper").strip().lower()
+        self.requested_provider = requested if requested in {"piper", "vieneu", "ab"} else "piper"
+        self.configuration_error = (
+            f"Không hỗ trợ ROADWATCH_TTS_PROVIDER={requested!r}; đã dùng piper"
+            if requested not in {"piper", "vieneu", "ab"}
+            else None
+        )
+        if self.requested_provider == "vieneu" and self.remote_url:
+            self.configuration_error = (
+                "VieNeu candidate chỉ chạy local; ROADWATCH_TTS_SERVICE_URL bị bỏ qua "
+                "để tránh vô tình gọi Cloud Run Piper"
+            )
+        self._vieneu: TTSProvider | None = None
+        self._credentials: Any | None = None
+        self._credentials_lock = threading.Lock()
+        self.requests = 0
+        self.failed = 0
+        self.fallbacks = 0
+        self.last_latency_ms = 0.0
+        self.error: str | None = None
+        self.last_fallback_reason: str | None = None
+
+    def _candidate(self) -> TTSProvider:
+        if self._vieneu is None:
+            from .tts_vieneu import VieNeuSynthesizer
+
+            self._vieneu = VieNeuSynthesizer()
+        return self._vieneu
+
+    def warmup(self) -> None:
+        """Warm the selected provider without pre-caching the public cloud by default."""
+
+        if self.requested_provider == "vieneu":
+            candidate = self._candidate()
+            corpus = (
+                default_alert_corpus()
+                if os.getenv("ROADWATCH_TTS_PRECACHE", "0") == "1"
+                else ("Hãy chú ý.",)
+            )
+            try:
+                candidate.warmup(corpus)
+            except Exception as candidate_exc:
+                self.fallbacks += 1
+                self.last_fallback_reason = (
+                    str(candidate_exc).replace("\r", " ").replace("\n", " ")[:300]
+                )
+                # Startup remains available on the established release
+                # provider. A subsequent event still records the same reason.
+                self.local.warmup(("Hãy chú ý.",))
+            return
+
+        if self.remote_url:
+            request = urllib.request.Request(
+                f"{self.remote_url}/health",
+                headers={"Authorization": f"Bearer {self._identity_token()}"},
+                method="GET",
+            )
+            timeout = float(os.getenv("ROADWATCH_TTS_WARMUP_TIMEOUT_SECONDS", "180"))
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"Piper warmup HTTP {response.status}")
+                import json
+
+                payload = json.loads(response.read().decode("utf-8"))
+                if payload.get("status") != "ready":
+                    raise RuntimeError(
+                        f"Piper chưa sẵn sàng: {payload.get('error') or payload.get('status')}"
+                    )
+
+    def _identity_token(self) -> str:
+        with self._credentials_lock:
+            from google.auth.transport.requests import Request as GoogleAuthRequest
+            from google.oauth2 import id_token
+
+            if self._credentials is None:
+                self._credentials = id_token.fetch_id_token_credentials(self.remote_url)
+            if not self._credentials.valid:
+                self._credentials.refresh(GoogleAuthRequest())
+            if not self._credentials.token:
+                raise RuntimeError("Không lấy được Cloud Run identity token cho Piper")
+            return str(self._credentials.token)
+
+    def _remote_synthesize(self, text: str) -> TtsAudio:
+        import json
+
+        request = urllib.request.Request(
+            f"{self.remote_url}/synthesize",
+            data=json.dumps({"text": text}, ensure_ascii=False).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {self._identity_token()}",
+                "Content-Type": "application/json; charset=utf-8",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+                wav = response.read()
+                return TtsAudio(
+                    wav=wav,
+                    provider=response.headers.get(
+                        "X-RoadWatch-TTS-Provider", "piper/vi_VN-vais1000-medium"
+                    ),
+                    cache_hit=response.headers.get("X-RoadWatch-TTS-Cache", "miss") == "hit",
+                    synthesis_ms=float(response.headers.get("X-RoadWatch-TTS-Ms", "0")),
+                )
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:300]
+            raise RuntimeError(f"Piper service HTTP {exc.code}: {detail}") from exc
+
+    def synthesize(self, text: str) -> TtsAudio:
+        message = _normalise_text(text)
+        self.requests += 1
+        started = time.perf_counter()
+        try:
+            if self.requested_provider == "vieneu":
+                try:
+                    result = self._candidate().synthesize(message)
+                    self.last_fallback_reason = None
+                except Exception as candidate_exc:
+                    # Safety/reliability rule: candidate failure returns the
+                    # established local Piper release baseline, and the reason
+                    # remains observable in status and the response header.
+                    self.fallbacks += 1
+                    self.last_fallback_reason = (
+                        str(candidate_exc).replace("\r", " ").replace("\n", " ")[:300]
+                    )
+                    result = self.local.synthesize(message)
+                    result = TtsAudio(
+                        wav=result.wav,
+                        provider=result.provider,
+                        cache_hit=result.cache_hit,
+                        synthesis_ms=result.synthesis_ms,
+                        fallback_reason=self.last_fallback_reason,
+                    )
+            else:
+                result = (
+                    self._remote_synthesize(message)
+                    if self.remote_url
+                    else self.local.synthesize(message)
+                )
+            self.last_latency_ms = (time.perf_counter() - started) * 1000.0
+            self.error = None
+            return result
+        except Exception as exc:
+            self.failed += 1
+            self.error = str(exc)
+            raise
+
+    def status(self) -> dict[str, Any]:
+        candidate_status: dict[str, Any] | None = None
+        if self.requested_provider == "vieneu":
+            candidate_status = self._candidate().status()
+        local_available = bool(self.remote_url) or self.local.available()
+        return {
+            "available": (
+                bool(candidate_status and candidate_status["available"]) or self.local.available()
+                if self.requested_provider == "vieneu" and candidate_status
+                else local_available
+            ),
+            "provider": (
+                "vieneu/Minh Triết"
+                if self.requested_provider == "vieneu"
+                else "piper/vi_VN-vais1000-medium"
+            ),
+            "requested_provider": self.requested_provider,
+            "mode": (
+                "local_candidate"
+                if self.requested_provider == "vieneu"
+                else "dedicated_cloud_service" if self.remote_url else "local"
+            ),
+            "language": "vi_VN",
+            "requests": self.requests,
+            "failed": self.failed,
+            "fallbacks": self.fallbacks,
+            "last_latency_ms": round(self.last_latency_ms, 3),
+            "error": self.error or self.configuration_error,
+            "last_fallback_reason": self.last_fallback_reason,
+            "fallback_available": self.local.available(),
+            "local": self.local.status() if not self.remote_url else None,
+            "candidate": candidate_status,
+        }
