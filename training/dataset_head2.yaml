@@ -1,0 +1,10 @@
+path: /home/t9/code/P-162/data/raw/bdd100k_images_100k
+train: images/train
+val: images/val
+
+# 4 Classes của Traffic Lights
+names:
+  0: red
+  1: yellow
+  2: green
+  3: none

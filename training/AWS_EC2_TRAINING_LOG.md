@@ -32,3 +32,35 @@ Tiến trình Training 100 Epochs đang chạy ổn định. Quá trình quét c
 ```bash
 ssh -t -i "/run/media/t9/Data/in_in/key aws/RoadWatch-key-01.pem" -o StrictHostKeyChecking=no ubuntu@18.141.185.163 "tmux attach -t train"
 ```
+
+---
+
+# Nhật ký Chuẩn bị Huấn luyện - HydraNet Head 3 (Biển báo giao thông - Traffic Signs)
+
+**Ngày cập nhật:** 27/08/2026
+**Mục tiêu:** Xử lý bộ dữ liệu TT100K gốc, chuẩn hóa sang định dạng YOLOv12 và cấu hình pipeline để huấn luyện Head 3.
+
+## 1. Xử lý Dữ liệu (Dataset Processor)
+- **Nguồn dữ liệu:** Dataset `tt100k_2021` nguyên bản.
+- **Chiến lược Gộp & Lọc Nhãn (Class Grouping & Filtering):**
+  - Giữ lại 45 class thiết yếu trong file `giai_nghia.txt` và thêm 2 class xuất hiện nhiều trong dữ liệu (`i2r`, `i4l`).
+  - Gộp tất cả các biển báo chỉ chứa con số (nhưng có hình dáng giống nhau) thành các class khái quát để AI dễ nhận diện form dáng, còn nội dung số sẽ dùng OCR sau này.
+  - Các nhóm gộp: `speed_limit`, `min_speed_limit`, `weight_limit`, `height_limit`, `width_limit`, `axle_load_limit`.
+- **Kết quả lọc:**
+  - Đã xuất ra `8,959` ảnh (5,976 Train / 2,983 Val) và `23,219` bounding boxes.
+  - Toàn bộ dữ liệu được copy độc lập (không chạm vào ảnh gốc) sang thư mục `data/RoadWatch_Dataset/traffic_signs_filtered` dưới định dạng YOLO.
+  - Các script xử lý có thể tìm thấy tại thư mục `tools/dataset_processor/` (gồm `process_tt100k.py` và `visualize_dataset.py`).
+
+## 2. Vấn đề Mất cân bằng Dữ liệu (Class Imbalance)
+- Dataset có **38 classes** và bị mất cân bằng *rất nghiêm trọng*:
+  - **Class ưu thế lớn:** `speed_limit` có tới **6,581** mẫu, `pn` có **2,963** mẫu.
+  - **Class cực hiếm:** `width_limit` (35 mẫu) và `ps` (30 mẫu).
+- **Lưu ý cho AI/User tiếp theo:** Cần cân nhắc áp dụng các biện pháp bù đắp imbalance như Focal Loss, Class Weights (tham số `cls_pw` trong YOLO), tự động Oversampling/Augmentation cho minority classes nếu thấy kết quả test bị lệch (bias) về các class lớn.
+
+## 3. Thiết lập Training Config (`train.py`)
+- **Môi trường cục bộ:** Việc khởi tạo model với ảnh quá lớn `imgsz=2048` trên máy có VRAM 12GB (RTX 3060) sẽ gây ra lỗi **CUDA Out Of Memory (OOM)** ngay cả khi batch size tự giảm xuống 1.
+- **Giải pháp tạm thời:**
+  - Code trong `training/head3_yolov12s/train.py` đã được chỉnh xuống `imgsz=1280` và `batch=4` để có thể chạy giả lập test pipeline trên máy tính cá nhân.
+- **Next steps / Kế hoạch chạy thực tế:**
+  - AI hoặc User tiếp theo cần đẩy (push) nguyên bộ dataset `traffic_signs_filtered` và thư mục `training/head3_yolov12s/` lên AWS EC2 (như đã làm với Head 2).
+  - Khuyến nghị trả lại thông số `imgsz=2048` nếu phần cứng trên AWS (A10G 24GB VRAM) đủ khả năng gánh vác, để đảm bảo model nhận diện tốt các biển báo nhỏ ở xa.

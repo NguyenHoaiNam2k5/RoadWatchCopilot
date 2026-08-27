@@ -62,12 +62,15 @@ out/
 
 # Large Files (Models, Videos, Data)
 *.pt
+*.part
+*.zip
 *.onnx
 *.onnx.json
 *.gguf
 *.wav
 *.mp4
 *.avi
+runs/
 edge_agent/artifacts/
 edge_agent/piper/
 

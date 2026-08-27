@@ -1,7 +1,7 @@
 # 🏛️ TÀI LIỆU KIẾN TRÚC & GIẢI PHÁP HUẤN LUYỆN HYDRANET V1
-**Dự án:** RoadWatch Copilot — ADAS Edge AI System  
-**Phần cứng đích:** NVIDIA Jetson Orin NX (Ampere sm_87, 1024 CUDA Cores, 32 Tensor Cores)  
-**Thời gian cập nhật:** Tháng 08/2026  
+**Dự án:** RoadWatch Copilot — ADAS Edge AI System
+**Phần cứng đích:** NVIDIA Jetson Orin NX (Ampere sm_87, 1024 CUDA Cores, 32 Tensor Cores)
+**Thời gian cập nhật:** Tháng 08/2026
 
 ---
 

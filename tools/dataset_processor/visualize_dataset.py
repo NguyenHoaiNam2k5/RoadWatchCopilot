@@ -11,7 +11,7 @@ OUT_DIR = Path("/home/t9/code/P-162/data/visualization")
 def draw_boxes(img, txt_path, class_names=None):
     if not txt_path.exists():
         return img
-    
+
     h, w = img.shape[:2]
     with open(txt_path, 'r') as f:
         lines = f.readlines()
@@ -86,9 +86,17 @@ def visualize_head3(num_samples=20):
     out = OUT_DIR / "head3_traffic_signs"
     out.mkdir(parents=True, exist_ok=True)
     
-    img_dir = DATA_DIR / "images/tt100k/train"
-    label_dir = DATA_DIR / "labels_traffic_signs/train"
+    img_dir = DATA_DIR / "traffic_signs_filtered/images/train"
+    label_dir = DATA_DIR / "traffic_signs_filtered/labels/train"
     
+    import yaml
+    yaml_path = DATA_DIR / "traffic_signs_filtered/dataset.yaml"
+    class_names = None
+    if yaml_path.exists():
+        with open(yaml_path, 'r') as f:
+            data = yaml.safe_load(f)
+            class_names = data.get('names', None)
+
     if not label_dir.exists(): return
     labels = list(label_dir.glob("*.txt"))
     valid_labels = [f for f in labels if os.path.getsize(f) > 0]
@@ -98,7 +106,7 @@ def visualize_head3(num_samples=20):
         img_path = img_dir / (txt.stem + ".jpg")
         if img_path.exists():
             img = cv2.imread(str(img_path))
-            res = draw_boxes(img, txt)
+            res = draw_boxes(img, txt, class_names)
             cv2.imwrite(str(out / (txt.stem + ".jpg")), res)
 
 def visualize_head4(num_samples=20):
