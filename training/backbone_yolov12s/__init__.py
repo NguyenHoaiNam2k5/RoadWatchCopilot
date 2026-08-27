@@ -1,3 +1,4 @@
-from .head2_traffic_light import TrafficLightHead
+from .hydranet import CLASS_NAMES, HydraNet
+from .trainer import HydraNetTrainer
 
-__all__ = ["TrafficLightHead"]
+__all__ = ["CLASS_NAMES", "HydraNet", "HydraNetTrainer"]

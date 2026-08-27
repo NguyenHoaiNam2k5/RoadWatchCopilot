@@ -1,0 +1,10 @@
+# Restored/prepared Head 2 subset on the EC2 instance-local NVMe volume.
+path: /opt/dlami/nvme/head2_traffic_lights_20pct
+train: images/train
+val: images/val
+
+names:
+  0: red
+  1: yellow
+  2: green
+  3: none
