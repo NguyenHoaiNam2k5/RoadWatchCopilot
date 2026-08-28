@@ -52,7 +52,7 @@ def run_provider(name: str, factory: Callable[[], TTSProvider], corpus: tuple[st
                 "elapsed_seconds": round(time.perf_counter() - started, 3),
             }
 
-        # Use a non-corpus prime phrase so all 149 canonical messages are
+        # Use a non-corpus prime phrase so all active canonical messages are
         # measured as uncached calls, while model/session cold loading is still
         # separated from the alert corpus timings.
         provider.synthesize("RoadWatch khởi động.")
@@ -137,7 +137,7 @@ def main() -> int:
 
     corpus = default_alert_corpus()
     providers: dict[str, Callable[[], TTSProvider]] = {
-        # The locked corpus has 149 entries; use one common cache budget so
+        # Use one common cache budget for the active profile corpus so
         # the second pass measures real cache-start latency for every phrase.
         "piper": lambda: PiperSynthesizer(cache_size=256),
         "vieneu": lambda: VieNeuSynthesizer(cache_size=256),
@@ -154,7 +154,7 @@ def main() -> int:
         },
         "corpus_count": len(corpus),
         "gates": {
-            "canonical_messages": 149,
+            "canonical_messages": len(corpus),
             "uncached_p95_ms_max": 2_000,
             "cached_start_p95_ms_max": 750,
             "audio_completion_min": 0.99,

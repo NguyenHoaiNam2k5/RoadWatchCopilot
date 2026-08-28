@@ -1,39 +1,70 @@
 {
   "schema_version": 2,
   "task_id": "RW-10",
-  "generated_at": "2026-08-24T03:13:12.187380+00:00",
-  "status": "pending_human_review",
+  "generated_at": "2026-08-27T13:08:57.336109+00:00",
+  "status": "in_progress_pending_verification",
   "training_blocked": true,
-  "queue_validation": {
-    "status": "pass",
-    "records": 599,
-    "unique_ids": 599,
-    "sources_by_split": {
-      "test": [
-        "dashcam_vietnam_rainnight.mp4"
-      ],
-      "val": [
-        "dashcam_vietnam_night.mp4"
-      ],
-      "train": [
-        "dashcam_vietnam.mp4",
-        "dashcam_vietnam_traffic_multi.mp4"
-      ]
+  "summary": {
+    "total_records_in_queue": 599,
+    "verified": 0,
+    "pending": 577,
+    "needs_recheck": 22
+  },
+  "criteria": [
+    {
+      "criterion": "Verified frames >= 3,000",
+      "current": 0,
+      "target": 3000,
+      "passed": false
     },
-    "split_source_overlap": false,
-    "invalid_fields": [],
-    "pending_records": 599,
-    "candidate_records": 217,
-    "rejected_by_model_records": 382
-  },
-  "required_before_finetune": {
-    "verified_frames_min": 3000,
-    "double_review_frames_min": 300,
-    "night_verified_min": 500,
-    "rain_night_verified_min": 400,
-    "multi_lane_verified_min": 1000,
-    "faded_or_missing_marking_verified_min": 400,
-    "review_disagreement_max": 0.05
-  },
-  "human_action": "Fill ground_truth fields and review_status per record; do not copy model_proposal blindly."
+    {
+      "criterion": "Night verified >= 500",
+      "current": 0,
+      "target": 500,
+      "passed": false
+    },
+    {
+      "criterion": "Rain/Rain-night verified >= 400",
+      "current": 0,
+      "target": 400,
+      "passed": false
+    },
+    {
+      "criterion": "Multi-lane verified >= 1,000",
+      "current": 0,
+      "target": 1000,
+      "passed": false
+    },
+    {
+      "criterion": "Faded/missing marking >= 400",
+      "current": 0,
+      "target": 400,
+      "passed": false
+    },
+    {
+      "criterion": "Double-reviewed frames >= 300",
+      "current": 0,
+      "target": 300,
+      "passed": false
+    },
+    {
+      "criterion": "Review disagreement <= 5%",
+      "current": "100.00%",
+      "target": "<= 5.0%",
+      "passed": false
+    },
+    {
+      "criterion": "Invalid coordinates == 0",
+      "current": 0,
+      "target": 0,
+      "passed": true
+    },
+    {
+      "criterion": "Split leakage == 0",
+      "current": "No overlap",
+      "target": "No overlap",
+      "passed": true
+    }
+  ],
+  "human_action": "Continue review pipeline to fulfill remaining criteria."
 }

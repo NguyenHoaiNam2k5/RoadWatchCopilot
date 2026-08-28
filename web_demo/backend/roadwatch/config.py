@@ -64,6 +64,10 @@ class ConfigManager:
             base["inference"]["object_profile"] = os.environ["ROADWATCH_OBJECT_PROFILE"]
         if os.getenv("ROADWATCH_LANE_PROFILE"):
             base["inference"]["lane_profile"] = os.environ["ROADWATCH_LANE_PROFILE"]
+        if os.getenv("ROADWATCH_TWINLITENETPLUS_MODEL"):
+            base["inference"]["twinlitenetplus_model"] = os.environ[
+                "ROADWATCH_TWINLITENETPLUS_MODEL"
+            ]
         if os.getenv("ROADWATCH_MAX_FPS"):
             base["app"]["max_processed_fps"] = float(os.environ["ROADWATCH_MAX_FPS"])
         if os.getenv("ROADWATCH_CLOUD_MODE"):
@@ -155,7 +159,11 @@ class ConfigManager:
         object_profile = str(inf.get("object_profile", "baseline_coco"))
         if object_profile not in inf.get("object_profiles", {}):
             raise ValueError(f"Object detector profile không tồn tại: {object_profile}")
-        if str(inf.get("lane_profile", "yolop")) not in {"yolop", "ufldv2_fusion"}:
+        if str(inf.get("lane_profile", "yolop")) not in {
+            "yolop",
+            "ufldv2_fusion",
+            "twinlitenetplus",
+        }:
             raise ValueError("Lane profile không được hỗ trợ")
         risk = config["risk"]
         if float(risk["fcw_warning"]) >= float(risk["fcw_critical"]):
@@ -188,6 +196,10 @@ class ConfigManager:
 def model_inventory() -> list[dict[str, Any]]:
     inventory = [
         ("yolo11n.pt", True),
+        ("yolo26n.pt", False),
+        ("yolo26n.onnx", False),
+        ("yolo26s.pt", False),
+        ("yolo26s.onnx", False),
         ("roadwatch_objects_v1.pt", False),
         ("roadwatch_objects_v1_1.pt", False),
         ("roadwatch_objects_v2.pt", False),
@@ -198,6 +210,8 @@ def model_inventory() -> list[dict[str, Any]]:
         ("roadwatch_detector_v2_416.onnx", False),
         ("yolop_lane_detection_640.onnx", True),
         ("yolop_lane_detection.pth", False),
+        ("twinlitenetplus_medium.onnx", False),
+        ("twinlitenetplus_medium.pth", False),
         ("ufldv2_culane_res18_320x1600.onnx", False),
         ("roadwatch_speed_digits_v2.pt", False),
         ("roadwatch_speed_digits_v2.onnx", False),

@@ -7,6 +7,15 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 import roadwatch.audio as audio_module
+from roadwatch.alert_copy import (
+    alert_word_count,
+    alert_word_limit,
+    cross_traffic_message,
+    fcw_message,
+    lead_braking_message,
+    ldw_message,
+    vulnerable_message,
+)
 from roadwatch.audio import AudioManager
 from roadwatch.api import create_app
 from roadwatch.tts import PiperGateway, PiperSynthesizer, TtsAudio, default_alert_corpus
@@ -91,20 +100,50 @@ def test_warmup_executes_graph_and_primes_vietnamese_phrase(tmp_path: Path) -> N
 def test_default_alert_corpus_contains_speed_fcw_and_lane_messages() -> None:
     corpus = default_alert_corpus()
 
-    assert "Cảnh báo va chạm phía trước!" in corpus
+    assert "Cảnh báo va chạm" in corpus
     assert "Cảnh báo lệch làn bên phải." in corpus
-    assert "Đã nhận diện biển giới hạn tốc độ 60 ki-lô-mét một giờ." in corpus
-    assert "Xe máy đang cắt ngang từ trái sang phải phía trước. Hãy chú ý." in corpus
+    assert "Giới hạn 60 ki-lô-mét/giờ phía trước." in corpus
+    assert "Xe máy cắt ngang từ bên trái." in corpus
+    assert "Người đi bộ đang cắt ngang từ trái sang phải." in corpus
+    assert all(alert_word_count(message) <= alert_word_limit() for message in corpus)
     assert len(corpus) == len(set(corpus))
     assert len(corpus) <= 256
+
+
+def test_vnext_driver_copy_matches_approved_wording() -> None:
+    assert fcw_message("Ô tô", "bên trái") == "Ô tô bên trái; giảm tốc độ."
+    assert vulnerable_message("Người đi bộ", "phía trước") == (
+        "Người đi bộ phía trước; giảm tốc độ."
+    )
+    assert lead_braking_message("Ô tô") == (
+        "Ô tô phía trước đang giảm tốc. Hãy chú ý."
+    )
+    assert cross_traffic_message("Ô tô", "right", "right_to_left") == (
+        "Ô tô cắt ngang từ bên phải."
+    )
+    assert cross_traffic_message("Người đi bộ", "left", "left_to_right") == (
+        "Người đi bộ đang cắt ngang từ trái sang phải."
+    )
+    assert ldw_message("phải") == "Cảnh báo lệch làn bên phải."
+
+
+def test_legacy_copy_profile_restores_previous_dynamic_messages(monkeypatch) -> None:
+    monkeypatch.setenv("ROADWATCH_ALERT_COPY_PROFILE", "legacy")
+
+    assert fcw_message("Ô tô", "phía trước", critical=True) == (
+        "Cảnh báo va chạm phía trước!"
+    )
+    assert cross_traffic_message("Xe máy", "left", "left_to_right") == (
+        "Xe máy cắt trái sang phải."
+    )
 
 
 def test_vieneu_candidate_returns_48khz_wav_and_caches() -> None:
     engine = FakeVieNeuEngine()
     synthesizer = VieNeuSynthesizer(engine_factory=lambda **_kwargs: engine)
 
-    first = synthesizer.synthesize("Cảnh báo giới hạn tốc độ 60 ki-lô-mét một giờ.")
-    second = synthesizer.synthesize("  Cảnh báo giới hạn tốc độ 60 ki-lô-mét một giờ.  ")
+    first = synthesizer.synthesize("Tối đa 60 ki-lô-mét/giờ.")
+    second = synthesizer.synthesize("  Tối đa 60 ki-lô-mét/giờ.  ")
 
     assert first.wav[:4] == b"RIFF"
     assert first.provider == "vieneu/Minh Triết"

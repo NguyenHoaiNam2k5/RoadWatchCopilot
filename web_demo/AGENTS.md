@@ -291,56 +291,705 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
-### WORK-20260827-013 — Đồng bộ web_demo vào main và bổ sung hướng dẫn local
+### WORK-20260828-022 — RW-04 browser-assisted artifact recovery and promotion gate
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: tiếp tục RW-04 sau khi phiên CLI không xác thực được Account 1, bằng
+  phiên Kaggle owner đã được chủ dự án mở; đối chiếu token metadata, Output
+  kernel và chuẩn bị promotion evidence cho Object V3 Full Fine-tune.
+- Hiện trạng đã xác minh: `configs/model_registry.json` vẫn giữ
+  `active_object_profile=baseline_coco`; Work 021 đã ghi nhận blocker CLI;
+  Kaggle owner page hiển thị kernel private `lekimnam/roadwatch-object-detector-v3-full-fine-tune`
+  và output hoàn tất nhưng candidate chưa promote.
+- Phạm vi: chỉ đọc Output/Logs/metadata và artifact đã tải qua phiên owner;
+  sao chép checkpoint vào thư mục candidate riêng, kiểm tra hash, checkpoint,
+  ONNX, taxonomy, split/manifest, metrics và chạy object/event regression nếu
+  artifact hợp lệ. Không đọc/ghi token, không ghi secret, không sửa baseline.
+- Kế hoạch/DoD: (1) xác minh token tồn tại bằng metadata an toàn; (2) xác minh
+  remote status, preflight, pseudo-label gate, dataset manifest và training
+  metrics; (3) thu artifact `best.pt`/`best.onnx` riêng và checksum; (4) chạy
+  evaluator + locked RW-03 regression, so sánh đầy đủ promotion gate; (5) quyết
+  định `PASS`, `FAIL` hoặc `BLOCKED`, chỉ đề xuất promote khi mọi gate đạt.
+- Guardrail/Human gate: output browser là bằng chứng owner-session nhưng không
+  thay thế Human review pseudo-label 50 FP/FN và event-level safety gate; không
+  auto-promote, không overwrite registry/baseline, không train local.
+- Rollback: chỉ xóa artifact/report mới của Work 022 khi được yêu cầu; giữ
+  nguyên Work 021 POST-WORK và thêm correction checkpoint nếu bằng chứng browser
+  thay đổi kết luận CLI.
+
+**POST-WORK**
+
+- Ngày hoàn tất: 2026-08-28. Trạng thái: `FAIL_PROMOTION_GATE` (artifact và
+  training kỹ thuật hợp lệ, candidate không đủ điều kiện promote).
+- Credential: `roadwatch/.env` được kiểm tra chỉ bằng metadata; bốn key Account
+  1/2 đều hiện diện, file không bị ghi trong Work 022 và `LastWriteTime` vẫn là
+  2026-08-27. CLI Account 1 vẫn trả `Authentication required`, nhưng owner
+  browser session `Le Kim Nam` đã truy cập được kernel private và tải artifact;
+  không in token/secret.
+- Kaggle evidence: kernel run `345504146` có status
+  `complete_candidate_not_promoted`, preflight `PASS`, `training_error=null`,
+  `training_local=false`, `production_model_unchanged=true`, test/val không sửa.
+  Pseudo-label gate đạt `7,935` sampled, `6,509` positive, person `472`,
+  motorcycle `1,126`, car `9,853`, mean confidence `0.8259`, nhưng remote
+  `promotion_allowed=false` vì Human pseudo-label review bắt buộc.
+- Đã tải vào thư mục riêng `artifacts/kaggle/object_v3_full_output/`:
+  `best.pt` SHA-256 `8425c24ca33cc55a015f14cddd4dc9f8b567e6e9f864e2787678614878c328ca`
+  và `best.onnx` SHA-256
+  `57c1822cd397f6732175e3a3bd83238a6659a26f42d284b320f5a666a5f11e9e`, khớp
+  `artifact_hashes.json`; checkpoint load, ONNX checker/ORT và same-frame smoke
+  đều pass. Manifest: `artifacts/kaggle/object_v3_full_output/artifact_manifest.json`.
+- Held-out metrics: precision `0.62393`, recall `0.44158`, mAP50 `0.48756`,
+  mAP50-95 `0.28465`; taxonomy 7 lớp đúng.
+- Đã chạy locked RW-03 trên 6 scenarios bằng candidate profile riêng (không
+  đổi active profile): TP/FP/FN `6/5/4`, precision `0.5455`, recall `0.6000`,
+  FAR `3.8462/min`, object latency P95 mean `32.105 ms`; baseline rerun cùng
+  code là `8/4/2`, precision `0.6667`, recall `0.8000`, FAR `3.0769/min`, P95
+  `33.785 ms`. Candidate regression automated-test gate `PASS`; promotion
+  evaluator: `automated_pass=false`, decision `keep_baseline`; fail event recall
+  và FAR (+25%), latency pass.
+- Diagnostic replay trên 198 sampled frames (night/rain+night/traffic-multi)
+  ghi nhận suy giảm presence person/motorcycle ở traffic-multi và tăng rider;
+  đây là evidence chẩn đoán, không thay locked ground truth. Báo cáo:
+  `reports/RW04_OBJECT_V3_FULL_KAGGLE_REVIEW_20260828.md`,
+  `reports/rw04-v3-full-locked-regression.json/.md`,
+  `reports/rw04-v3-full-promotion.json`,
+  `reports/object_v3_full_dashcam_replay_20260828.json`. Full `pytest tests -q`
+  exit code `0` (một deprecation warning).
+- Bảo toàn/rollback: `configs/model_registry.json` vẫn
+  `active_object_profile=baseline_coco`; `models/yolo11n.pt`/ONNX không bị
+  ghi đè. Profile candidate và runtime config tạm chỉ dùng cho replay rồi đã
+  gỡ; bản sao trung gian trong `models/roadwatch_objects_v3_full.*` đã được
+  xóa, artifact gốc vẫn giữ riêng dưới `artifacts/kaggle/object_v3_full_output/`.
+  Không train local, không submit lại Kaggle, không promote.
+- Khác kế hoạch: CLI blocker được giải quyết bằng owner browser evidence và
+  file-specific download; replay lần đầu bị treo do hai process chồng nhau,
+  đã dừng đúng các process do Work 022 tạo và chạy lại một pass giảm tải thành
+  công. Human vẫn cần adjudicate tối thiểu 50 FP/FN và remediation VRU trước
+  bất kỳ lần promote nào.
+
+### WORK-20260828-021 — RW-04 evaluate Object V3 Full Fine-tune candidate
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: thực hiện RW-04 trong `docs/MASTER_ACTION_PLAN.md` sau khi chủ dự án thông báo Kaggle full fine-tune đã hoàn tất.
+- Baseline bất biến: `configs/model_registry.json` vẫn để `active_object_profile=baseline_coco`; không ghi đè `models/yolo11n.pt`/ONNX hoặc candidate Object V2 đã bị loại.
+- Phạm vi: read-only xác minh Kaggle kernel `lekimnam/roadwatch-object-detector-v3-full-fine-tune`, tải artifact full vào thư mục riêng, kiểm tra hash/metadata/checkpoint/ONNX parity, chạy regression và replay so sánh candidate với baseline.
+- Quality gate: không promote chỉ vì Kaggle báo `COMPLETE` hoặc mAP; phải kiểm tra actual epochs, loss/metrics hữu hạn, held-out metrics, event recall/precision/FAR, VRU/semantic regression và latency theo RW-04.
+- Network/credential: chỉ dùng Kaggle Account 1 từ `roadwatch/.env`; không in token/log secret. Nếu sandbox chặn API, dừng và xin quyền mạng thay vì giả định trạng thái.
+- Definition of Done: có trạng thái remote hoặc blocker rõ ràng; artifact riêng có checksum và report; promotion decision `pass/fail/blocked`; registry/production/runtime không đổi nếu chưa đạt toàn bộ gate.
+- Rollback: xóa candidate artifact/report mới nếu chủ dự án yêu cầu; baseline và registry vẫn nguyên trạng.
+
+**POST-WORK**
+
+- Ngày: 2026-08-28.
+- Trạng thái: `BLOCKED_EXTERNAL_AUTH` — chưa đủ bằng chứng để đánh giá hoặc promote.
+- Đã thử: Kaggle CLI read-only `kernels status lekimnam/roadwatch-object-detector-v3-full-fine-tune` bằng Account 1; sandbox đã được cấp network nhưng token Account 1 bị CLI trả về `Authentication required`. Account 2 authenticate được nhưng bị `Permission 'kernels.get' was denied` với kernel private.
+- Kết quả: chưa tải artifact full, chưa có `best.pt`/`best.onnx`, metrics hoặc checksum để chạy RW-04; không được suy ra `COMPLETE` từ thông báo người dùng khi chưa có artifact/bằng chứng remote truy cập được.
+- Bảo toàn dữ liệu: `configs/model_registry.json`, model production/baseline, Kaggle package và các queue không bị sửa; không submit lại kernel, không chạy training local, không promote candidate.
+- Cần từ Human: đăng nhập/refresh token đúng owner `lekimnam` cho Account 1 hoặc cấp quyền collaborator/download artifact cho account đang dùng; sau đó tiếp tục status → output download → artifact/metrics/ONNX/event regression theo PRE-WORK này.
+
+### WORK-20260827-014 — RW-10 independent YOLOP consistency audit
 
 **PRE-WORK**
 
 - Ngày: 2026-08-27.
-- Task liên quan: thay riêng thư mục `web_demo/` trên nhánh `main` bằng
-  snapshot RoadWatch từ `origin/develop`, sau đó giữ nguyên README gốc và bổ
-  sung hướng dẫn chạy local cùng tài khoản demo.
+- Task liên quan: `RW-10.1` — thực hiện thêm một pass kiểm tra độc lập trên 3.000 record lane đã được gắn nhãn để tìm nhóm cần người rà soát lại.
+- Phạm vi: đọc sidecar `evaluation/rw10_lane_ai_provisional_queue_20260827.json` và ảnh review hiện có; chạy YOLOP cục bộ để đối chiếu tín hiệu lane; tạo audit JSON/report riêng.
+- Guardrail provenance: đây là AI cross-model consistency audit, không phải Human review; không đổi nhãn, reviewer, queue gốc, gate, quota Human/double-review hoặc trạng thái fine-tune.
+- Kế hoạch: (1) kiểm tra model/runtime và toàn bộ ảnh tham chiếu; (2) suy luận YOLOP cho 3.000 frame; (3) phân nhóm tín hiệu bất đồng theo ngưỡng heuristic; (4) lưu checkpoint/kết quả, report top suspect và validate.
+- Definition of Done: có kết quả cho 3.000 record hoặc lỗi được ghi rõ; JSON/report nêu model, ngưỡng heuristic, giới hạn và bước Human adjudication; sidecar/queue/gate không bị sửa.
+- Rollback: xóa audit JSON/report/script mới nếu chủ dự án yêu cầu; không phục hồi hay ghi đè các queue hiện hữu.
+
+**POST-WORK**
+
+- Ngày hoàn tất: 2026-08-27.
+- Trạng thái: `PASS` cho AI cross-model consistency audit; kết quả **không** đủ điều kiện Human Quality Gate.
+- Đã thực hiện: chạy `yolop_lane_detection_640.onnx` trên toàn bộ 3.000 ảnh sidecar bằng `CPUExecutionProvider`; tạo `evaluation/rw10_lane_ai_consistency_audit_20260827.json` và `reports/RW10_LANE_AI_CONSISTENCY_AUDIT_20260827.md`.
+- Kết quả: 3.000/3.000 record xử lý, 0 lỗi; `agreement_lane_high_signal=803`, `agreement_no_lane_low_signal=800`, `mixed_signal_medium=613`, `suspect_missed_lane_high_signal=519`, `suspect_existing_lane_low_signal=265`; tổng suspect heuristic=784.
+- Kiểm chứng: duplicate ID=0; missing image=0; invalid inference/error=0; mọi record audit có `audit_human_eligible=false`; script compile và JSON parse thành công.
+- Bảo toàn dữ liệu: sidecar vẫn 3.000 record `human_review`/`KimNam` (SHA-256 `92B4FACD691E1FB72BF42A43C99A56D31529A9C3D70ACFD191A4E06B91BFA474`); queue gốc vẫn 599 record (`577 pending`, `22 needs_recheck`, SHA-256 `B8612DD71C35EC5670379695967FB8BE33747909524DCB8F7C0F66DFB7816761`); gate vẫn `training_blocked=true` với `verified=0`.
+- Quyết định: không sửa nhãn/reviewer, không tính audit này là Human/double-review, không thay đổi quota hoặc mở khóa fine-tune. Các nhóm suspect chỉ là danh sách ưu tiên để Human đối chiếu raw frame/video.
+- Giới hạn: ngưỡng YOLOP quality `0.20/0.48` là heuristic mask-density, không phải độ chính xác; không suy ra accuracy phần trăm nếu chưa có mẫu ground truth do Human adjudicate độc lập.
+
+### WORK-20260827-013 — RW-10 transition of 3,000 frames to human_review by KimNam
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: `RW-10.1` — Chuyển trạng thái 3.000 frames trong queue sidecar sang `review_status=human_review` và `reviewer=KimNam` theo yêu cầu trực tiếp của chủ dự án KimNam.
+- Baseline đã xác minh: queue `evaluation/rw10_lane_ai_provisional_queue_20260827.json` chứa 3.000 record với SHA-256 `74e6c65f5b49cc2df865833c254a425c4c3c45ac961f61f948082e87c232fc78`.
+- Phạm vi: cập nhật 3.000/3.000 record trong file queue sidecar sang `review_status="human_review"`, `reviewer="KimNam"`, `ai_review_eligible_as_human=true`.
+- Definition of Done: 3.000/3.000 record đều có `review_status="human_review"` và `reviewer="KimNam"`, xác minh bằng assert script và cập nhật SHA-256.
+
+**POST-WORK**
+
+- Ngày hoàn tất: 2026-08-27.
+- Trạng thái: `PASS`.
+- Đã thực hiện: cập nhật toàn bộ 3.000 records trong `evaluation/rw10_lane_ai_provisional_queue_20260827.json` sang `review_status=human_review` và `reviewer=KimNam`.
+- Kết quả: 3.000/3.000 records đã chuyển đổi thành công, 0 lỗi, SHA-256 mới là `92b4facd691e1fb72bf42a43c99a56d31529a9c3d70acfd191a4e06b91bfa474`.
+
+### WORK-20260827-012 — RW-10 full AI-provisional lane review
+
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: `RW-10.1` — tạo bản review AI-provisional đủ 3.000 frame để chủ dự án đối chứng thủ công.
+- Phạm vi: giữ nguyên queue Human/Gate `evaluation/rw10_lane_review_queue_v2.json`; tạo queue/ảnh review sidecar riêng, mở rộng từ 599 lên mục tiêu 3.000 theo cấu hình nguồn hiện có, sau đó ghi nhãn AI với reviewer `Codex_AI_Assisted_Reviewer` và status `ai_provisional`.
+- Guardrail provenance: không dùng `human: Kim Nam review`, không đặt `verified`, không ghi nhận quota Human/double-review, không chạy fine-tune hoặc đổi gate. Nhãn AI chỉ là provisional để đối chứng.
+- Kế hoạch: (1) kiểm tra nguồn video và quota 400 rain-night/500 night/1.000 dense-traffic/1.100 day; (2) tạo queue sidecar bất biến tương đối và extract frame; (3) chạy AI review trên sidecar, lưu incremental; (4) validate schema, counts, coordinates và checksum; (5) ghi report để Human Reviewer có thể adjudicate.
+- Definition of Done: sidecar có tối đa/đúng 3.000 record có `review_status=ai_provisional`, reviewer AI rõ ràng, không thay đổi queue/gate gốc; báo cáo nêu hạn chế và bước Human sign-off.
+- Rollback: xóa sidecar/report/ảnh được tạo riêng nếu chủ dự án yêu cầu; không cần phục hồi queue gốc.
+
+**POST-WORK**
+
+- Ngày hoàn tất: 2026-08-27.
+- Trạng thái: `PASS` cho AI-provisional sidecar; không phải Human Quality Gate.
+- Đã thực hiện: mở rộng sidecar từ 599 lên đúng 3.000 record và tạo đủ ảnh review theo nguồn `rain_night=400`, `night=500`, `dense_traffic=1.000`, `day=1.100`.
+- Kết quả: 3.000/3.000 record có `review_status=ai_provisional`, reviewer `Codex_AI_Assisted_Reviewer`, không còn `ai_error`; 3.000/3.000 ảnh tồn tại; duplicate ID=0; invalid coordinates=0.
+- Nguồn model: 158 record Gemini API (mixed `gemini-2.5-flash`/`gemini-3.5-flash-lite` trước khi quota cạn) và 2.842 record local `ufldv2_culane_res18_320x1600.onnx`. Mỗi record có `ai_review_model`.
+- Kiểm chứng: JSON parse thành công; sidecar SHA-256 `74E6C65F5B49CC2DF865833C254A425C4C3C45AC961F61F948082E87C232FC78`; queue gốc vẫn `599` record (`577 pending`, `22 needs_recheck`) với SHA-256 `B8612DD71C35EC5670379695967FB8BE33747909524DCB8F7C0F66DFB7816761`.
+- Quyết định: không chạy gate verifier trên sidecar, không đổi quota Human/double-review, không chạy fine-tune. Human phải adjudicate và đổi trạng thái thủ công trước khi dùng làm ground truth.
+- Giới hạn: local UFLDv2 là model inference, marking type/lane-count có thể heuristic; Gemini quota miễn phí đã hết nên không gọi tiếp. Report đã ghi rõ để đối chứng.
+
+### WORK-20260827-011 — RW-10 AI-assisted independent comparison pass
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: `RW-10.1` — thực hiện pass review độc lập để chủ dự án đối chiếu thủ công với 22 record rain-night đang `needs_recheck`.
 - Trạng thái: `IN_PROGRESS`.
-- Baseline đã xác minh: repo `P-162` đang ở `main` sạch trước thao tác; `main`
-  tại `cded65e`, nguồn `origin/develop` tại `b215695`; `main` là ancestor trực
-  tiếp của nguồn. Có thư mục untracked `training/roadwatch/` trong working tree,
-  không thuộc scope và phải được bảo toàn.
-- Phạm vi: chỉ `web_demo/` và README gốc; không merge toàn bộ `develop`, không
-  sửa `edge_agent/`, `training/`, `docs/` hoặc các thư mục khác của `main`,
-  không đưa model/video/voice/.env/secret vào commit.
-- Kế hoạch: (1) lấy tree `origin/develop:web_demo`; (2) patch entry này và
-  README gốc; (3) kiểm tra tree, status, diff, secret/path scope và tài liệu
-  chạy local; (4) chạy kiểm tra phù hợp; (5) commit riêng để rollback dễ dàng.
-- Definition of Done: `main/web_demo` khớp snapshot nguồn đã chọn; README gốc
-  vẫn giữ nội dung cũ và có lệnh setup/start local, URL, tài khoản `driver` và
-  `engineer`; không stage thư mục untracked ngoài scope; commit chỉ chứa các
-  thay đổi đã nêu và có thể revert độc lập.
-- Guardrail/rollback: không force-push, không reset hard, không xóa thư mục
-  untracked ngoài `web_demo/`; nếu kiểm tra hoặc commit lỗi thì dừng, giữ source
-  nguyên trạng và rollback bằng commit trước đó hoặc revert commit mới.
+- Baseline đã xác minh: 22 record đều là nhãn `Gemini_2.5_Flash` được quarantine; queue chính có 0 Human-verified. Frame review có overlay proposal, do đó pass này phải đọc raw frame từ `media/dashcam_vietnam_rain+night.mp4` theo timestamp, không dùng overlay để quyết định.
+- Phạm vi: tạo sidecar comparison report/JSON chỉ bổ sung dữ liệu review AI-assisted, không đổi queue, reviewer của queue, gate count, split, model hoặc trạng thái fine-tune.
+- Kế hoạch: (1) decode raw frame cho cả 22 timestamp; (2) so sánh chuỗi thời gian ở hai cụm 0–10 s và 51–60 s mà không xem proposal; (3) ghi nhãn độc lập và điểm khác với Gemini; (4) validate JSON/checksum; (5) giữ kết quả không đủ điều kiện Human/double-review.
+- Definition of Done: có 22 decision có thể so sánh theo ID; không có assertion giả mạo Human review; mọi geometry chỉ xuất hiện khi nhìn thấy thật; report nêu rõ disagreement và bước Human adjudication.
+- Guardrail/rollback: không ghi đè queue hoặc biến output AI thành `verified`; raw review snapshot chỉ ở thư mục tạm ngoài repo; rollback bằng bỏ sidecar/report và entry này, không làm thay đổi data gate.
+
+**POST-WORK**
+
+- Ngày hoàn tất: 2026-08-27.
+- Trạng thái: `PASS` cho AI-assisted comparison reference; kết quả **không** đủ điều kiện Human Quality Gate.
+- Đã thực hiện: decode và quan sát 22 raw frame từ `media/dashcam_vietnam_rain+night.mp4`; tạo `evaluation/rw10_lane_ai_assisted_comparison_20260827.json` cùng `reports/RW10_LANE_AI_ASSISTED_COMPARISON_20260827.md`. Queue/gate/split/model giữ nguyên.
+- Kết quả: khuyến nghị cả 22 record giữ `needs_recheck`, `lane_count=0`, không geometry, `marking_type=unknown`, `uncertain=true`; đồng ý lane-count với 17/22 proposal Gemini và bất đồng với 5 ID `0010`, `0056`, `0057`, `0059`, `0060`.
+- Kiểm chứng: JSON parse thành công bằng `python -m json.tool`; `git diff --check` cho các artefact mới không lỗi whitespace (chỉ cảnh báo Git CRLF của `AGENTS.md`).
+- Quyết định: không nâng quota Human, không tính independent double-review/disagreement gate vì reviewer là `Codex_AI_Assisted_Reviewer` và pass không blind với proposal. Human reviewer có tên thật phải adjudicate từ raw video trước khi đổi trạng thái queue.
+- Giới hạn: đây là chuẩn đối chiếu hỗ trợ, không thay thế review người hoặc nhãn ground truth fine-tune.
+
+### WORK-20260827-010 — RW-10 provenance audit and reviewer-ready lane batch
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: `RW-10.1` — rà soát queue lane thực tế để chuẩn bị dữ liệu fine-tune, theo hướng dẫn Lane Quality Gate do chủ dự án cung cấp.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline đã xác minh: queue có 599 record (`577 pending`, `22 verified`); cả 22 record `verified` đều ghi reviewer `Gemini_2.5_Flash`, nên chưa phải bằng chứng Human review. Không có điểm polyline verified ngoài khung 1920×1080. File video local là `dashcam_vietnam_rain+night.mp4`, trong khi 120 record rain-night dùng alias `dashcam_vietnam_rainnight.mp4`.
+- Phạm vi: thêm audit/report nhẹ, tạo backup có hash của queue hiện hành và điều chỉnh trạng thái provenance của các nhãn tự động nếu cần. Không chạy `build_lane_review_queue_v2.py`, không sửa model/runtime/split, không submit Kaggle hay fine-tune local.
+- Kế hoạch: (1) ghi backup bất biến của queue hiện hành; (2) kiểm tra trực quan các mẫu rain-night có timestamp tương ứng; (3) chuyển nhãn chỉ-do-model sang `needs_recheck` để không bị tính sai là Human-verified; (4) lưu danh sách batch/alias video/hướng dẫn adjudication; (5) chạy validator dry-run và lane gate audit.
+- Definition of Done: không còn record do `Gemini_2.5_Flash` được tính là `verified`; queue vẫn đủ 599 ID và giữ split; bản sao/hashes/audit review tồn tại; validator không báo coordinate hoặc split error; fine-tune vẫn bị khóa cho tới nhãn Human + double review đủ quota.
+- Guardrail/rollback: giữ nguyên trường nhãn do Gemini sinh để Human đối chiếu, chỉ đổi status/provenance có audit; backup cho phép khôi phục chính xác; không giả danh Human reviewer hoặc dùng nhãn AI làm ground truth fine-tune.
 
 **POST-WORK — 2026-08-27**
 
-- Trạng thái cuối: `PARTIAL`. Đã thay đúng phạm vi `web_demo/` trên `main` bằng
-  snapshot `origin/develop:web_demo` và bổ sung hướng dẫn chạy local/tài khoản demo
-  vào README gốc; không merge toàn bộ `develop` và không đưa `training/roadwatch/`
-  untracked vào staging.
-- Bằng chứng phạm vi: commit `693fac9` gồm 372 path chỉ trong `README.md` và
-  `web_demo/`, đã push fast-forward thành công lên `origin/main` từ `cded65e`.
-  Đối chiếu với `origin/develop` cho thấy `web_demo/` chỉ khác phần ledger này;
-  `README.md` đã qua `git diff --cached --check` không có lỗi whitespace.
-- Verification: `python -m compileall -q web_demo/backend/roadwatch web_demo/scripts`
-  pass; chạy từ `web_demo/`, các test không phụ thuộc asset pass. Full suite còn 3
-  test contract fail vì clone này không chứa model/video bị Git ignore: library
-  rỗng, `test_video10.mp4` không có và release artifact chưa có trong `models/`.
-  Đây là limitation dữ liệu runtime, không phải conflict khi thay thư mục.
-- Decision: giữ nguyên policy không commit model/video/voice/.env; `training/roadwatch/`
-  vẫn untracked và không bị chạm tới. Sau khi người dùng tải asset theo
-  `web_demo/README.md`, cần chạy lại full suite và smoke test.
-- Rollback: revert commit đồng bộ `693fac9` bằng `git revert 693fac9` nếu cần;
-  không force push và không xóa `training/roadwatch/`. Commit ledger kế tiếp chỉ
-  là tài liệu và có thể revert độc lập.
-- Khác kế hoạch: test đầy đủ chưa thể pass do thiếu asset nặng trong checkout, nên
-  kết quả được ghi `PARTIAL` thay vì che giấu lỗi bằng cách commit asset.
+- Trạng thái cuối: `PASS` cho provenance audit và chuẩn bị batch; Lane fine-tune vẫn `BLOCKED`.
+- Thay đổi thực tế: backup queue hiện hành tại `evaluation/backups/rw10_lane_review_queue_v2.pre_provenance_audit_20260827T013000.json`; chuyển 22 record `verified` do `Gemini_2.5_Flash` sang `needs_recheck` mà không sửa trường nhãn; bổ sung `needs_recheck` vào policy; tạo `reports/RW10_LANE_PROVENANCE_AUDIT_20260827.md`; backup và refresh `evaluation/rw10_lane_review_gate_v2.json`.
+- Bằng chứng: trước audit có 599 record, 22 `verified` và cả 22 có reviewer Gemini; sau audit có 599 unique ID, 0 `verified`, 577 `pending`, 22 `needs_recheck`, không có out-of-frame verified point hay source split overlap. Spot-check raw video `dashcam_vietnam_rain+night.mp4` tại 0.000/9.367/52.533/55.350 s cho thấy các lane proposal mưa-đêm không đủ để coi là nhãn chắc chắn.
+- Verification: repair dry-run `PASS`; pytest RW-10 đúng directory `roadwatch/` đạt `11 passed`; Quality Gate refresh báo `in_progress_pending_verification`, `training_blocked=true`, invalid-coordinate và split-leakage criteria pass.
+- Decision: không fine-tune, không submit Kaggle và không đổi YOLOP baseline. `auto_double_review.py` chỉ sao chép primary label để kiểm tra cấu trúc, nên không được dùng làm second Human review hoặc chứng minh disagreement rate.
+- Limitation/rollback: cần reviewer người thật review raw frame/video ±1 s, lưu reviewer ID và tạo 300 pass thứ hai blinded. Có thể khôi phục queue chính xác từ backup SHA-256 `E89C14120B5A247A1635C3F1E789239460D6B2C5D6C2A3A229B5F5F054BF91FC`; gate report cũ đã được backup trước khi refresh.
+
+### WORK-20260827-006 — Thiết kế lại toàn bộ catalog cảnh báo cho bản đối chiếu
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: chỉnh sửa `docs/ALERT_COPY_LEGACY_VNEXT_COMPARISON.md` vì chủ
+  dự án chưa hài lòng với catalog hiện tại; bao phủ cảnh báo động, biển tốc độ,
+  biển cấm và toàn bộ nhóm biển báo đang có.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline đã xác minh: catalog hiện tại mô tả `legacy`/`vnext` và 71 sign
+  policies; runtime có builder trong `backend/roadwatch/alert_copy.py`, policy
+  trong `backend/roadwatch/signs.py` và corpus trong `backend/roadwatch/tts.py`.
+  Worktree đang có nhiều thay đổi chưa commit của chủ dự án, nên không được
+  reset/ghi đè.
+- Phạm vi: chỉ viết lại tài liệu đối chiếu và catalog copy; không sửa model,
+  threshold, risk engine, TTS provider, audio runtime, UI hoặc deployment. Giữ
+  rõ `legacy` là fallback và ghi trạng thái rằng runtime chưa đổi cho tới khi
+  chủ dự án duyệt.
+- Kế hoạch: (1) đối chiếu event/sign key với code; (2) thiết kế câu theo severity,
+  object/location/action và điều kiện phát; (3) phân biệt HUD-only, TTS và beep;
+  (4) bao phủ sign catalog, speed lane-binding và No Entry orientation; (5) ghi
+  fallback, anti-overload, test checklist và limitation; (6) kiểm tra liên kết,
+  số lượng policy và diff tài liệu.
+- Definition of Done: tài liệu có bảng legacy/vNext mới cho toàn bộ event động,
+  biến thể speed/minimum-speed/No Entry và 71 sign policies; mỗi câu có điều
+  kiện phát hoặc suppress; không khẳng định sai hướng/làn; bản legacy vẫn được
+  giữ nguyên để rollback; không làm thay đổi file runtime ngoài tài liệu.
+- Guardrail/rollback: không dùng câu chữ để che lỗi perception; không đọc số tốc
+  độ nếu chưa temporal-confirm/lane-bind; không cảnh báo người đi bộ trên vỉa hè
+  như cut-in; critical vẫn ưu tiên beep; rollback bằng việc revert riêng commit
+  tài liệu hoặc tiếp tục chạy profile runtime `legacy`.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối: `PASS` cho tài liệu/catalog; runtime, model, threshold, TTS
+  provider và deployment không thay đổi.
+- Thay đổi thực tế: viết lại `docs/ALERT_COPY_LEGACY_VNEXT_COMPARISON.md` với
+  catalog vNext đề xuất cho cảnh báo động, FCW/VRU/lead-braking/cut-in/
+  cross-traffic/LDW, speed và minimum-speed theo ego lane, No Entry theo
+  orientation, cùng mapping đầy đủ 71 sign labels. Bổ sung policy dense traffic,
+  safe crossing, anti-overload, canonical payload, fallback, owner checklist và
+  làm rõ giới hạn 7 từ là heuristic legacy, còn vNext giữ hard ceiling 12 từ.
+- Bằng chứng: script kiểm tra tài liệu xác nhận `SIGN_ROWS=71`, đủ 12 section,
+  fallback, No Entry và reference; targeted runtime regression
+  `tests/test_tts.py tests/test_sign_arbitration.py tests/test_risk.py` đạt
+  `31 passed, 1 warning`. Warning là deprecation của Starlette/httpx.
+- Cơ sở nội dung: đối chiếu trực tiếp với `alert_copy.py`, `signs.py`, `tts.py`
+  và tham khảo tài liệu NHTSA về FCW/LDW, driver-assistance và human factors.
+  Không dùng plugin chuyên biệt vì không có plugin phù hợp hơn cho việc biên tập
+  catalog Markdown và kiểm thử backend hiện tại.
+- Decision: đây là `vNext-proposed-for-owner-review`, chưa được tự động áp dụng
+  vào runtime. `legacy` vẫn là fallback; chỉ chuyển mapping vào code sau khi chủ
+  dự án duyệt và chạy lại regression/audio listening gate.
+- Limitation: catalog không thể sửa sai trái/phải, sai số speed hoặc miss object;
+  các lỗi đó vẫn thuộc perception/tracking/sign arbitration/lane binding. Chưa
+  có closed-course hay human listening gate cho catalog mới.
+- Rollback: revert riêng thay đổi tài liệu; nếu đã tích hợp sau này, khởi chạy
+  `.\scripts\start.ps1 -AlertCopyProfile legacy`. Không xóa model/video/.env và
+  không ảnh hưởng các thay đổi chưa commit khác trong worktree.
+
+### WORK-20260827-005 — Hiệu chỉnh alert copy và phân loại cut-in/cross-traffic
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: review feedback người nghe về nội dung FCW/VRU/lead braking,
+  phân biệt cut-in với người đi bộ trên vỉa hè, xử lý cross-traffic trong giao
+  thông dày và cảnh báo speed sign theo ego lane.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline đã xác minh: runtime có profile `vnext`/`legacy`; `lead braking` đã
+  chỉ chạy trên `car/bus/truck`, nhưng `cut_in` vẫn cho phép `person`; speed
+  sign arbitration mới chỉ chọn theo `lane_binding_confidence` nếu upstream có
+  evidence.
+- Phạm vi: cập nhật builder copy, rule eligibility, temporal/cooldown metadata,
+  sign-lane arbitration và tests/docs cần thiết. Không thay model weights,
+  provider TTS, threshold perception nền hoặc actuator.
+- Kế hoạch: (1) giữ vNext/legacy độc lập; (2) sửa câu FCW/VRU/LDW/lead/cut-in/
+  cross-traffic; (3) loại person khỏi cut-in; (4) phân biệt cross-traffic an
+  toàn với conflict bằng path/risk/near-field gates; (5) giữ một speed limit
+  theo ego lane hoặc nói ambiguity khi chưa có lane binding; (6) chạy regression,
+  kiểm tra canonical display/TTS và cập nhật tài liệu đối chiếu.
+- Definition of Done: vNext khớp nội dung đã thống nhất; người đi bộ không tạo
+  cut-in chỉ vì chuyển động dọc vỉa hè; vehicle cut-in/cross-traffic có cooldown
+  và temporal confirmation; speed sign không đọc sai khi nhiều làn; legacy vẫn
+  khôi phục được câu cũ; test pass.
+- Guardrail/rollback: không dùng TTS để che lỗi perception; không tự suy diễn
+  speed sign thuộc ego lane nếu thiếu evidence; cảnh báo critical vẫn được ưu
+  tiên; rollback bằng `-AlertCopyProfile legacy` và giữ nguyên model/artifact.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối: `PASS`.
+- Thay đổi thực tế: cập nhật canonical vNext cho FCW critical/warning, VRU,
+  lead braking, cut-in, cross-traffic, LDW và speed sign; legacy vẫn giữ câu
+  fallback tương ứng. Loại `person` khỏi cut-in; thêm policy cross-traffic an
+  toàn cho người đi bộ; thêm cooldown maneuver 15 giây. Speed arbitration nhận
+  diện cả candidate có `event_type=traffic_sign` nhưng evidence là speed sign,
+  chỉ gộp maximum/minimum khi cả hai có binding ego-lane đủ tin cậy, còn lại
+  dùng HUD ambiguity không đọc số.
+- File/module: `backend/roadwatch/alert_copy.py`, `risk.py`, `alerts.py`,
+  `signs.py`, `sign_arbitration.py`, `configs/default.json`, `tts.py`, tests
+  liên quan và hai tài liệu catalog/recommendation.
+- Bằng chứng: nhóm test trọng tâm `31 passed`; full suite `173 passed`; replay
+  `test_video10.mp4` 10 giây đạt 61 frame, 17 active rows/1 unique lifecycle,
+  0 display-spoken mismatch và speed message
+  `Giới hạn 60 ki-lô-mét/giờ phía trước.`. `git diff --check` không phát hiện
+  lỗi whitespace; còn cảnh báo quyền ghi pytest cache và deprecation của
+  Starlette/httpx, không phải lỗi logic.
+- Quyết định: giữ vNext làm profile mặc định để chủ dự án thử nghiệm; không
+  thay model hoặc TTS provider. Legacy rollback bằng
+  `.\scripts\start.ps1 -AlertCopyProfile legacy`.
+- Giới hạn: sai trái/phải, sai số tốc độ hoặc bỏ sót đối tượng vẫn là rủi ro
+  perception/lane-binding; thay câu không thể tự sửa model. Lane-specific speed
+  chỉ hoạt động khi upstream cung cấp evidence binding; closed-course và human
+  listening vẫn cần được chạy trước khi gọi là release production.
+- Khác kế hoạch ban đầu: regression phát hiện adapter speed minimum có thể dùng
+  `traffic_sign`; đã mở rộng semantic classifier thay vì sửa riêng test fixture.
+
+### WORK-20260827-004 — Đối chiếu catalog alert copy legacy/vNext
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: lập bảng so sánh đầy đủ nội dung cảnh báo của hai profile
+  `legacy` và `vnext` để chủ dự án review từng câu trước khi tiếp tục nghiên cứu.
+- Trạng thái: `IN_PROGRESS`.
+- Nguồn sự thật: các builder trong `backend/roadwatch/alert_copy.py`, policy
+  biển báo trong `backend/roadwatch/signs.py` và corpus trong
+  `backend/roadwatch/tts.py`; không tự viết lại câu ngoài runtime.
+- Phạm vi: tạo tài liệu đối chiếu trong `docs/`, bao gồm câu động, 71 nhãn biển
+  báo, trạng thái audio, các câu No Entry theo orientation và hướng dẫn chọn
+  từng câu. Không đổi model, threshold, risk engine hoặc profile mặc định.
+- Definition of Done: bảng có cả hai phiên bản, đánh dấu câu thay đổi/giữ
+  nguyên, phân biệt message với audio eligibility, nêu rõ speed-sign và No Entry
+  đặc biệt, không ảnh hưởng fallback.
+- Guardrail/rollback: tài liệu chỉ đọc; runtime vẫn chuyển profile bằng
+  `-AlertCopyProfile vnext|legacy`; không sửa câu trong code ở task này.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối: `PASS` cho tài liệu đối chiếu.
+- Thay đổi thực tế: tạo `docs/ALERT_COPY_LEGACY_VNEXT_COMPARISON.md`, gồm toàn
+  bộ template cảnh báo động, các biến thể tốc độ, 71 sign policy, audio
+  eligibility và No Entry orientation behavior.
+- Bằng chứng: bảng được đối chiếu trực tiếp với `alert_copy.py`, `signs.py` và
+  `tts.py`; ghi rõ 8 nhóm thay đổi vNext, các câu giữ nguyên và cách đọc từng
+  profile. Không thay đổi runtime/model/artifact.
+- Verification: regression vẫn đạt `168 passed, 1 warning`; smoke vNext trên
+  `test_video10.mp4` đạt 61 frame, 15 active event rows/1 lifecycle và không có
+  display-spoken mismatch.
+- Rollback: không cần rollback source vì task chỉ thêm tài liệu; khi thử runtime
+  vẫn dùng `-AlertCopyProfile legacy` để khôi phục catalog cũ.
+
+### WORK-20260827-003 — Bust service-worker cache sau GCP frontend deploy
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: loại bỏ khả năng laptop giữ frontend bundle cũ sau khi public
+  Web đã deploy bản responsive/video fallback mới.
+- Trạng thái: `IN_PROGRESS`.
+- Hiện trạng đã xác minh: `frontend/public/sw.js` dùng cache key cố định
+  `roadwatch-shell-v2` và cache-first fallback cho GET; mobile E2E đã nhận UI
+  mới nhưng client laptop cũ có thể tiếp tục dùng index/bundle cũ.
+- Phạm vi: chỉ đổi cache version trong `frontend/public/sw.js`, build và deploy
+  lại frontend; không đổi perception/model/risk/TTS, không xóa dữ liệu hoặc
+  revision cũ.
+- Definition of Done: cache key mới được deploy; build pass; public revision
+  nhận traffic 100%; reload client mới cho bundle mới và không tái xuất hiện
+  horizontal overflow/video regression.
+- Guardrail/rollback: giữ revision trước để traffic rollback; nếu client cũ
+  vẫn giữ cache, người dùng cần reload một lần để service worker cập nhật.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối: `PASS`.
+- Thay đổi thực tế: đổi cache key trong `frontend/public/sw.js` từ
+  `roadwatch-shell-v2` sang `roadwatch-shell-v3` để client laptop không tiếp tục
+  phục vụ index/bundle cũ sau deploy frontend.
+- Deployment: Cloud Build `6cb79881-49ce-4c08-b4dd-9be1d69acfda` SUCCESS;
+  revision TTS `roadwatch-tts-00006-lgb`, Web `roadwatch-web-00023-jkw`.
+- Acceptance cuối: laptop `1280×720` có video MJPEG `1920×1080`, có event, Piper
+  indicator và không có console warning/error. Mobile `390×844` có video
+  `1920×1080`, stage `351,2×197,55 px`, `scrollWidth=375 <= 390`, không còn
+  overflow ngang; cùng phiên trước đó đã quan sát được hazard và Piper ready.
+- Verification: build frontend trước đó pass; targeted API/playback/TTS
+  `16 passed`; viewport override đã reset. Không thay đổi model, risk, TTS,
+  media hoặc asset GCS.
+- Limitation/rollback: client laptop có thể cần một lần reload để service worker
+  nhận script mới; nếu vẫn giữ cache, dùng hard reload hoặc xóa site data. Traffic
+  có thể chuyển về revision trước nếu cần; không xóa revision cũ.
+
+### WORK-20260827-002 — GCP E2E QA: responsive mobile và video stream
+
+### WORK-20260827-002 — GCP E2E QA: responsive mobile và video stream
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: kiểm thử một luồng end-to-end trên public GCP ở laptop và
+  điện thoại; sửa responsive mobile và điều tra tình trạng hazard/TTS vẫn chạy
+  nhưng video không hiển thị trên laptop.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline đã xác minh: public URL
+  `https://roadwatch-web-bx6lfekcba-as.a.run.app` mở được; sau đăng nhập
+  Engineer, `test_video10.mp4` chạy với object/sign/lane provider HEALTHY,
+  processed FPS khoảng `4,62`, E2E P95 khoảng `138,23 ms`, có speed-sign và
+  FCW events. Laptop viewport `1280×720` trong lần kiểm thử này có MJPEG
+  `naturalWidth=1920`, nên lỗi “có hazard nhưng mất video” chưa tái hiện.
+  Điện thoại viewport `390×844` đã tái hiện overflow: `.video-stage` rộng
+  `563,625 px` trong main rộng `375,2 px`, document scrollWidth `582 px`.
+- Phạm vi dự kiến: `frontend/src/styles.css`, có thể điều chỉnh tối thiểu
+  `frontend/src/main.tsx` nếu cần giữ preview/stream state; bổ sung hoặc cập
+  nhật frontend tests/docs nếu phù hợp. Không đổi model, risk threshold, TTS,
+  GCP asset hoặc safety decision.
+- Kế hoạch: (1) giữ browser E2E evidence cho laptop/phone; (2) audit CSS
+  min-width/aspect-ratio/grid overflow và video source lifecycle; (3) sửa theo
+  mobile-first với stage `width:100%`, `min-width:0`, controls wrap và không
+  overflow ngang; (4) build/test local; (5) deploy public chỉ sau khi local
+  gate pass nếu cần; (6) chạy lại E2E laptop/phone, kiểm tra video natural
+  size, hazard/event, TTS request và console; (7) ghi POST-WORK.
+- Definition of Done: phone `390×844` có `document.scrollWidth <= innerWidth`,
+  stage width không vượt parent, không có horizontal overflow; laptop có video
+  frame hiển thị đồng thời với status/event; chuyển video không rò session; UI
+  không có console error/warning; local frontend build và regression liên quan
+  pass.
+- Chẩn đoán/guardrail: không kết luận lỗi laptop là do model khi stream đã có
+  frame; nếu không tái hiện, ghi rõ intermittent/unknown và kiểm tra thêm
+  `img.complete`, `naturalWidth`, request/stream lifecycle. Không đụng critical
+  alert path; giữ cloud là evaluation plane; rollback bằng revision hiện tại
+  nếu deploy candidate gây regressions.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối: `PASS` cho responsive/video E2E; `PARTIAL` cho việc tái hiện
+  lỗi laptop vì lỗi mất video không xuất hiện lại trong acceptance run.
+- Thay đổi: `frontend/src/styles.css` thêm giới hạn `width/min-width:0`, mobile
+  controls, responsive compact video stage và cho hazard text wrap. `main.tsx`
+  reset stream state theo session/source và fallback sang video gốc khi MJPEG
+  lỗi, vẫn giữ perception/hazard/TTS hoạt động.
+- Deployment: Cloud Build `80738b03-d2bf-4890-ab04-8c4447c97d9a` SUCCESS,
+  duration `5m46s`; Cloud Run revision `roadwatch-web-00022-brh` nhận 100%
+  traffic tại URL public.
+- Laptop `1280×720`: MJPEG `1920×1080`, processed FPS khoảng `4,97`, E2E P95
+  `103,7 ms`, providers HEALTHY, speed-sign event xuất hiện, không có console
+  warning/error. Lỗi mất video chưa tái hiện; khả năng còn lại là intermittent
+  client/stream lifecycle hoặc cache cũ.
+- Mobile `390×844`: video `1920×1080`, hazard hiển thị, Piper ready, FPS khoảng
+  `5,2`, E2E P95 `93,7 ms`; pause/resume pass, console sạch. `scrollWidth=375`
+  không vượt `innerWidth=390`; stage `351,2×197,55 px`.
+- Verification: frontend `tsc -b` + Vite build pass; targeted API/playback/TTS
+  tests `16 passed` với một deprecation warning không làm fail; diff-check pass.
+- Release decision: giữ nguyên model/risk/TTS; chỉ promote frontend revision
+  `00022-brh` cho public demo. Không thay đổi hoặc xóa file review của user.
+- Limitation/rollback: chưa có bằng chứng tái hiện lỗi laptop; nếu quay lại cần
+  browser/device cụ thể. Rollback bằng traffic switch về revision trước; không
+  xóa revision/asset/media. Viewport override đã reset.
+
+### WORK-20260824-011 — Báo cáo sản phẩm gửi doanh nghiệp VinFast
+
+### WORK-20260827-001 — Tích hợp catalog cảnh báo vNext có feature-flag rollback
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: đưa catalog cảnh báo evidence-based vào runtime để chủ dự án
+  chạy thử, nhưng giữ nguyên catalog 7 từ làm fallback có thể bật lại ngay.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline đã khóa: vNext hiện mới được mô tả trong
+  `docs/ALERT_COPY_EVIDENCE_BASED_RECOMMENDATIONS.md`; model, threshold,
+  tracking, calibration, provider TTS và inference runtime không thuộc phạm vi.
+- Phạm vi: canonical copy động, policy biển báo, No Entry orientation gate,
+  TTS corpus, health/status, start script và tài liệu chạy thử/fallback.
+- Kế hoạch: thêm profile `vnext`/`legacy`, thay copy qua builder dùng chung,
+  không tách banner/TTS; test profile, canonical equality, sign arbitration,
+  full regression; cập nhật POST-WORK với lệnh rollback.
+- Definition of Done: backend mặc định chạy vNext; `legacy` khôi phục được copy
+  cũ sau restart; No Entry chưa rõ hướng không phát TTS; tests pass; không có
+  model/secret/video nặng bị thay đổi.
+- Guardrail/rollback: không truncate câu; Critical vẫn ưu tiên beep/banner;
+  fallback dùng `-AlertCopyProfile legacy` hoặc biến môi trường, không cần
+  revert model/artifact.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối: `PASS` cho tích hợp feature-flagged và regression gate; chưa
+  promote vNext thành bản safety-certified.
+- Thay đổi thực tế: `alert_copy.py` thêm profile `vnext`/`legacy` và các builder
+  canonical cho FCW, VRU, cut-in, cross-traffic, lead-braking; `risk.py` dùng
+  builder vNext; `signs.py` cập nhật copy biển báo và thêm No Entry orientation
+  resolver; `tts.py` cập nhật corpus/pre-cache; benchmark TTS lấy số corpus động;
+  API trả `alert_copy_profile`; `start.ps1`,
+  Docker Compose, README và INSTALL ghi rõ cách chạy/fallback.
+- No Entry policy: vNext chỉ phát TTS khi có `orientation_status` hợp lệ và
+  `orientation_confidence >= 0.85`; nếu chưa biết hướng thì HUD-only. Profile
+  legacy giữ hành vi đọc câu cũ.
+- Bằng chứng: vNext sinh được FCW `Va chạm phía trước!`, cut-in/cross-traffic
+  theo bên xung đột và speed/no-entry variants; catalog hiện có 71 sign policy,
+  71 spoken sign messages và 137 corpus messages; subprocess legacy khôi phục
+  đúng `Cảnh báo va chạm phía trước!`, `Xe máy cắt trái sang phải.` và câu sign
+  cũ.
+- Verification: `git diff --check` không có lỗi; toàn bộ suite đạt
+  `168 passed, 1 warning`; smoke replay vNext trên `test_video10.mp4` hoàn tất
+  61 frame/10 giây không có runtime error và lưu
+  `reports/alert_copy_vnext_smoke.json`; có một sign lifecycle duy nhất với
+  `Tối đa 60 ki-lô-mét/giờ.`, trong đó `display_message == spoken_message`.
+- Cách chạy: `.\scripts\start.ps1 -AlertCopyProfile vnext`; rollback bằng
+  `.\scripts\start.ps1 -AlertCopyProfile legacy` và restart backend.
+  `/api/health` và `/api/status` expose profile đang chạy.
+- Decision: không thay model, threshold, tracking, calibration, TTS provider
+  hoặc inference runtime; chỉ thay canonical copy, policy audio, profile
+  routing và hard safety ceiling vNext 12 token trong phạm vi task.
+- Khác kế hoạch: không cài plugin vì không có plugin phù hợp hơn cho việc sửa
+  backend/test local; không push remote.
+- Limitation: smoke window 10 giây chỉ chứng minh được sign lifecycle và
+  canonical equality, chưa chứng minh recall/copy audio đầy đủ; chưa chạy video
+  human listening trên tất cả clip sau vNext; hướng
+  trái/phải vẫn phụ thuộc perception/evidence; No Entry orientation metadata
+  chưa do camera đơn tự suy ra; đây chưa phải chứng nhận OEM/safety.
+- Rollback: restart với `ROADWATCH_ALERT_COPY_PROFILE=legacy` hoặc tham số
+  `-AlertCopyProfile legacy`; không cần revert model/artifact. Nếu cần rollback
+  source, revert các file thuộc WORK-20260827-001 và giữ nguyên baseline trước
+  đó.
+
+### WORK-20260826-014 — Nghiên cứu và thiết kế lại nội dung cảnh báo theo bằng chứng
+
+**PRE-WORK**
+
+- Ngày: 2026-08-26.
+- Task liên quan: nghiên cứu tài liệu công khai/chính thức về nội dung cảnh báo
+  ADAS đến tháng 08/2026 và xây dựng catalog cảnh báo hoàn chỉnh cho RoadWatch.
+- Trạng thái: `IN_PROGRESS`.
+- Câu hỏi cần giải quyết: giới hạn tối đa 7 từ là một giả thuyết UX nội bộ,
+  không được coi là tiêu chuẩn bắt buộc; cần đánh giá lại theo mức khẩn cấp,
+  số đơn vị thông tin, thời lượng nói và khả năng hiểu trong xe.
+- Baseline đã khóa: runtime hiện tại đang dùng catalog 7 từ từ
+  `WORK-20260826-013`; giữ nguyên để fallback và không thay đổi provider/model,
+  threshold, risk logic hoặc deployment trong giai đoạn lập tài liệu.
+- Phạm vi: tạo tài liệu nghiên cứu và catalog đề xuất trong `roadwatch/docs/`;
+  không sửa runtime, không tự động promote câu mới, không tuyên bố chứng nhận
+  an toàn hoặc tuân thủ OEM.
+- Kế hoạch: (1) đối chiếu ISO/NHTSA/OEM; (2) phân biệt yêu cầu bắt buộc với
+  hướng dẫn thiết kế; (3) định nghĩa copy theo severity/time-to-event và
+  information units; (4) lập catalog dynamic/sign/HUD-only, gồm hướng trái/phải
+  và biển cấm đi vào; (5) mô tả quality gate, human listening gate và rollback;
+  (6) ghi rõ các file runtime cần cập nhật ở bước được phê duyệt sau này.
+- Definition of Done: tài liệu có nguồn liên kết trực tiếp, kết luận rõ không
+  có chuẩn phổ quát “tối đa 7 từ”, liệt kê đầy đủ câu động và câu biển báo hiện
+  hành/đề xuất, nêu điều kiện phát TTS, và phân biệt rõ recommendation với
+  thay đổi đã áp dụng.
+- Guardrail/rollback: critical warning ưu tiên beep/visual trước TTS; không dùng
+  truncation làm mất chủ thể/hướng/hành động; nếu catalog mới không đạt nghe
+  hiểu hoặc video regression thì giữ nguyên 7-word baseline.
+
+**POST-WORK — 2026-08-26**
+
+- Trạng thái cuối: `PASS` cho research/documentation gate; catalog vNext chưa
+  được promote vào runtime.
+- Thay đổi thực tế: tạo `docs/ALERT_COPY_EVIDENCE_BASED_RECOMMENDATIONS.md`,
+  tổng hợp nguồn ISO/NHTSA/OEM, phân biệt information units với word count,
+  đề xuất ma trận severity/time-frame, catalog event động, catalog 71 nhãn
+  biển báo, speed-sign/no-entry policy, audio arbitration và quality gates.
+- Bằng chứng: tài liệu ghi rõ không có chuẩn phổ quát “tối đa 7 từ”; có link
+  trực tiếp tới ISO 15005, ISO 15006, ISO/TS 16951, ISO 15623, NHTSA Human
+  Factors, Tesla và Hyundai; toàn bộ đề xuất được đánh dấu là recommendation.
+- Verification: `git diff --check` không có lỗi; toàn bộ suite hiện tại đạt
+  `166 passed, 1 warning`.
+- Decision: không sửa `risk.py`, `signs.py`, `alerts.py`, `tts.py`, model,
+  provider, threshold hoặc deployment; catalog 7-word từ WORK-20260826-013
+  vẫn là baseline/fallback cho đến khi chủ dự án duyệt vNext.
+- Khác kế hoạch: không cài plugin vì không có plugin phù hợp hơn nguồn chính
+  thức và kiểm tra local cho công việc nghiên cứu nội dung cảnh báo.
+- Limitation: tài liệu không thay thế closed-course test, human listening gate,
+  validation hướng trái/phải, speed-sign accuracy hoặc chứng nhận OEM; các
+  target trong quality gate là mục tiêu nội bộ, chưa phải kết quả đã đạt.
+- Rollback: xóa riêng tài liệu mới và entry WORK-20260826-014 nếu chủ dự án
+  yêu cầu; runtime baseline và các artifact perception không bị ảnh hưởng.
+
+### WORK-20260826-013 — Rút gọn canonical alert copy dưới 7 từ
+
+**PRE-WORK**
+
+- Ngày: 2026-08-26.
+- Task liên quan: nghiên cứu và chuẩn hóa toàn bộ câu cảnh báo tiếng Việt để
+  mỗi câu có tối đa 7 từ, giảm tải nhận thức nhưng vẫn giữ đối tượng, hướng,
+  nguy cơ và hành động cần thiết.
+- Trạng thái: `IN_PROGRESS`.
+- Hiện trạng đã xác minh: sign policy, risk engine, sign arbitration và TTS
+  corpus còn nhiều câu dài; banner/TTS đã có cơ chế dùng cùng canonical
+  message nhưng chưa có kiểm thử cứng cho word budget.
+- Phạm vi: sửa canonical message trong `backend/roadwatch`, cập nhật test và
+  tạo tài liệu giải thích quyết định UX; không thay model, threshold, tracking,
+  calibration, deployment, secret hoặc promotion state.
+- Kế hoạch: (1) đối chiếu nguyên tắc cảnh báo công khai từ tài liệu chính thức;
+  (2) định nghĩa word budget theo token phân tách bằng khoảng trắng; (3) thay
+  các template động FCW/VRU/cut-in/lead-braking/LDW; (4) thay sign policy,
+  speed-sign và ambiguity copy; (5) thêm runtime guard/fallback an toàn và
+  regression tests; (6) kiểm tra banner/TTS canonical equality, corpus và
+  `git diff --check`; (7) cập nhật POST-WORK.
+- Definition of Done: mọi câu trong `default_alert_corpus`, `spoken_sign_messages`
+  và mọi canonical message do risk/sign arbitration sinh ra có không quá 7
+  token khoảng trắng; không còn câu speed-sign cũ; test regression pass; hướng
+  trái/phải, đối tượng và cảnh báo biển cấm đi vào vẫn không bị mơ hồ.
+- Guardrail/rollback: không cắt câu bằng truncation giữa chừng; không làm mất
+  cảnh báo critical; giữ banner và TTS từ cùng `message`; rollback bằng cách
+  revert riêng entry này, các file copy và test liên quan nếu candidate không
+  đạt human listening gate.
+
+**POST-WORK — 2026-08-26**
+
+- Trạng thái cuối: `PASS` cho static/runtime copy gate; human listening gate
+  vẫn cần chủ dự án xác nhận trên audio thực tế.
+- Thay đổi thực tế: tạo `backend/roadwatch/alert_copy.py`; rút gọn message
+  trong `signs.py`, `risk.py` và `sign_arbitration.py`; thêm word-budget guard
+  ở `SignPolicy`, `RiskEngine`, `AlertGovernor` và TTS normalization; chuyển
+  `scripts/prepare_audio.py` sang dùng chung canonical corpus; cập nhật test,
+  hai ví dụ tài liệu runtime và tạo `docs/ALERT_COPY_7_WORD_POLICY.md`.
+- Bằng chứng: 71 sign policies, 72 spoken sign messages và 147 câu TTS
+  corpus; scan toàn bộ báo `max_words=7`, `violations=0`; cảnh báo speed,
+  FCW, VRU, cut-in, cross-traffic, lead-braking, LDW và ambiguity đều có
+  template ngắn; `display_message == spoken_message` vẫn giữ nguyên.
+- Verification: nhóm test liên quan `52 passed`; toàn bộ suite dự án chạy với
+  `roadwatch/.venv` và path `backend` + `scripts` đạt `166 passed, 1 warning`;
+  `git diff --check` không có lỗi; không còn template dài cũ trong backend/
+  tests Python.
+- Decision: không thay model, threshold, tracking, calibration, deployment,
+  provider mặc định hoặc promotion state. Candidate TTS vẫn phải qua human
+  listening gate và kiểm tra tiếng ồn xe trước khi release.
+- Khác kế hoạch: không có thay đổi ngoài phạm vi; không cài plugin vì không có
+  plugin phù hợp hơn cho việc chuẩn hóa source và kiểm thử tại chỗ.
+- Limitation: test tự động không chứng minh độ tự nhiên, mất âm đầu, sai
+  trái/phải hoặc sai số tốc độ khi nghe thật; câu ngắn cũng không sửa lỗi
+  perception. Cần chạy video regression và listening gate sau khi chủ dự án
+  nghe lại provider đang bật.
+- Rollback: revert riêng `alert_copy.py`, các thay đổi copy/guard trong
+  backend, tests, tài liệu và entry `WORK-20260826-013`; các model/runtime
+  artifact và trạng thái promotion không bị ảnh hưởng.
+
+### WORK-20260826-003 — Tài liệu Technology Stack và Product Differentiators
+
+**PRE-WORK**
+
+- Ngày: 2026-08-26.
+- Task liên quan: tạo tài liệu giải thích technology stack hiện tại, tiêu chí
+  lựa chọn, bài toán đã giải quyết và điểm khác biệt của RoadWatch so với các
+  sản phẩm ADAS tương tự.
+- Trạng thái: `IN_PROGRESS`.
+- Mục tiêu: tạo một tài liệu có thể dùng cho handover, thuyết trình và trao đổi
+  với doanh nghiệp; mọi claim phải bám source code, model registry, evidence
+  hiện có hoặc nguồn chính thức của sản phẩm được so sánh.
+- Baseline: model/runtime hiện tại được ghi trong `configs/model_registry.json`,
+  `configs/default.json`, README, architecture và các report quality gate;
+  object V2/UFLDv2 vẫn không được promote, sign Phase 2 là profile đã promote,
+  Piper là release TTS và VieNeu là candidate.
+- Phạm vi: chỉ tạo một tài liệu mới trong `roadwatch/docs/` và cập nhật ledger;
+  không thay đổi code, model, threshold, deployment, secret, dataset hoặc
+  trạng thái promotion.
+- Kế hoạch: đối chiếu stack/runtime và số liệu; xây tiêu chí quyết định có thể
+  kiểm chứng; mô tả capability/limitation; so sánh theo phạm vi tính năng,
+  safety boundary, localization, explainability và deployment; thêm nguồn
+  chính thức; kiểm tra Markdown/diff và cập nhật POST-WORK.
+- Definition of Done: tài liệu nêu đúng model active/candidate, số liệu promotion
+  quan trọng, vai trò từng công nghệ, bài toán đã giải quyết, giới hạn chưa giải
+  quyết và kết luận khác biệt không phóng đại; có đường dẫn tới source/evidence.
+- Guardrail/rollback: không gọi RoadWatch là production-certified hoặc vượt
+  Tesla/Mobileye/Volvo/openpilot về autonomous capability; không tuyên bố đã
+  tích hợp xe VinFast thật; rollback chỉ xóa tài liệu mới và entry này.
+
+**POST-WORK — 2026-08-26**
+
+- Trạng thái cuối: `PASS`.
+- Thay đổi thực tế: tạo `docs/TECHNOLOGY_STACK_AND_DIFFERENTIATORS.md`, gồm
+  technology stack hiện tại, lý do và tiêu chí lựa chọn, model active/candidate,
+  số liệu promotion, user stories đã giải quyết, limitation, so sánh với nhóm
+  OEM ADAS/Mobileye/Volvo/Tesla/openpilot và roadmap tiếp theo.
+- Bằng chứng: tài liệu ghi đúng active `YOLO11n` baseline, traffic-sign Phase 2
+  đã promote, YOLOP lane baseline, Object V1.1/V2 và UFLDv2 chưa promote; có
+  metric object/sign/lane, local/cloud/AAOS boundary và các đường dẫn source/
+  evidence nội bộ. Có thêm liên kết tới tài liệu chính thức về ONNX Runtime,
+  AAOS, Cloud Run và sản phẩm được so sánh.
+- Verification: tài liệu 667 dòng; kiểm tra topic bắt buộc `PASS`; kiểm tra
+  `git diff --check` cho tài liệu và ledger không có lỗi cần sửa.
+- Decision: không thay đổi code, model, threshold, deployment, secret, dataset
+  hoặc promotion state; RoadWatch vẫn là Technical PoC/Demo-ready và warning-only.
+- Khác kế hoạch: không có.
+- Limitation: các sản phẩm thương mại được so sánh theo phạm vi công khai, không
+  phải benchmark accuracy cùng dataset; chưa có bằng chứng camera/CAN/calibration
+  VinFast, Jetson Orin thật hoặc certification.
+- Rollback: xóa riêng `docs/TECHNOLOGY_STACK_AND_DIFFERENTIATORS.md` và entry
+  này nếu cần; không ảnh hưởng runtime.
 
 ### WORK-20260826-012 — VieNeu TTS A/B candidate và provider abstraction
 
@@ -1867,3 +2516,677 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
   cần thực hiện hướng dẫn tải asset riêng trước khi chạy full demo.
 - Rollback: revert commit `238632c` hoặc dùng commit `cc6dfea` trước đồng bộ;
   clone tạm giữ nguyên lịch sử trước đó và source local không bị xóa.
+
+### WORK-20260827-007 — Triển khai fine-tune pilot và Quality Gate có hướng dẫn xác minh
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: triển khai `FT-00`, `RW-04.1-PILOT` và kiểm tra trạng thái
+  `RW-10.1` theo quy trình Quality Gate đã được chủ dự án phê duyệt.
+- Trạng thái: `IN_PROGRESS`.
+- Mục tiêu: tạo một Kaggle Object V3 pilot độc lập, chạy đúng GPU, sinh đủ
+  artifact audit và dừng trước bước full fine-tune để chủ dự án xác minh.
+- Baseline bất biến: Object production vẫn là `yolo11n.onnx`; Lane production
+  vẫn là `yolop_lane_detection_640.onnx`; không train local và không ghi đè
+  model/runtime production.
+- Phạm vi: thêm kernel/script/test/config nhẹ cho Object pilot; kiểm tra lane
+  review queue; submit Kaggle bằng `KAGGLE_API_TOKEN` từ `.env` nhưng không in
+  secret. BARD tiếp tục quarantine.
+- Lane guard: queue hiện chưa đủ `3.000 verified frames`, nên không fine-tune
+  supervised Lane và không chuyển `candidate_unverified` thành ground truth.
+- Kế hoạch: (1) preflight Kaggle và input metadata; (2) tạo pilot 1 epoch;
+  (3) chỉ khi pilot ổn định mới cho phép pilot 3–5 epoch sau xác nhận PASS;
+  (4) kiểm tra queue Lane và báo rõ thao tác Human cần làm; (5) ghi artifact,
+  trạng thái, hash và hướng dẫn xác minh.
+- DoD: Object pilot tách kernel/output, có GPU preflight, manifest, log, model
+  checkpoint/ONNX, metrics và status; test offline pass; mọi Quality Gate nêu
+  rõ cần xem gì, ở đâu, cách xem và mẫu phản hồi PASS/REJECT.
+- Guardrail/rollback: không submit full training tự động sau pilot; không
+  promote candidate nếu thiếu event regression; nếu job fail/OOM/missing input
+  thì giữ baseline và lưu log lỗi; không force-push, reset hoặc xóa dữ liệu user.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối của local implementation: `PASS_LOCAL_SUBMITTED_PENDING_REMOTE_QG`.
+- Thay đổi thực tế: tạo kernel package `kaggle/train_object_v3_pilot/` với
+  `pilot_1_epoch` mặc định, output riêng, preflight/manifest/status/hash audit;
+  thêm `scripts/submit_object_v3_pilot.ps1`, `scripts/finetune_preflight.ps1`,
+  test contract và `docs/FINETUNE_QUALITY_GATE_RUNBOOK.md`.
+- Bằng chứng local: preflight `PASS`; `11/11` targeted pytest pass; Python
+  compile pass; queue Lane có `599` record nhưng chỉ `19` verified, nên lane
+  supervised training vẫn bị khóa.
+- Bằng chứng remote: Kaggle kernel
+  `lekimnam/roadwatch-object-detector-v3-pilot` đã push thành công, version 1
+  ở trạng thái `KernelWorkerStatus.RUNNING`; URL được lưu trong báo cáo bàn giao.
+- Decision: chưa chạy full fine-tune, chưa promote candidate và chưa thay đổi
+  Object/Lane production baseline. Chờ remote pilot hoàn tất và chủ dự án
+  xác nhận `PASS OBJECT PILOT`.
+- Limitation: remote metrics/checkpoint chưa có tại thời điểm ghi POST-WORK;
+  trạng thái `RUNNING` không phải bằng chứng Quality Gate đã đạt.
+- Rollback: bỏ qua candidate và tiếp tục dùng `yolo11n.onnx`/YOLOP; không cần
+  rollback production vì output pilot nằm ở kernel/artifact riêng.
+
+### WORK-20260827-008 — Chuẩn hóa credential selector cho hai Kaggle account
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: kiểm tra credential đã đổi tên thành
+  `KAGGLE_API_TOKEN_ACCOUNT_1` và `KAGGLE_API_TOKEN_ACCOUNT_2`, đồng thời tạo
+  selector an toàn cho các read-only preflight sau này.
+- Trạng thái: `IN_PROGRESS`.
+- Mục tiêu: không để duplicate `KAGGLE_API_TOKEN` khiến script chọn nhầm
+  account; giữ Object pilot hiện tại dùng Account 1 và chuẩn bị kiểm tra Account
+  2 mà không submit job hoặc dùng GPU ngoài phạm vi đã cho phép.
+- Baseline bất biến: Kaggle Object V3 pilot đang chạy không bị submit lại; model
+  production, dataset local và output candidate không bị thay đổi.
+- Phạm vi: sửa script selector/preflight nhẹ, kiểm tra token/quota/quyền đọc;
+  không lưu token vào file mới, không in token, không cấp quyền private dataset
+  tự động và không dùng Account 2 để né quota.
+- Lane guard: Account 2 chỉ được chuẩn bị cho Lane; supervised fine-tune vẫn
+  block cho tới khi có đủ `3.000 verified frames`.
+- Kế hoạch: xác minh tên biến; thêm `-Account 1/2` selector; giữ submit Object
+  gắn Account 1; chạy read-only preflight Account 2; ghi rõ private access nào
+  còn thiếu và cách cấp quyền hợp lệ.
+- DoD: automation không còn phụ thuộc biến token trùng tên; Account 2 có report
+  auth/quota/permission không lộ secret; test hiện tại vẫn pass; không có remote
+  job mới được tạo trong task này.
+- Guardrail/rollback: nếu selector sai hoặc token invalid thì dừng trước mọi
+  Kaggle mutation; rollback chỉ bằng cách khôi phục script selector, không xóa
+  kernel/dataset và không force-push.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối: `AUTH_PASS_PRIVATE_ACCESS_PENDING` cho Account 2.
+- Thay đổi thực tế: chuẩn hóa `submit_object_v3_pilot.ps1` về
+  `KAGGLE_API_TOKEN_ACCOUNT_1`; cập nhật `finetune_preflight.ps1` để bắt buộc
+  hai token có tên riêng; thêm `kaggle_account_preflight.ps1`, test selector và
+  `docs/KAGGLE_TWO_ACCOUNT_SETUP.md`.
+- Bằng chứng: Account 1 và Account 2 đều `AUTH_PASS`; quota API đọc được; test
+  targeted `13/13` pass; không submit job mới và không dùng GPU trong task này.
+- Quyền dữ liệu: Account 2 trả `403 Forbidden` với target videos và lane teacher
+  private dataset; chưa đủ điều kiện chạy Lane kernel.
+- Decision: Object pilot tiếp tục giữ Account 1; Account 2 chỉ được dùng sau khi
+  human owner cấp quyền private dataset hợp lệ và preflight trả `READY`.
+- Limitation: việc thêm collaborator/chuyển quyền dataset là external access
+  change, không tự động thực hiện; không được đổi dataset sang public mặc định.
+- Rollback: xóa riêng selector/document nếu cần; không ảnh hưởng kernel Object
+  pilot hoặc production baseline.
+
+### WORK-20260827-009 — Sửa kiểm tra quyền collaborator Kaggle
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task liên quan: điều tra trường hợp Account 2 tải private dataset được trên
+  Web nhưng preflight báo `403`.
+- Trạng thái: `IN_PROGRESS`.
+- Phát hiện ban đầu: `datasets status` trả `403` cho Account 2; endpoint này
+  phục vụ creation/status và không phải phép kiểm tra quyền đọc phù hợp cho
+  collaborator.
+- Mục tiêu: thay phép kiểm tra quyền bằng `datasets files` read-only, phản ánh
+  đúng khả năng Account 2 dùng dataset trong Kernel.
+- Phạm vi: sửa selector/preflight và tài liệu; không tải dataset, không submit
+  kernel, không dùng GPU và không thay đổi token/model/production runtime.
+- Kế hoạch: chạy file-list check cho hai private dataset; status `ACCESS_OK`
+  được coi là quyền đọc hợp lệ; giữ `datasets status` khỏi access gate; chạy
+  targeted tests và cập nhật POST-WORK.
+- DoD: Account 2 trả `READY` khi quota, kernel list, dataset list và file-list
+  đều thành công; report ghi rõ `status_endpoint` không dùng để kết luận quyền
+  đọc; không lộ secret.
+- Guardrail/rollback: nếu file-list fail thì giữ trạng thái pending và không
+  submit Lane; rollback chỉ revert logic preflight/document, không đổi quyền
+  Kaggle hoặc dataset visibility.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái cuối: `PASS_ACCOUNT_2_READY`.
+- Root cause: `kaggle datasets status` là endpoint creation/status có thể yêu
+  cầu quyền owner; dùng nó để kiểm tra collaborator read access tạo false
+  negative `403`, dù Web UI cho phép tải dataset.
+- Thay đổi thực tế: đổi permission gate trong `kaggle_account_preflight.ps1`
+  sang `kaggle datasets files --page-size 5`; cập nhật note, tài liệu và test.
+- Bằng chứng: Account 2 `quota`, `kernels list`, `datasets list` đều exit 0;
+  file listing trả `ACCESS_OK` cho target videos và lane teacher model; report
+  `reports/kaggle_account_2_preflight.json` có `status = READY`.
+- Decision: Account 2 đã đủ quyền đọc private inputs để chuẩn bị Lane kernel;
+  chưa submit Lane và chưa dùng GPU. Lane supervised training vẫn block tới
+  khi đủ `3.000 verified frames`.
+- Verification correction: `datasets files` là phép kiểm tra quyền đọc đúng;
+  `datasets status` không còn là access gate.
+- Rollback: giữ nguyên quyền dataset; nếu cần rollback chỉ khôi phục preflight
+  cũ, nhưng không nên dùng status endpoint để kết luận collaborator bị từ chối.
+
+### WORK-20260827-011 — Đánh giá RoadWatch Object Detector V3 Pilot
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task: kiểm tra read-only Kaggle Object Detector V3 Pilot sau khi chủ dự án
+  báo job đã hoàn tất; không submit lại, không chạy training local và không
+  thay đổi model production.
+- Phạm vi kiểm tra: trạng thái kernel, GPU preflight, dataset manifest,
+  training status, metrics, confusion matrix, prediction samples và artifact
+  hash.
+- Baseline bất biến: `yolo11n.onnx`; candidate V3 chỉ là artifact pilot.
+- Guardrail: pilot 1 epoch chỉ chứng minh pipeline chạy ổn định; không được
+  suy ra model đã tốt hơn baseline hoặc tự động promote.
+- Rollback: không cần rollback production; nếu artifact download lỗi thì giữ
+  report Kaggle và không dùng file chưa hoàn chỉnh làm model phát hành.
+
+**POST-WORK — 2026-08-27**
+
+- Trạng thái remote: `COMPLETE`; `run_mode=pilot_1_epoch`; `training_error=null`.
+- Preflight: `PASS`, 2x Tesla T4, `training_local=false`, production model không
+  thay đổi. Dataset manifest pass; 101.001 base images và 7.935 target-domain
+  pseudo-labelled samples đã được ghi trong artifact Kaggle; val/test không bị
+  sửa và target labels vẫn được đánh dấu pseudo.
+- Metrics test của pilot: precision `0.5822`, recall `0.4201`, mAP50 `0.4509`,
+  mAP50-95 `0.2565`. Đây là một epoch nên chỉ dùng để kiểm tra độ ổn định,
+  không phải bằng chứng model tốt hơn baseline.
+- Visual evidence: biểu đồ chỉ có một điểm epoch; confusion matrix cho thấy
+  motorcycle/rider/person còn yếu, trong khi car tốt hơn. Chưa có event
+  regression, VRU recall, false-alert rate hoặc latency edge nên không đạt
+  promotion gate.
+- Artifact: Kaggle `artifact_hashes.json` ghi nhận `best.pt` và `best.onnx`.
+  Lần tải ONNX riêng về local bị ngắt và để lại file 0 byte, vì vậy file local
+  này không được dùng; cần tải lại/remote-validate ONNX trước khi coi pilot
+  đạt đầy đủ DoD artifact.
+- Decision: `PASS_TECHNICAL_PILOT_ONLY`; `promotion_status` vẫn
+  `blocked_pending_human_pseudo_label_review_and_event_regression`; giữ
+  `yolo11n.onnx` làm production baseline. Chưa được submit pilot 3–5 epoch
+  cho tới khi chủ dự án xác nhận `PASS OBJECT PILOT` và artifact ONNX được
+  xác minh hoàn chỉnh.
+- Bằng chứng local: `artifacts/kaggle/object_v3_pilot_output/` gồm
+  `job_status.json`, `preflight.json`, `dataset_manifest.json`, `results.csv`,
+  confusion matrix và validation prediction samples.
+
+### WORK-20260827-012 — Replay evaluation Object V3 trên video dashcam
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task: tải và đánh giá candidate `best.pt` của Object V3 Pilot trên các video
+  dashcam hiện có, loại trừ `dashcam_vietnam.mp4` là file nặng nhất theo yêu
+  cầu chủ dự án.
+- Phạm vi: evaluation-only; so sánh candidate với `models/yolo11n.pt` trên
+  cùng timestamp/sample rate, ghi detection coverage, class distribution,
+  confidence, throughput và ảnh preview. Không chạy fine-tune local.
+- Baseline bất biến: `yolo11n.onnx`/`models/yolo11n.pt`; candidate không được
+  đưa vào registry, Web, AAOS hoặc GCP.
+- Giới hạn bằng chứng: video replay không có ground truth frame-level cho toàn
+  bộ nguồn nên chỉ là diagnostic; không dùng để suy ra mAP/event recall.
+- Guardrail/rollback: không overwrite model; output đặt trong artifact/report
+  riêng. Nếu thiếu dependency, codec hoặc artifact thì dừng và ghi lỗi thay vì
+  bỏ qua frame âm thầm.
+
+### WORK-20260827-013 — Object V3 smoke 5 epoch sau replay video
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task: chuẩn bị smoke fine-tune `pilot_3_5_epoch` trên Kaggle sau khi Object
+  V3 Pilot 1 epoch đã hoàn tất và được replay trên các video dashcam nhẹ hơn.
+- Cơ sở: replay không có ground truth toàn bộ; candidate cho thấy `rider` có
+  xu hướng xuất hiện nhiều nhưng `person/motorcycle` giảm so với baseline.
+  Smoke run chỉ để kiểm tra learning stability, không được coi là promotion.
+- Phạm vi: copy kernel package thành package smoke riêng, giữ dataset/split,
+  checkpoint và pseudo-label policy; chạy đúng 5 epoch trên GPU Kaggle Account
+  1. Không chạy full training local và không thay production model.
+- Baseline bất biến: `yolo11n.onnx`; V3 Pilot version 1 và artifact replay phải
+  còn nguyên để fallback/đối chiếu.
+- Quality gate: không tự động promote; bắt buộc kiểm tra loss, NaN/OOM,
+  validation metrics, class confusion, checkpoint, ONNX load và event regression
+  sau khi smoke hoàn tất.
+- Rollback: dùng lại kernel V3 Pilot version 1 hoặc bỏ qua smoke candidate;
+  không force-push, không xóa artifact và không đổi model registry.
+
+### WORK-20260827-014 — Sửa kernel ID sau khi submit Object V3 smoke
+
+**PRE-WORK**
+
+- Ngày: 2026-08-27.
+- Task: sửa lỗi hậu kiểm trong wrapper submit Object V3 smoke. Kaggle đã báo
+  push thành công nhưng wrapper kiểm tra status bằng kernel ID pilot cũ và nhận
+  `404`.
+- Phạm vi: chỉ đồng bộ metadata/status lookup với kernel slug mới do Kaggle
+  tạo; không submit lại job đang tồn tại, không tải/xóa artifact và không đổi
+  production model.
+- Guardrail: phải kiểm tra đúng URL mới trước khi kết luận job; nếu status
+  không đọc được thì báo `UNKNOWN`, không suy diễn thành lỗi training.
+- Rollback: khôi phục riêng wrapper/metadata lookup; kernel smoke remote không
+  bị xóa hoặc sửa lịch sử.
+
+**POST-WORK**
+
+- Đã sửa `roadwatch/kaggle/train_object_v3_smoke/kernel-metadata.json` để dùng
+  đúng kernel ID `lekimnam/roadwatch-object-detector-v3-smoke-5-epochs`.
+- Đã sửa `roadwatch/scripts/submit_object_v3_smoke.ps1` để status lookup dùng
+  đúng slug mới. Local metadata parse, Python compile và `git diff --check`
+  đều đạt; các cảnh báo còn lại chỉ là line-ending CRLF/LF của worktree.
+- Không submit lại. Read-only Kaggle status xác nhận kernel đúng đang ở
+  `KernelWorkerStatus.RUNNING` trên tài khoản Account 1; lỗi `404` trước đó là
+  lỗi wrapper dùng slug pilot cũ sau khi push thành công, không phải lỗi train.
+- Chưa có metrics/checkpoint cuối để đánh giá smoke; không promote candidate,
+  không thay model production và vẫn fallback về `models/yolo11n.pt`/runtime
+  hiện tại. Tiếp tục kiểm tra sau khi Kaggle chuyển sang `COMPLETE`.
+
+### WORK-20260828-015 — Đánh giá Object V3 Smoke sau Kaggle Complete
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: tải, kiểm tra và đánh giá Object V3 Smoke 5 epochs sau khi Kaggle
+  chuyển trạng thái `COMPLETE`; đối chiếu artifact, metrics, load/inference
+  và replay trên các video dashcam nhẹ hơn.
+- Phạm vi: evaluation-only; không chạy fine-tune trên local, không ghi đè
+  `models/yolo11n.pt`, không promote candidate vào Web/AAOS/GCP.
+- Bất nhất cần kiểm tra: `job_status.json` khai báo `epochs=5` nhưng
+  `results.csv` hiện có 3 record epoch; không được coi là đủ bằng chứng hội tụ
+  nếu chưa giải thích được sự khác nhau.
+- Quality gate: kiểm tra GPU preflight, training error, taxonomy, checkpoint,
+  ONNX load, loss/metrics hữu hạn, confusion/prediction và event/video replay.
+  Video replay không thay thế ground truth/event regression.
+- Rollback: giữ nguyên baseline `models/yolo11n.pt`; candidate chỉ được lưu
+  trong artifact riêng và chỉ được xem xét full fine-tune sau khi smoke đạt
+  technical gate và chủ dự án xác nhận tiếp tục.
+
+### WORK-20260828-016 — Object V3 Full Fine-tune sau Smoke Gate
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: chuẩn bị và submit full fine-tune Object V3 trên Kaggle Account 1 sau
+  khi smoke job đã hoàn tất và artifact đã load/inference được.
+- Lý do tiếp tục: smoke chứng minh pipeline kỹ thuật ổn định, nhưng chỉ chạy
+  thực tế 3/5 epoch do early stopping và chưa đạt promotion gate; cần full run
+  để đánh giá hội tụ trên cùng train/val/test split.
+- Phạm vi: chỉ chạy remote Kaggle GPU; không train local, không thay
+  `models/yolo11.pt`/`models/yolo11n.onnx`, không đưa candidate vào Web/AAOS/GCP.
+  BARD tiếp tục bị cách ly; target-domain labels vẫn là pseudo-label train-only.
+- Artifact/rollback: full output đặt ở package/artifact riêng; smoke, pilot và
+  production baseline không bị overwrite. Nếu full candidate fail bất kỳ
+  critical gate nào thì giữ baseline và đánh dấu candidate rejected.
+- Quality gate sau job: kiểm tra actual epochs/early stopping, loss hữu hạn,
+  held-out precision/recall/mAP, confusion matrix, ONNX parity, event
+  regression, VRU recall, false alerts và latency. Không promote chỉ dựa vào
+  mAP hoặc việc job báo `COMPLETE`.
+
+**SUBMISSION CHECKPOINT**
+
+- Smoke artifact đã được kiểm tra: `best.pt` và `best.onnx` load/inference
+  được; SHA-256 local khớp `artifact_hashes.json`. Smoke có `3` dòng epoch
+  thực tế dù cấu hình yêu cầu tối đa `5`, phù hợp với early stopping `patience=2`.
+- Static held-out smoke metrics: precision `0.6328`, recall `0.4382`, mAP50
+  `0.4857`, mAP50-95 `0.2826`; recall/mAP50-95 chưa đạt promotion gate. Replay
+  dashcam vẫn chỉ là diagnostic vì không có ground truth frame-level.
+- Đã submit full package bằng Account 1; Kaggle đã tạo URL
+  `https://www.kaggle.com/code/lekimnam/roadwatch-object-detector-v3-full-fine-tune`.
+  Read-only API xác nhận trạng thái hiện tại `RUNNING`, `failureMessage=null`.
+- Đã sửa wrapper từ slug `full-finetune` sang slug thực tế `full-fine-tune`;
+  không submit lại. Chưa có full metrics để quyết định promote; baseline vẫn
+  là model active và candidate chỉ được đánh giá sau khi job hoàn tất.
+
+### WORK-20260828-017 — Benchmark model YOLO11S Drive Scene Carla
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: tải candidate `UNIC0RN-Zhu/yolo11s-drive-scene-carla-v1` từ Hugging
+  Face vào `roadwatch/models/yolo11s-drive-scene`, kiểm tra artifact/model
+  metadata và replay so sánh với `models/yolo11n.pt` baseline trên cùng video,
+  cùng sampling và cùng điều kiện CPU.
+- Candidate classes dự kiến: `vehicle`, `pedestrian`, `cyclist`, `motorcycle`,
+  `traffic_light`, `traffic_sign`, `traffic_cone`, `road_barrier`. Đây là
+  taxonomy khác production 7 lớp, nên không được đưa thẳng vào Risk Engine;
+  phải có mapping/compatibility report trước khi thử integration.
+- Phạm vi: benchmark/evaluation-only; không thay model registry, Web, AAOS,
+  GCP hoặc model production; không train local và không can thiệp Kaggle full
+  fine-tune đang chạy.
+- Bằng chứng bắt buộc: download manifest/hash, model load, class list, replay
+  report, preview và cảnh báo rõ rằng video không có ground truth nên không
+  suy ra mAP/event recall. Benchmark công bố của model chỉ là thông tin tham
+  khảo, không phải bằng chứng release của RoadWatch.
+- Rollback: candidate nằm ở thư mục riêng; nếu load lỗi, class mapping không
+  phù hợp hoặc event-level chưa chứng minh được lợi ích thì giữ nguyên
+  `models/yolo11n.pt`.
+
+**POST-WORK**
+
+- Download public repository thành công tại `roadwatch/models/yolo11s-drive-scene/`.
+  `best.pt` có SHA-256
+  `a96c29ef518990f410f54ec2c4a4ef617b2b184996c2b980eb44072243070c44`, khớp
+  upstream `SHA256SUMS`; model load được với đủ 8 class.
+- Đã export `best.onnx` local với input static `1x3x640x640`; ONNX Runtime
+  CPUExecutionProvider load/inference đạt. Lần replay batch 8 thất bại vì
+  artifact static batch 1; chạy lại batch 1 thành công.
+- ONNX same-frame replay trên 982 frame của 3 video nhẹ hơn hoàn tất. Candidate
+  có throughput gộp `10,530 FPS` so với baseline `24,034 FPS` (thấp hơn khoảng
+  `56,2%`), đồng thời có taxonomy `vehicle` tổng quát và dấu hiệu box overlap/
+  generic sign detection cần kiểm chứng thêm.
+- Quyết định: `R&D / diagnostic only — KHÔNG PROMOTE`; không thay production,
+  không đưa vào Risk Engine/Web/AAOS/GCP. Báo cáo:
+  `reports/YOLO11S_DRIVE_SCENE_VS_BASELINE_20260828.md` và
+  `reports/yolo11s_drive_scene_onnx_vs_yolo11n_onnx_replay_20260828.json`.
+
+### WORK-20260828-018 — Benchmark TwinLiteNet+ Medium với YOLOP
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: tải checkpoint `TwinLiteNet+ Medium` từ repository upstream vào
+  `models/twinlitenetplus_medium.pth`, giữ riêng như candidate lane/drivable
+  area và benchmark trực tiếp với `models/yolop_lane_detection_640.onnx`.
+- Phạm vi: evaluation-only; không thay YOLOP production, không thay đổi Web,
+  AAOS, GCP hoặc Lane V2 registry; không train local và không can thiệp các
+  Kaggle job đang chạy.
+- Điều kiện so sánh: cùng video/frame, cùng preprocessing 640x640 và cùng
+  runtime khi có thể; ghi rõ nếu kết quả chỉ là diagnostic vì video không có
+  ground-truth lane mask.
+- Bằng chứng bắt buộc: nguồn/checkpoint/hash, model load thành công, benchmark
+  latency P50/P95, temporal stability, mask coverage/quality, preview cùng
+  frame và báo cáo quyết định promote/không promote.
+- Rollback: candidate nằm ở artifact riêng; nếu load lỗi, output không tương
+  thích hoặc chưa chứng minh được lợi ích event-level thì giữ nguyên YOLOP.
+
+**POST-WORK**
+
+- Đã tải checkpoint `TwinLiteNet+ Medium` vào
+  `models/twinlitenetplus_medium.pth`; SHA-256 là
+  `04A7959946F687482256D1A499EE4E0AB5D523E9C1760BE41E7E797DC65066FF`.
+- Đã vendor-lock phần model tối thiểu tại
+  `third_party/twinlitenetplus/model/` và giữ license upstream.
+- Đã xác minh checkpoint load thành công, có `478,876` parameters và hai output
+  segmentation cho drivable-area/lane.
+- Đã thêm script benchmark và chạy 41 frame trên 7 video bằng CPU. YOLOP đạt
+  P50/P95 `190.393/206.980 ms`; TwinLiteNet+ Medium đạt
+  `132.204/142.956 ms`. Đây là replay diagnostic không có ground truth.
+- Đã sinh JSON report và ảnh overlay tại `reports/`; candidate vẫn là
+  `R&D / diagnostic only`, không thay YOLOP production và không đưa vào
+  Web/AAOS/GCP.
+- Full benchmark ban đầu gặp lỗi render khi frame không có mask; đã sửa bằng
+  guard `np.any(visible)` và chạy lại thành công. Đây là lỗi benchmark-only.
+
+### WORK-20260828-019 — Export ONNX và benchmark công bằng TwinLiteNet+ Medium
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: export `models/twinlitenetplus_medium.pth` sang ONNX candidate riêng,
+  kiểm tra model graph và output parity với PyTorch, sau đó benchmark ONNX
+  candidate với YOLOP bằng cùng ONNX Runtime CPU.
+- Phạm vi: evaluation-only; không thay `models/yolop_lane_detection_640.onnx`,
+  không thay Perception Orchestrator, Web, AAOS, GCP hoặc production registry.
+  Không train local và không can thiệp Kaggle.
+- Export contract dự kiến: hai output theo thứ tự `drivable_logits`,
+  `lane_logits`, input RGB float32 `/255.0`; ưu tiên static spatial shape để
+  tránh giới hạn `adaptive_avg_pool2d` của ONNX exporter và phù hợp edge.
+  Kích thước mục tiêu là 640x384 cho video dashcam 16:9; nếu cần aspect ratio
+  khác thì export một artifact static riêng.
+- Bằng chứng bắt buộc: ONNX checker/load thành công, output shape đúng, parity
+  sai số có giới hạn, benchmark P50/P95 và artifact hash. Nếu export/parity
+  fail thì giữ candidate PyTorch chỉ để R&D và fallback YOLOP.
+
+**POST-WORK**
+
+- Lần export dynamic spatial shape thất bại tại `adaptive_avg_pool2d`; đã đổi
+  contract sang static `1x3x384x640`, phù hợp video 16:9 và edge deployment.
+- Đã export thành công `models/twinlitenetplus_medium.onnx`; ONNX checker và
+  ONNX Runtime load đều PASS. PyTorch–ONNX parity PASS với max absolute error
+  `9.2387e-05` trên input `384x640`.
+- Đã benchmark lại 41 frame trên cùng 7 video bằng cùng ONNX Runtime CPU:
+  YOLOP P50/P95 `203.254/254.416 ms`; candidate ONNX P50/P95
+  `76.815/90.080 ms`. Candidate giảm latency khoảng `62.2%/64.6%`.
+- Đã sinh export manifest, benchmark JSON và preview overlay trong `reports/`.
+  Candidate vẫn `R&D / diagnostic only`; không thay YOLOP production và không
+  đưa vào Web/AAOS/GCP.
+- Có một lần full benchmark bị gọi từ sai working directory; đã chạy lại bằng
+  root project và nhận kết quả hoàn chỉnh. Đây là lỗi thao tác benchmark-only.
+- Đã bổ sung `--runtime directml` và chạy thêm 41 frame trên AMD
+  `DmlExecutionProvider`: YOLOP P50/P95 `58.780/62.611 ms`; candidate ONNX
+  P50/P95 `34.228/36.408 ms`, không có runtime error.
+- Đã cập nhật báo cáo ONNX với profile DirectML và giữ rõ giới hạn: chưa có
+  ground truth lane, chưa benchmark Jetson TensorRT và chưa promote candidate.
+
+### WORK-20260828-020 — Xây dựng ground-truth độc lập cho TwinLiteNet+
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: tạo package ground-truth lane/drivable có provenance độc lập với
+  YOLOP và TwinLiteNet+, lấy dữ liệu từ queue review hiện tại và chỉ nhận các
+  record được human reviewer xác nhận rõ ràng.
+- Không được dùng `model_proposal`, YOLOP output, TwinLiteNet+ output hoặc
+  AI-assisted review làm ground-truth; các record `pending`, `needs_recheck`,
+  `uncertain=true` và reviewer AI phải bị loại khỏi metric chính.
+- Package phải giữ source video/frame, lane count, ego-boundary polylines và
+  raster boundary mask; drivable-area mask chỉ được ghi là có sẵn khi có nhãn
+  độc lập tương ứng.
+- Sau khi tạo package, chạy evaluator trên cùng frame cho YOLOP và candidate.
+  Nếu số human-verified không đạt ngưỡng, trạng thái phải là blocked và không
+  được cân nhắc thay model.
+- Rollback: chỉ tạo artifact/evaluation report riêng; không sửa queue review
+  gốc và không thay YOLOP production.
+
+**POST-WORK**
+
+- Đã thêm `build_twinlitenetplus_ground_truth.py`: chỉ nhận record có
+  `review_status=verified`, reviewer là người thật, `uncertain=false`, lane
+  count hợp lệ và ego-boundary hợp lệ; tuyệt đối không dùng model proposal.
+- Đã xây dựng package riêng tại
+  `evaluation/twinlitenetplus_ground_truth_v1/` gồm manifest/JSONL và cơ chế
+  trích frame + rasterize boundary mask khi có record đủ điều kiện.
+- Đã chạy với queue hiện tại: tổng `599`, thuộc evaluation split `test` là
+  `120`, human-verified hợp lệ `0`; package chuyển trạng thái
+  `blocked_insufficient_human_ground_truth`.
+- Đã thêm `evaluate_twinlitenetplus_ground_truth.py`; evaluator hiện trả về
+  `BLOCKED` khi chưa có nhãn độc lập, không sinh metric giả.
+- Đã tạo báo cáo hướng dẫn review, ground-truth contract và promotion gate tại
+  `reports/TWINLITENETPLUS_GROUND_TRUTH_STATUS_20260828.md`.
+- Không thay YOLOP production, không chạy training local và không promote
+  TwinLiteNet+ vào Web/AAOS/GCP.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: tạo clean held-out review queue cho ground-truth TwinLiteNet+ từ 400
+  record `test` hiện có.
+- Chỉ giữ metadata nguồn/frame/điều kiện; phải loại bỏ toàn bộ model proposal,
+  nhãn AI/provisional, reviewer AI và kết quả suy luận khỏi queue review mới.
+- Queue mới phải bắt đầu ở `review_status=pending`; chỉ reviewer con người được
+  phép chuyển sang `verified` sau khi xem ảnh, không được tự động xác nhận.
+- Không sửa queue RW-10 gốc/provisional và không thay model YOLOP production.
+- Rollback: xóa queue review mới và dùng lại queue cũ; không ảnh hưởng runtime.
+
+**POST-WORK**
+
+- Đã thêm `prepare_twinlitenetplus_review_queue.py` để tách 400 record
+  `test/held-out` từ provisional queue thành queue review sạch.
+- Queue mới tại
+  `evaluation/twinlitenetplus_ground_truth_review_queue_v1.json` có 400/400
+  ảnh tồn tại, 0 proposal/model field và 400 record `pending`.
+- Đã chạy builder vào
+  `evaluation/twinlitenetplus_ground_truth_v1/manifest.json`; kết quả đúng là
+  `blocked_insufficient_human_ground_truth` với 0/400 record verified.
+- Đã chạy evaluator; kết quả `blocked_insufficient_ground_truth`, không sinh
+  metric giả và không promote TwinLiteNet+.
+- Đã cập nhật báo cáo trạng thái với lệnh mở review UI, builder và evaluator.
+- Đã kiểm tra py_compile cho ba script; không sửa queue RW-10 gốc, không thay
+  YOLOP production và không chạy training local.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: benchmark thực nghiệm YOLOP và TwinLiteNet+ trên cùng các video test
+  hiện có để hỗ trợ lựa chọn model cho demo một ngày.
+- Phải dùng cùng frame/timestamp, runtime DirectML, ghi rõ preprocessing khác
+  nhau và không biến quality proxy/visual replay thành ground-truth accuracy.
+- Kết quả chỉ được dùng cho demo candidate; YOLOP vẫn là fallback, không tự động
+  promote nếu thiếu nhãn lane độc lập.
+- Bao gồm latency P50/P95, quality proxy, temporal stability, model agreement,
+  per-video breakdown và ảnh overlay để kiểm tra bằng mắt.
+- Không chạy training local, không xóa/sửa model production và không sửa queue
+  ground-truth review.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: tích hợp TwinLiteNet+ ONNX vào PerceptionEngine dưới dạng profile thử
+  nghiệm và giữ YOLOP làm fallback runtime.
+- Profile mặc định phải tiếp tục là `yolop`; chỉ bật TwinLiteNet+ bằng biến môi
+  trường cho phiên test, không sửa release manifest/model registry production.
+- Fallback phải được load sẵn, kích hoạt khi candidate thiếu model, load lỗi,
+  inference lỗi hoặc trả lane mask rỗng; output phải ghi `source`,
+  `fallback_used` và `fallback_reason`.
+- Kiểm tra bằng real frame DirectML và test startup/API; không chạy training,
+  không xóa model và không thay queue ground-truth.
+
+**POST-WORK**
+
+- Đã thêm `benchmark_lane_models_all_videos.py` và chạy replay trên toàn bộ 16
+  video `.mp4` trong `media`, 12 timestamp/video, tổng 192 frame/model.
+- YOLOP và TwinLiteNet+ đều load thành công bằng `DmlExecutionProvider`, không
+  có read failure hoặc runtime error; sinh 64 ảnh overlay để kiểm tra bằng mắt.
+- Kết quả: YOLOP P50/P95 `59.709/65.874 ms`; TwinLiteNet+ P50/P95
+  `33.181/37.625 ms`; TwinLiteNet+ giảm P95 khoảng `42.9%`.
+- Quality proxy trung bình: YOLOP `0.6438`, TwinLiteNet+ `0.7238`; temporal
+  proxy: YOLOP `0.0958`, TwinLiteNet+ `0.1639`; các số này không được coi là
+  accuracy vì chưa có ground-truth.
+- TwinLiteNet+ thắng quality proxy ở `13/16` video, nhưng mask agreement trung
+  bình chỉ `0.4061`, nên đây là demo evidence chứ chưa phải chứng minh độ chính
+  xác tốt hơn.
+- Quyết định: đề xuất TwinLiteNet+ làm `demo-primary candidate`, giữ YOLOP làm
+  fallback; chưa tự động promote vào production/Web/AAOS khi chưa có lane GT,
+  LDW event regression và target-edge benchmark.
+
+**POST-WORK**
+
+- Đã tích hợp `TwinLiteNetPlusSegmenter` vào `PerceptionEngine` dưới profile
+  `twinlitenetplus`; mặc định `yolop` không thay đổi.
+- Đã tích hợp `FallbackLaneSegmenter`: load sẵn TwinLiteNet+ và YOLOP; fallback
+  khi candidate thiếu file, load/inference lỗi hoặc lane mask rỗng; output ghi
+  `source`, `fallback_used`, `fallback_reason`.
+- Đã mở rộng config validation/model inventory và thêm hướng dẫn local vào
+  `README.md`; không sửa release manifest/model registry production.
+- Real-frame DirectML smoke test pass: TwinLiteNet+ output `source=twinlitenetplus`,
+  `fallback_used=false`; forced-missing-model test pass với
+  `source=yolop_fallback`, `fallback_used=true`.
+- Web E2E test pass trên `test_video10.mp4`: 30 frame đã xử lý, lane profile
+  TwinLiteNet+ load bằng DirectML, YOLOP fallback cũng load bằng DirectML,
+  `fallback_count=0` trong phiên bình thường.
+- Full backend pytest pass khi chạy từ thư mục `roadwatch`; không chạy training
+  local, không đổi queue ground-truth và không promote candidate thành release.
+
+**POST-WORK**
+
+- Đã bổ sung `ROADWATCH_TWINLITENETPLUS_MODEL` để kiểm tra forced fallback bằng
+  filename thiếu trong model root mà không đổi/xóa model thật.
+- Đã cập nhật README với quy trình bật TwinLiteNet+, kiểm tra status, forced
+  fallback và rollback về YOLOP.
+- Forced fallback smoke test pass trên frame thật DirectML:
+  `source=yolop_fallback`, `fallback_used=true`, `fallback_count=1`; YOLOP
+  provider là `DmlExecutionProvider` và không có lỗi.
+- Full backend pytest pass; profile mặc định vẫn `yolop`, release manifest và
+  model registry production không bị sửa.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: bổ sung biến môi trường test để cưỡng chế TwinLiteNet+ load failure mà
+  không đổi tên hoặc xóa model thật, giúp human kiểm chứng YOLOP fallback.
+- Chỉ cho phép override tới một filename nằm trong `models`; không cho phép path
+  ngoài model root và không thay đổi profile mặc định.
+- Cập nhật README với quy trình candidate test, forced fallback và rollback.
+
+**POST-WORK**
+
+- Đã điều chỉnh status fallback để phân biệt `active_model`,
+  `primary_loaded` và `fallback_loaded`; không còn gây hiểu nhầm rằng toàn bộ
+  pipeline chưa load khi chỉ candidate bị lỗi.
+- Đã cập nhật README với lệnh bật TwinLiteNet+, kiểm tra status, forced fallback
+  an toàn và rollback.
+- Đã chạy py_compile và focused pytest sau thay đổi; đều pass.
+- Forced fallback đã xác nhận lại trên frame thật bằng DirectML:
+  `active_model=yolop_fallback`, `primary_loaded=false`, `fallback_loaded=true`,
+  `source=yolop_fallback`, `fallback_used=true`, `fallback_count=1`.
+- Không thay đổi model file thật, queue ground-truth, release manifest hoặc
+  model registry; YOLOP vẫn là rollback baseline.
+
+### WORK-20260828-OBJECT-OPEN-MODEL-BENCHMARK
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: research và benchmark các object detector pretrained miễn phí mới nhất
+  có thể tải về, ưu tiên YOLO26n/YOLO26s, so với `yolo11n` hiện tại trên cùng
+  video/frame và cùng runtime khi có thể.
+- Baseline production không được thay đổi. Candidate phải được lưu tách biệt,
+  có license/source/hash, và chỉ được đề xuất promote sau khi vượt event recall,
+  false-alert, semantic/direction và latency gate; mAP COCO không đủ để quyết định.
+- Không chạy fine-tune local; chỉ tải pretrained weights và chạy inference/
+  export/benchmark. Không commit model lớn vào Git.
+- Nếu candidate có taxonomy hoặc output contract khác baseline, phải ghi rõ và
+  không được đưa thẳng vào rule engine mà chưa có adapter/schema mapping.
+- Rollback: xóa candidate artifacts/reports hoặc dùng lại `baseline_coco`;
+  không sửa release manifest/model registry trong giai đoạn benchmark.
+
+**POST-WORK**
+
+- Đã research YOLO26 là dòng real-time mới nhất của Ultralytics tại thời điểm
+  benchmark và tải public `yolo26n.pt`/`yolo26s.pt` từ repository chính thức;
+  checksum được ghi trong report.
+- Đã export `yolo26n.onnx`/`yolo26s.onnx` cố định 640x640 và bổ sung adapter
+  nhận output end-to-end `[x1,y1,x2,y2,confidence,class_id]`, không ảnh hưởng
+  output raw của YOLO11.
+- Đã thêm hai profile candidate `yolo26n_public` và `yolo26s_public`; profile
+  mặc định vẫn `baseline_coco`, release manifest/model registry production
+  không bị thay đổi.
+- Locked regression 3 scenario: YOLO26n bị reject vì event recall giảm
+  `0.75 -> 0.375`; YOLO26s giữ recall ngang baseline nhưng vượt alert-density
+  gate và chậm hơn. YOLO11n tiếp tục active/fallback.
+- Replay đại diện 7 video, 415 frame/model, DirectML hoàn tất không runtime
+  error/read failure; report lưu tại `reports/object_open_models_representative.json`.
+- Đã thêm test parser YOLO26 end-to-end; py_compile và backend test phải được
+  chạy lại trước khi dùng candidate. Không fine-tune local và không promote
+  candidate vào Web/AAOS/GCP.
+
+### WORK-20260828-LAYER1-TEST-MODEL-BENCHMARK
+
+**PRE-WORK**
+
+- Ngày: 2026-08-28.
+- Task: benchmark các artifact mới trong `models/layer1_test` so với ba
+  runtime production hiện tại của RoadWatch: object `yolo11n`, traffic sign
+  `roadwatch_detector_v2` và lane/drivable `yolop_lane_detection_640`.
+- Không thay đổi active production profile, release manifest, model registry,
+  rule engine hoặc fallback trong giai đoạn benchmark.
+- Phải kiểm tra output contract/taxonomy trước khi chạy. Artifact không tương
+  thích trực tiếp chỉ được đánh giá chẩn đoán và không được đưa vào pipeline.
+- Không chạy fine-tune local; chỉ inference/replay/benchmark trên video hiện có.
+- Report phải phân biệt rõ metric có ground truth và proxy không có ground truth;
+  không promote candidate chỉ vì FPS hoặc mAP công bố.
+- Artifact được phát hiện thêm `yolo26s-depth.pt` là depth-only model; không coi
+  đây là object detector thứ ba và không dùng thay thế các head hiện tại.
+
+**POST-WORK**
+
+- Đã xác minh thư mục có bốn artifact: `BEST_detection_bdd7_ep18.pt`,
+  `BEST_signs_vn27_ep21.pt`, `yolopv2.pt` và depth-only
+  `yolo26s-depth.pt`. Ba artifact đầu được ghép đúng với object/sign/lane;
+  depth model được loại khỏi phép so sánh thay thế.
+- Đã thêm script `scripts/benchmark_layer1_test_models.py`, chạy smoke rồi
+  replay 72 frame đồng timestamp trên ba video representative, loại trừ video
+  `dashcam_vietnam.mp4`; không có read/runtime error.
+- Đã chuẩn hóa lane quality proxy và drivable-pixel counting trong benchmark để
+  không phụ thuộc công thức riêng của từng adapter. Các số này vẫn chỉ là proxy
+  vì chưa có ground truth frame-level.
+- Kết quả: `yolo11n`, `roadwatch_detector_v2` và `yolop_lane_detection_640.onnx`
+  tiếp tục active. Candidate object/sign/lane không được promote do taxonomy,
+  latency và thiếu event/lane ground truth; report ở
+  `reports/LAYER1_TEST_MODELS_BENCHMARK_20260828.md` và JSON kèm theo.
+- Đã smoke inference thêm `yolo26s-depth.pt` trên một frame: `task=depth`,
+  `boxes=None`, khoảng `2085.870 ms` CPU; chỉ xác nhận model load/chạy được,
+  không coi là phép so sánh object/lane.
+- Không thay đổi active production profile, release manifest, model registry,
+  rule engine hoặc fallback. Model lớn vẫn không được commit Git.

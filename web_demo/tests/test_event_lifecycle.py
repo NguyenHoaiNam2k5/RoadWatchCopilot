@@ -5,7 +5,7 @@ import numpy as np
 from roadwatch.alerts import AlertGovernor
 from roadwatch.audio import AudioManager
 from roadwatch.risk import RiskEngine
-from roadwatch.signs import policy_for_label
+from roadwatch.signs import policy_for_label, resolve_sign_message
 
 
 CONFIG = {
@@ -94,7 +94,7 @@ def test_safety_sign_becomes_canonical_hazard_and_tts_payload() -> None:
     assert candidates[0]["event_type"] == "traffic_sign"
     assert candidates[0]["severity"] == "warning"
     assert candidates[0]["is_traffic_sign"] is True
-    assert candidates[0]["message"] == "Cảnh báo biển dừng lại phía trước."
+    assert candidates[0]["message"] == "Biển dừng phía trước."
 
     governor = AlertGovernor(CONFIG)
     events, _ = governor.decide(candidates, now=1000.0, clock=10.0)
@@ -294,7 +294,27 @@ def test_no_entry_message_expresses_direction_uncertainty() -> None:
     assert policy is not None
     assert policy.severity == "advisory"
     assert "kiểm tra" in policy.message.lower()
-    assert "hướng đang đi" in policy.message.lower()
+    assert "hướng" in policy.message.lower()
+
+
+def test_vnext_no_entry_is_visual_only_until_orientation_is_confirmed() -> None:
+    message, audio_eligible, evidence = resolve_sign_message(
+        "No Entry", {"confidence": 0.99}
+    )
+    assert message == "Biển cấm đi vào; kiểm tra hướng."
+    assert audio_eligible is False
+    assert evidence["orientation_status"] == "unknown"
+
+    opposite_message, opposite_audio, opposite_evidence = resolve_sign_message(
+        "No Entry",
+        {
+            "orientation_status": "opposite",
+            "orientation_confidence": 0.91,
+        },
+    )
+    assert opposite_message == "Cấm đi vào chiều đối diện."
+    assert opposite_audio is True
+    assert opposite_evidence["orientation_status"] == "opposite_direction"
 
 
 def test_sign_tracking_accepts_zoom_when_center_remains_stable() -> None:

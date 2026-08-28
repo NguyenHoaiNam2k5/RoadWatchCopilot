@@ -72,7 +72,7 @@ def test_sparse_cloud_sign_samples_keep_temporal_identity_and_emit_speed_event()
     assert len(speed_events) == 1
     assert speed_events[0]["evidence"]["speed_value"] == 60
     assert speed_events[0]["message"] == (
-        "Đã nhận diện biển giới hạn tốc độ 60 ki-lô-mét một giờ."
+        "Giới hạn 60 ki-lô-mét/giờ phía trước."
     )
 
 
@@ -198,7 +198,7 @@ def test_candidate_rider_class_is_treated_as_vulnerable_road_user() -> None:
     types = {candidate["event_type"] for candidate in candidates}
     assert "fcw" in types
     assert "vulnerable_road_user" in types
-    assert any("Người đi xe hai bánh" in candidate["message"] for candidate in candidates)
+    assert any("Xe hai bánh" in candidate["message"] for candidate in candidates)
 
 
 def test_emergency_bbox_override_prevents_silent_fcw_after_closing_rate_drops() -> None:
@@ -222,7 +222,7 @@ def test_emergency_bbox_override_prevents_silent_fcw_after_closing_rate_drops() 
     )
     fcw = next(item for item in candidates if item["event_type"] == "fcw")
     assert fcw["severity"] == "critical"
-    assert fcw["message"] == "Cảnh báo va chạm phía trước!"
+    assert fcw["message"] == "Cảnh báo va chạm"
     assert fcw["evidence"]["trigger_path"] == "image_space_emergency_override"
     assert enriched[0]["emergency_near_field"] is True
 
@@ -346,6 +346,67 @@ def test_right_lane_merge_is_cut_in_with_right_origin_not_cross_traffic() -> Non
     assert "bên phải" in cut_in["message"]
     assert cut_in["evidence"]["origin_side"] == "right"
     assert not any(item["event_type"] == "cross_traffic" for item in candidates)
+
+
+def test_pedestrian_never_becomes_cut_in() -> None:
+    engine = RiskEngine(CONFIG)
+    bad_lane = {
+        "lane_mask": np.zeros((480, 640), dtype=np.uint8),
+        "drivable_mask": np.zeros((480, 640), dtype=np.uint8),
+        "quality": 0.0,
+    }
+    pedestrian = {
+        "track_id": 40,
+        "label": "person",
+        "class_id": 0,
+        "bbox": [420, 190, 560, 430],
+        "confidence": 0.93,
+        "hits": 8,
+        "confirmed": True,
+        "age_seconds": 1.2,
+        "expansion_rate": 0.03,
+        "lateral_velocity": -0.12,
+        "origin_x_norm": 0.86,
+        "displacement_x_norm": -0.10,
+        "displacement_y_norm": 0.02,
+        "motion_observations": 8,
+    }
+    candidates, _, _ = engine.analyze(
+        [pedestrian], [], bad_lane, (480, 640), sign_fresh=False
+    )
+    assert not any(item["event_type"] == "cut_in" for item in candidates)
+
+
+def test_safe_pedestrian_crossing_uses_cross_traffic_copy() -> None:
+    engine = RiskEngine(CONFIG)
+    bad_lane = {
+        "lane_mask": np.zeros((480, 640), dtype=np.uint8),
+        "drivable_mask": np.zeros((480, 640), dtype=np.uint8),
+        "quality": 0.0,
+    }
+    pedestrian = {
+        "track_id": 41,
+        "label": "person",
+        "class_id": 0,
+        "bbox": [20, 200, 180, 360],
+        "confidence": 0.90,
+        "hits": 8,
+        "confirmed": True,
+        "age_seconds": 1.0,
+        "expansion_rate": 0.0,
+        "lateral_velocity": 0.10,
+        "relative_closing_rate_per_s": 0.0,
+        "origin_x_norm": 0.15,
+        "displacement_x_norm": 0.10,
+        "displacement_y_norm": 0.02,
+        "motion_observations": 8,
+    }
+    candidates, _, _ = engine.analyze(
+        [pedestrian], [], bad_lane, (480, 640), sign_fresh=False
+    )
+    crossing = next(item for item in candidates if item["event_type"] == "cross_traffic")
+    assert crossing["message"] == "Người đi bộ đang cắt ngang từ trái sang phải."
+    assert crossing["evidence"]["crossing_profile"] == "pedestrian_safe_crossing"
 
 
 def test_imminent_side_entry_can_override_failed_lane_corridor_for_fcw() -> None:

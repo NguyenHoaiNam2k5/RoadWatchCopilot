@@ -9,6 +9,16 @@
 - Registry và checksum: `configs/model_registry.json`.
 - BARD vẫn bị cách ly; chỉ BDD100K + DAWN đã qua Human Quality Gate.
 
+## Object V3 Full — 2026-08-28
+
+Kaggle full fine-tune `lekimnam/roadwatch-object-detector-v3-full-fine-tune`
+(run `345504146`) đã được tải và kiểm tra hash/ONNX. Artifact đạt technical
+preflight nhưng **không được promote**: locked event recall `0.6000` thấp hơn
+`baseline_coco=0.8000`, dù FAR và object P95 latency không tăng. Pseudo-label
+remote cũng giữ `promotion_allowed=false` cho tới khi Human review hoàn tất.
+Chi tiết evidence và rollback nằm tại
+`reports/RW04_OBJECT_V3_FULL_KAGGLE_REVIEW_20260828.md`.
+
 Hai model có class ID khác nhau. Vì vậy phải chọn bằng `object_profile`; không
 được chỉ thay tên checkpoint. Profile tự gắn đúng class IDs và tránh làm mất
 `car`/`truck` của model mới.

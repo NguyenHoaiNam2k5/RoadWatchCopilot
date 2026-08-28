@@ -54,9 +54,11 @@ Không đặt text tùy ý từ client vào đường phát cảnh báo. Endpoin
 Không dùng browser Web Speech vì giọng hệ thống có thể đọc tiếng Việt bằng phát âm
 tiếng Anh.
 
-## Chạy benchmark 149 câu
+## Chạy benchmark toàn bộ corpus đang bật
 
-Benchmark tách thời gian prime model khỏi 149 câu canonical, chạy hai lượt:
+Benchmark tự lấy toàn bộ câu từ `default_alert_corpus()` của profile đang bật,
+thay vì hard-code số lượng câu. Với catalog vNext hiện tại, corpus có thể khác
+baseline cũ; report JSON luôn ghi `corpus_count` thực tế.
 
 ```powershell
 cd roadwatch
@@ -81,8 +83,8 @@ Candidate phải đạt đồng thời:
 
 | Gate | Mức bắt buộc |
 |---|---:|
-| Canonical messages | `149/149` synthesize thành công |
-| WAV | `149/149` RIFF/WAVE hợp lệ, không cắt âm đầu |
+| Canonical messages | `N/N` theo `corpus_count` thực tế |
+| WAV | `N/N` RIFF/WAVE hợp lệ, không cắt âm đầu |
 | Uncached short-alert P95 | `≤ 2.000 ms` |
 | Cached start P95 | `≤ 750 ms` |
 | Audio completion | `≥ 99%` |

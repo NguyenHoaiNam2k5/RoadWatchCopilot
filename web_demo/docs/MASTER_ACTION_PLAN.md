@@ -8,7 +8,8 @@
 | RW-01 | **SOFTWARE COMPLETE / DATA COVERAGE PARTIAL** | 70.610/70.610 frame decode; 4.708 mẫu 2 FPS; 600 frame; 24 contact sheet; video không có night/rain coverage. |
 | RW-02 | **COMPLETE — QUALITY GATE PASS** | 600 giây verified, gồm 440 giây negative; 16 event (`cross_traffic=7`, `cut_in=8`, `speed_sign=1`); 7/7 critical windows independently reviewed; disagreement 0%; schema integrity pass. Xem `reports/rw02_final_gate.json`. |
 | RW-03 | **COMPLETE — HARNESS PASS / BASELINE QUALITY FAIL** | 37/37 scenario completed; hashes/config/taxonomy/ground truth/tests pass; seed 162. Baseline recall 0,7083, precision 0,0335, 491 FP nên không đủ điều kiện promote. Xem `evaluation/rw03_baseline_evidence.json`. |
-| RW-04…RW-16 | **PENDING — RW-04 UNBLOCKED** | RW-03 đã cung cấp promotion gate tái lập; model candidate tiếp theo phải so sánh với baseline đã khóa. |
+| RW-04 | **COMPLETE — V3 Full candidate rejected / baseline retained** | Kaggle full artifact hợp lệ; locked regression `6/5/4`, event recall `0,6000` < baseline `0,8000`; xem `reports/RW04_OBJECT_V3_FULL_KAGGLE_REVIEW_20260828.md`. |
+| RW-05…RW-16 | **PENDING** | Tiếp tục remediation VRU/cut-in/cross-traffic và các dependency theo DoD; không coi V3 Full là production model. |
 
 Trạng thái trên là execution ledger. Definition of Done và thứ tự phụ thuộc bên
 dưới vẫn là nguồn chuẩn để triển khai.

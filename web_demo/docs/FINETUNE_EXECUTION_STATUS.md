@@ -7,6 +7,28 @@
 - Kaggle Job: <https://www.kaggle.com/code/lekimnam/roadwatch-object-detector-v2-target-domain>
 - Credential mới đã xác thực thành công. Script submit hỗ trợ cả giá trị `.env` có và không có dấu nháy.
 
+## Object V3 Full Fine-tune — review ngày 2026-08-28
+
+- Kernel: <https://www.kaggle.com/code/lekimnam/roadwatch-object-detector-v3-full-fine-tune/output>
+  (owner browser run `345504146`, private).
+- Remote state: `complete_candidate_not_promoted`; preflight `PASS`; không có
+  training error; val/test không bị sửa; không train local.
+- Artifact đã thu riêng tại
+  `artifacts/kaggle/object_v3_full_output/` và hash khớp remote:
+  `best.pt=8425c24ca33cc55a015f14cddd4dc9f8b567e6e9f864e2787678614878c328ca`,
+  `best.onnx=57c1822cd397f6732175e3a3bd83238a6659a26f42d284b320f5a666a5f11e9e`.
+- Held-out: precision `0.62393`, recall `0.44158`, mAP50 `0.48756`,
+  mAP50-95 `0.28465`; pseudo-label gate tự động đạt nhưng remote vẫn khóa
+  promote vì Human review bắt buộc.
+- Locked RW-03 (6 scenarios, baseline rerun ngay trước candidate): baseline
+  `8/4/2`, recall `0.8000`, FAR `3.0769/min`, object P95 `33.785 ms`; V3 Full
+  `6/5/4`, recall `0.6000`, FAR `3.8462/min`, object P95 `32.105 ms`. Full
+  `pytest tests -q` exit code `0` (một deprecation warning).
+- Promotion decision: `keep_baseline`; `configs/model_registry.json` vẫn để
+  `active_object_profile=baseline_coco`. Chi tiết tại
+  `reports/RW04_OBJECT_V3_FULL_KAGGLE_REVIEW_20260828.md` và
+  `reports/rw04-v3-full-promotion.json`.
+
 ## Lịch sử Object V2
 
 - **Version 1 — ERROR:** BDD100K/DAWN và checkpoint mount thành công, nhưng Google Drive folder thiếu bốn video target-domain mới. Không bắt đầu training.

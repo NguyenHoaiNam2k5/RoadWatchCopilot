@@ -235,16 +235,39 @@ class OnnxYoloDetector:
             tensor = np.transpose(rgb, (2, 0, 1))[None]
             raw = self.session.run(None, {self.session.get_inputs()[0].name: tensor})[0]
             predictions = raw[0]
-            if predictions.shape[0] < predictions.shape[1]:
-                predictions = predictions.T
-            class_scores = predictions[:, 4:]
-            class_ids = np.argmax(class_scores, axis=1)
-            confidences = class_scores[np.arange(len(class_ids)), class_ids]
-            boxes_xywh = predictions[:, :4]
+
+            # YOLO26 exports its end-to-end, NMS-free head as
+            # [num_detections, 6] = [x1, y1, x2, y2, confidence, class_id].
+            # YOLO11 and older Ultralytics exports keep the raw
+            # [4 + num_classes, num_anchors] layout below.  Detect the
+            # contract from the tensor rather than from the filename so the
+            # adapter remains safe for both formats.
+            end_to_end = predictions.ndim == 2 and predictions.shape[1] == 6
+            if end_to_end:
+                boxes_xyxy = predictions[:, :4]
+                confidences = predictions[:, 4]
+                class_ids = np.rint(predictions[:, 5]).astype(np.int64)
+                class_scores = np.zeros(
+                    (len(predictions), max(len(self.names), int(class_ids.max()) + 1 if len(class_ids) else 1)),
+                    dtype=np.float32,
+                )
+                if len(predictions):
+                    class_scores[np.arange(len(predictions)), class_ids] = confidences
+            else:
+                if predictions.shape[0] < predictions.shape[1]:
+                    predictions = predictions.T
+                class_scores = predictions[:, 4:]
+                class_ids = np.argmax(class_scores, axis=1)
+                confidences = class_scores[np.arange(len(class_ids)), class_ids]
+                boxes_xywh = predictions[:, :4]
+
             keep = confidences >= self.confidence
             if self.allowed_classes is not None:
                 keep &= np.isin(class_ids, np.asarray(self.allowed_classes))
-            boxes_xywh = boxes_xywh[keep]
+            if end_to_end:
+                boxes_xyxy = boxes_xyxy[keep]
+            else:
+                boxes_xywh = boxes_xywh[keep]
             confidences = confidences[keep]
             class_ids = class_ids[keep]
             kept_class_scores = class_scores[keep]
@@ -262,13 +285,24 @@ class OnnxYoloDetector:
                     ],
                     dtype=bool,
                 )
-                boxes_xywh = boxes_xywh[threshold_keep]
+                if end_to_end:
+                    boxes_xyxy = boxes_xyxy[threshold_keep]
+                else:
+                    boxes_xywh = boxes_xywh[threshold_keep]
                 confidences = confidences[threshold_keep]
                 class_ids = class_ids[threshold_keep]
                 kept_class_scores = kept_class_scores[threshold_keep]
             nms_boxes: list[list[float]] = []
-            for cx, cy, bw, bh in boxes_xywh:
-                nms_boxes.append([float(cx - bw / 2), float(cy - bh / 2), float(bw), float(bh)])
+            if end_to_end:
+                for x1, y1, x2, y2 in boxes_xyxy:
+                    nms_boxes.append(
+                        [float(x1), float(y1), float(x2 - x1), float(y2 - y1)]
+                    )
+            else:
+                for cx, cy, bw, bh in boxes_xywh:
+                    nms_boxes.append(
+                        [float(cx - bw / 2), float(cy - bh / 2), float(bw), float(bh)]
+                    )
             indices = cv2.dnn.NMSBoxes(nms_boxes, confidences.tolist(), self.confidence, 0.45)
             detections: list[dict[str, Any]] = []
             for index in np.asarray(indices).reshape(-1).tolist() if len(indices) else []:
@@ -278,21 +312,33 @@ class OnnxYoloDetector:
                 x2 = min(float(width), (x + bw - pad_x) / scale)
                 y2 = min(float(height), (y + bh - pad_y) / scale)
                 class_id = int(class_ids[index])
-                top_indices = np.argsort(kept_class_scores[index])[-3:][::-1]
+                if end_to_end:
+                    alternatives = [
+                        {
+                            "class_id": class_id,
+                            "label": self.names.get(class_id, str(class_id)),
+                            "confidence": round(float(confidences[index]), 4),
+                        }
+                    ]
+                else:
+                    top_indices = np.argsort(kept_class_scores[index])[-3:][::-1]
+                    alternatives = [
+                        {
+                            "class_id": int(alt_id),
+                            "label": self.names.get(int(alt_id), str(int(alt_id))),
+                            "confidence": round(
+                                float(kept_class_scores[index][alt_id]), 4
+                            ),
+                        }
+                        for alt_id in top_indices
+                    ]
                 detections.append(
                     {
                         "bbox": [round(x1, 2), round(y1, 2), round(x2, 2), round(y2, 2)],
                         "class_id": class_id,
                         "label": self.names.get(class_id, str(class_id)),
                         "confidence": round(float(confidences[index]), 4),
-                        "alternatives": [
-                            {
-                                "class_id": int(alt_id),
-                                "label": self.names.get(int(alt_id), str(int(alt_id))),
-                                "confidence": round(float(kept_class_scores[index][alt_id]), 4),
-                            }
-                            for alt_id in top_indices
-                        ],
+                        "alternatives": alternatives,
                     }
                 )
             return detections, (time.perf_counter() - started) * 1000
@@ -512,6 +558,224 @@ class YOLOPSegmenter:
             "loaded": self.session is not None,
             "provider": self.provider,
             "error": self.error,
+        }
+
+
+class TwinLiteNetPlusSegmenter:
+    """Static ONNX adapter for the TwinLiteNet+ lane/drivable candidate."""
+
+    INPUT_WIDTH = 640
+    INPUT_HEIGHT = 384
+
+    def __init__(self, model_path: Path, runtime: str = "auto") -> None:
+        self.model_path = model_path
+        self.runtime = runtime
+        self.session: Any | None = None
+        self.provider = "unavailable"
+        self.error: str | None = None
+        self.input_name: str | None = None
+        self.input_shape: list[int] | None = None
+
+    @staticmethod
+    def _letterbox(
+        image: np.ndarray,
+    ) -> tuple[np.ndarray, tuple[float, float]]:
+        height, width = image.shape[:2]
+        ratio = min(
+            TwinLiteNetPlusSegmenter.INPUT_HEIGHT / height,
+            TwinLiteNetPlusSegmenter.INPUT_WIDTH / width,
+        )
+        new_width = int(round(width * ratio))
+        new_height = int(round(height * ratio))
+        pad_width = TwinLiteNetPlusSegmenter.INPUT_WIDTH - new_width
+        pad_height = TwinLiteNetPlusSegmenter.INPUT_HEIGHT - new_height
+        # The upstream implementation constrains padding to the network stride.
+        pad_width = float(np.mod(pad_width, 32)) / 2.0
+        pad_height = float(np.mod(pad_height, 32)) / 2.0
+        if (width, height) != (new_width, new_height):
+            image = cv2.resize(image, (new_width, new_height), interpolation=cv2.INTER_AREA)
+        top = int(round(pad_height - 0.1))
+        bottom = int(round(pad_height + 0.1))
+        left = int(round(pad_width - 0.1))
+        right = int(round(pad_width + 0.1))
+        image = cv2.copyMakeBorder(
+            image,
+            top,
+            bottom,
+            left,
+            right,
+            cv2.BORDER_CONSTANT,
+            value=(114, 114, 114),
+        )
+        return image, (pad_width, pad_height)
+
+    def load(self) -> None:
+        if self.session is not None or self.error:
+            return
+        if not self.model_path.exists():
+            self.error = f"Không tìm thấy TwinLiteNet+ ONNX: {self.model_path.name}"
+            return
+        try:
+            self.session, self.provider = _create_onnx_session(
+                self.model_path, self.runtime, False
+            )
+            input_meta = self.session.get_inputs()[0]
+            shape = list(input_meta.shape)
+            if len(shape) != 4 or any(not isinstance(value, int) for value in shape):
+                raise ValueError(f"TwinLiteNet+ cần input tĩnh NCHW, nhận {shape}")
+            if shape != [1, 3, self.INPUT_HEIGHT, self.INPUT_WIDTH]:
+                raise ValueError(
+                    "TwinLiteNet+ input không đúng contract "
+                    f"[1,3,{self.INPUT_HEIGHT},{self.INPUT_WIDTH}], nhận {shape}"
+                )
+            self.input_name = input_meta.name
+            self.input_shape = [int(value) for value in shape]
+        except Exception as exc:  # pragma: no cover - runtime dependent
+            self.error = str(exc)
+            self.session = None
+            LOGGER.exception("Không thể tải TwinLiteNet+ ONNX")
+
+    def infer(self, frame: np.ndarray) -> tuple[dict[str, Any], float]:
+        self.load()
+        if self.session is None or self.input_name is None:
+            return self.empty(frame.shape[:2]), 0.0
+        started = time.perf_counter()
+        height, width = frame.shape[:2]
+        try:
+            padded, (pad_width, pad_height) = self._letterbox(frame)
+            rgb = cv2.cvtColor(padded, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+            tensor = np.transpose(rgb, (2, 0, 1))[None].astype(np.float32)
+            raw_outputs = self.session.run(None, {self.input_name: tensor})
+            if len(raw_outputs) < 2:
+                raise ValueError(f"TwinLiteNet+ trả về {len(raw_outputs)} output, cần 2")
+            output_names = [item.name.lower() for item in self.session.get_outputs()]
+            output_map = dict(zip(output_names, raw_outputs))
+            drive_logits = next(
+                (value for name, value in output_map.items() if "drivable" in name or "drive" in name),
+                raw_outputs[0],
+            )
+            lane_logits = next(
+                (value for name, value in output_map.items() if "lane" in name),
+                raw_outputs[1],
+            )
+            drive = np.argmax(drive_logits[0], axis=0).astype(np.uint8)
+            lane = np.argmax(lane_logits[0], axis=0).astype(np.uint8)
+            output_height, output_width = drive.shape[:2]
+            crop_left = int(round(pad_width))
+            crop_top = int(round(pad_height))
+            crop_right = output_width - crop_left
+            crop_bottom = output_height - crop_top
+            drive = drive[crop_top:crop_bottom, crop_left:crop_right]
+            lane = lane[crop_top:crop_bottom, crop_left:crop_right]
+            drive = cv2.resize(drive, (width, height), interpolation=cv2.INTER_NEAREST)
+            lane = cv2.resize(lane, (width, height), interpolation=cv2.INTER_NEAREST)
+            lane_pixels = int(np.count_nonzero(lane))
+            lower_lane_pixels = int(np.count_nonzero(lane[int(height * 0.45) :]))
+            quality = min(1.0, lower_lane_pixels / max(width * height * 0.008, 1))
+            return {
+                "lane_mask": lane,
+                "drivable_mask": drive,
+                "quality": round(float(quality), 4),
+                "lane_pixels": lane_pixels,
+                "drivable_pixels": int(np.count_nonzero(drive)),
+                "provider": self.provider,
+                "source": "twinlitenetplus",
+                "fallback_used": False,
+            }, (time.perf_counter() - started) * 1000
+        except Exception as exc:  # pragma: no cover - runtime dependent
+            self.error = str(exc)
+            LOGGER.exception("Suy luận TwinLiteNet+ thất bại")
+            return self.empty(frame.shape[:2]), (time.perf_counter() - started) * 1000
+
+    def empty(self, shape: tuple[int, int]) -> dict[str, Any]:
+        return {
+            "lane_mask": np.zeros(shape, dtype=np.uint8),
+            "drivable_mask": np.zeros(shape, dtype=np.uint8),
+            "quality": 0.0,
+            "lane_pixels": 0,
+            "drivable_pixels": 0,
+            "provider": self.provider,
+            "source": "twinlitenetplus",
+            "fallback_used": False,
+        }
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "model": self.model_path.name,
+            "available": self.model_path.exists(),
+            "loaded": self.session is not None,
+            "provider": self.provider,
+            "input_shape": self.input_shape,
+            "error": self.error,
+        }
+
+
+class FallbackLaneSegmenter:
+    """Run TwinLiteNet+ as primary and use YOLOP on candidate failure."""
+
+    def __init__(self, primary: TwinLiteNetPlusSegmenter, fallback: YOLOPSegmenter) -> None:
+        self.primary = primary
+        self.fallback = fallback
+        self.fallback_count = 0
+        self.last_fallback_reason: str | None = None
+
+    def load(self) -> None:
+        # Load both at startup so a failure does not add cold-start latency to a warning.
+        self.primary.load()
+        self.fallback.load()
+
+    def infer(self, frame: np.ndarray) -> tuple[dict[str, Any], float]:
+        primary_output, primary_ms = self.primary.infer(frame)
+        reason: str | None = None
+        if self.primary.error:
+            reason = "twinlitenetplus_error"
+        elif primary_output.get("lane_mask") is None:
+            reason = "twinlitenetplus_missing_lane_mask"
+        elif int(primary_output.get("lane_pixels", 0)) <= 0:
+            reason = "twinlitenetplus_empty_lane_mask"
+
+        if reason is None:
+            primary_output["source"] = "twinlitenetplus"
+            primary_output["fallback_used"] = False
+            return primary_output, primary_ms
+
+        fallback_output, fallback_ms = self.fallback.infer(frame)
+        self.fallback_count += 1
+        self.last_fallback_reason = reason
+        fallback_output["source"] = "yolop_fallback"
+        fallback_output["fallback_used"] = True
+        fallback_output["fallback_reason"] = reason
+        fallback_output["primary_model"] = self.primary.model_path.name
+        return fallback_output, primary_ms + fallback_ms
+
+    def empty(self, shape: tuple[int, int]) -> dict[str, Any]:
+        output = self.fallback.empty(shape)
+        output["source"] = "yolop_fallback"
+        output["fallback_used"] = True
+        output["fallback_reason"] = "empty_request"
+        return output
+
+    def status(self) -> dict[str, Any]:
+        primary_loaded = self.primary.session is not None
+        fallback_loaded = self.fallback.session is not None
+        if primary_loaded and not self.primary.error:
+            active_model = "twinlitenetplus"
+        elif fallback_loaded:
+            active_model = "yolop_fallback"
+        else:
+            active_model = "unavailable"
+        return {
+            "model": "TwinLiteNet+ primary -> YOLOP fallback",
+            "available": self.primary.model_path.exists() or self.fallback.model_path.exists(),
+            "loaded": primary_loaded or fallback_loaded,
+            "active_model": active_model,
+            "primary_loaded": primary_loaded,
+            "fallback_loaded": fallback_loaded,
+            "provider": f"primary={self.primary.provider}; fallback={self.fallback.provider}",
+            "primary": self.primary.status(),
+            "fallback": self.fallback.status(),
+            "fallback_count": self.fallback_count,
+            "last_fallback_reason": self.last_fallback_reason,
         }
 
 
@@ -812,17 +1076,31 @@ class PerceptionEngine:
             ConfigManager.model_path("yolop_lane_detection_640.onnx"), runtime
         )
         lane_profile = str(inf.get("lane_profile", "yolop"))
-        self.lane = (
-            FusedLaneSegmenter(
+        if lane_profile == "twinlitenetplus":
+            self.lane = FallbackLaneSegmenter(
+                TwinLiteNetPlusSegmenter(
+                    ConfigManager.model_path(
+                        str(
+                            inf.get(
+                                "twinlitenetplus_model",
+                                "twinlitenetplus_medium.onnx",
+                            )
+                        )
+                    ),
+                    runtime,
+                ),
+                yolop,
+            )
+        elif lane_profile == "ufldv2_fusion":
+            self.lane = FusedLaneSegmenter(
                 yolop,
                 UFLDv2LaneDetector(
                     ConfigManager.model_path("ufldv2_culane_res18_320x1600.onnx"), runtime
                 ),
                 int(inf.get("drivable_interval", 4)),
             )
-            if lane_profile == "ufldv2_fusion"
-            else yolop
-        )
+        else:
+            self.lane = yolop
 
     def warmup(self) -> None:
         if self.config.get("enable_objects", True):

@@ -14,6 +14,18 @@ from pathlib import Path
 from collections.abc import Iterable
 from typing import Any, Callable, Protocol
 
+from .alert_copy import (
+    ambiguous_speed_message,
+    combined_speed_limit_message,
+    cross_traffic_message,
+    cut_in_message,
+    fcw_message,
+    lead_braking_message,
+    ldw_message,
+    speed_limit_message,
+    validate_alert_message,
+    vulnerable_message,
+)
 from .config import PROJECT_ROOT
 
 
@@ -44,9 +56,7 @@ class TTSProvider(Protocol):
 
 
 def _normalise_text(text: str) -> str:
-    value = " ".join(str(text).split())
-    if not value:
-        raise ValueError("Thông điệp TTS trống")
+    value = validate_alert_message(text)
     if len(value) > MAX_TEXT_LENGTH:
         raise ValueError(f"Thông điệp TTS vượt {MAX_TEXT_LENGTH} ký tự")
     return value
@@ -59,28 +69,34 @@ def default_alert_corpus() -> tuple[str, ...]:
 
     labels = (
         "Người đi bộ",
-        "Người đi xe hai bánh",
+        "Xe hai bánh",
         "Xe đạp",
         "Xe máy",
         "Ô tô",
         "Xe buýt",
         "Xe tải",
     )
-    locations = ("phía trước", "phía trước bên trái", "phía trước bên phải")
+    locations = ("phía trước", "bên trái", "bên phải")
     messages = set(spoken_sign_messages())
-    messages.update({"Hãy chú ý.", "Cảnh báo va chạm phía trước!"})
-    messages.update({"Cảnh báo lệch làn bên trái.", "Cảnh báo lệch làn bên phải."})
+    messages.update({"Hãy chú ý.", fcw_message("", "phía trước", critical=True)})
+    messages.update({"Cấm đi vào chiều đối diện.", "Cấm đi vào chiều này."})
+    messages.update({ldw_message("trái"), ldw_message("phải")})
     for label in labels:
         for location in locations:
-            messages.add(f"{label} {location}, đang tiến gần. Hãy chú ý.")
-            messages.add(f"{label} {location}, chú ý khoảng cách an toàn.")
+            messages.add(fcw_message(label, location))
+            messages.add(vulnerable_message(label, location))
         for origin in locations[1:]:
-            messages.add(f"{label} {origin} có xu hướng nhập làn.")
-        for direction in ("từ trái sang phải", "từ phải sang trái"):
-            messages.add(f"{label} đang cắt ngang {direction} phía trước. Hãy chú ý.")
+            messages.add(cut_in_message(label, origin))
+        for origin_side in ("left", "right", "front"):
+            messages.add(cross_traffic_message(label, origin_side, "left_to_right"))
     for label in ("Ô tô", "Xe buýt", "Xe tải"):
-        messages.add(f"{label} phía trước đang giảm tốc. Hãy chú ý.")
-    return tuple(sorted(messages))
+        messages.add(lead_braking_message(label))
+    messages.add(ambiguous_speed_message())
+    messages.add(ambiguous_speed_message(minimum=True))
+    messages.add(combined_speed_limit_message(80, 60))
+    for speed in (30, 40, 50, 60, 80):
+        messages.add(speed_limit_message(speed, minimum=True))
+    return tuple(sorted(validate_alert_message(message) for message in messages))
 
 
 class PiperSynthesizer:

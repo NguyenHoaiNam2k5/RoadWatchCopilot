@@ -1,4 +1,4 @@
-const CACHE = "roadwatch-shell-v2";
+const CACHE = "roadwatch-shell-v3";
 const SHELL = ["/", "/manifest.json", "/logo.png"];
 self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL))));
 self.addEventListener("activate", (event) => event.waitUntil(Promise.all([

@@ -1,7 +1,9 @@
 param(
     [switch]$Lan,
     [switch]$NoAudio,
-    [int]$Port = 8000
+    [int]$Port = 8000,
+    [ValidateSet("vnext", "legacy")]
+    [string]$AlertCopyProfile = "vnext"
 )
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
@@ -11,6 +13,7 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 }
 $env:PYTHONPATH = (Resolve-Path backend).Path
 $env:YOLO_CONFIG_DIR = (Join-Path (Resolve-Path .).Path "data\ultralytics")
+$env:ROADWATCH_ALERT_COPY_PROFILE = $AlertCopyProfile
 $LocalFrontend = Join-Path $ProjectRoot "frontend\dist-local"
 if (Test-Path (Join-Path $LocalFrontend "index.html")) {
     $env:ROADWATCH_FRONTEND_DIST = $LocalFrontend

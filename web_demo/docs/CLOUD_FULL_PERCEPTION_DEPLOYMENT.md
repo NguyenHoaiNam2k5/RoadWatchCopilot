@@ -69,7 +69,7 @@ ngăn file nặng vào repository và không được dùng để loại runtime
 - Speed classifier: confidence `0,9806`.
 - Event: `speed_sign`, source time `4,133 s`, `hits=3`.
 - `display_message == spoken_message`:
-  `Đã nhận diện biển giới hạn tốc độ 60 ki-lô-mét một giờ.`
+  `Tối đa 60 ki-lô-mét/giờ.`
 - `audio_action=tts`.
 - Processed FPS `5,00`; E2E p50 `56,20 ms`, p95 `83,42 ms`.
 

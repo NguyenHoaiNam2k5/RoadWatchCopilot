@@ -86,7 +86,7 @@ def test_conflicting_lane_speed_signs_do_not_assert_an_unbound_limit() -> None:
     assert selected[0]["cooldown_key"] == "traffic_sign:speed_limit_lane_ambiguous"
     assert selected[0]["evidence"]["speed_values"] == [60, 80]
     assert selected[0]["evidence"]["speed_value"] is None
-    assert "nhiều biển tốc độ theo làn" in selected[0]["message"]
+    assert selected[0]["message"] == "Nhiều biển giới hạn tốc độ; xem làn mình."
     assert {item["cooldown_key"] for item in suppressed} == {
         "speed_sign:60",
         "speed_sign:80",
@@ -98,5 +98,56 @@ def test_lane_bound_speed_wins_when_binding_confidence_is_available() -> None:
     sixty["evidence"]["speed_value"] = 60
     eighty["evidence"]["speed_value"] = 80
     eighty["evidence"]["lane_binding_confidence"] = 0.91
+    eighty["evidence"]["applies_to_ego_lane"] = True
     selected, _ = arbitrate_sign_candidates([sixty, eighty])
     assert [item["cooldown_key"] for item in selected] == ["speed_sign:80"]
+
+
+def test_maximum_and_minimum_speed_are_combined_only_for_ego_lane() -> None:
+    maximum = sign("speed_sign:80", "speed_limit", "advisory", 0.30)
+    maximum["evidence"].update({
+        "speed_role": "maximum",
+        "applies_to_ego_lane": True,
+        "lane_binding_status": "ego_lane",
+        "lane_binding_confidence": 0.93,
+    })
+    minimum = {
+        **sign("speed_sign:minimum:60", "speed_limit_minimum", "advisory", 0.30),
+        "message": "Tối thiểu 60 ki-lô-mét/giờ phía trước.",
+        "cooldown_key": "speed_sign:minimum:60",
+        "evidence": {
+            "sign_kind": "speed_limit_minimum",
+            "speed_value": 60,
+            "speed_role": "minimum",
+            "applies_to_ego_lane": True,
+            "lane_binding_status": "ego_lane",
+            "lane_binding_confidence": 0.91,
+        },
+    }
+    selected, suppressed = arbitrate_sign_candidates([maximum, minimum])
+
+    assert len(selected) == 1
+    assert selected[0]["message"] == (
+        "Giới hạn 80 ki-lô-mét/giờ và tối thiểu 60 ki-lô-mét/giờ."
+    )
+    assert selected[0]["evidence"]["speed_role"] == "combined"
+    assert minimum in suppressed
+
+
+def test_maximum_and_minimum_speed_are_not_combined_without_lane_binding() -> None:
+    maximum = sign("speed_sign:80", "speed_limit", "advisory", 0.30)
+    minimum = {
+        **sign("speed_sign:minimum:60", "speed_limit_minimum", "advisory", 0.30),
+        "message": "Tối thiểu 60 ki-lô-mét/giờ phía trước.",
+        "cooldown_key": "speed_sign:minimum:60",
+        "evidence": {
+            "sign_kind": "speed_limit_minimum",
+            "speed_value": 60,
+            "speed_role": "minimum",
+        },
+    }
+    selected, _ = arbitrate_sign_candidates([maximum, minimum])
+
+    assert selected[0]["event_type"] == "traffic_sign"
+    assert selected[0]["evidence"]["lane_binding_status"] == "unknown"
+    assert selected[0]["message"] == "Nhiều biển giới hạn tốc độ; xem làn mình."

@@ -7,6 +7,7 @@
   "review_status_policy": [
     "pending",
     "verified",
+    "needs_recheck",
     "rejected"
   ],
   "annotation_instruction": {
@@ -82,7 +83,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -147,7 +148,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -212,7 +213,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -277,7 +278,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -342,7 +343,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -407,7 +408,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -472,7 +473,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -537,7 +538,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -602,7 +603,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -667,7 +668,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -1042,20 +1043,133 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "pending",
-      "ground_truth_lane_count": null,
-      "ego_left_boundary": [],
-      "ego_right_boundary": [],
-      "marking_type": [],
-      "visibility": null,
-      "road_direction": null,
-      "uncertain": null,
+      "review_status": "needs_recheck",
+      "ground_truth_lane_count": 2,
+      "ego_left_boundary": [
+        [
+          760,
+          300
+        ],
+        [
+          740,
+          360
+        ],
+        [
+          720,
+          420
+        ],
+        [
+          700,
+          480
+        ],
+        [
+          680,
+          540
+        ],
+        [
+          660,
+          600
+        ],
+        [
+          640,
+          660
+        ],
+        [
+          620,
+          720
+        ],
+        [
+          600,
+          780
+        ],
+        [
+          580,
+          840
+        ],
+        [
+          560,
+          900
+        ],
+        [
+          540,
+          960
+        ],
+        [
+          520,
+          1020
+        ],
+        [
+          500,
+          1078
+        ]
+      ],
+      "ego_right_boundary": [
+        [
+          840,
+          380
+        ],
+        [
+          850,
+          440
+        ],
+        [
+          860,
+          500
+        ],
+        [
+          870,
+          560
+        ],
+        [
+          880,
+          620
+        ],
+        [
+          890,
+          680
+        ],
+        [
+          900,
+          740
+        ],
+        [
+          910,
+          800
+        ],
+        [
+          920,
+          860
+        ],
+        [
+          930,
+          920
+        ],
+        [
+          940,
+          980
+        ],
+        [
+          950,
+          1040
+        ],
+        [
+          960,
+          1078
+        ]
+      ],
+      "marking_type": [
+        "solid",
+        "solid"
+      ],
+      "visibility": "partial",
+      "road_direction": "same_direction",
+      "uncertain": true,
       "predicted_lane_count": null,
       "ego_boundary_f1": null,
       "ldw_false_alerts": 0,
       "measured_seconds": 0,
-      "reviewer": null,
-      "review_notes": ""
+      "reviewer": "Gemini_2.5_Flash",
+      "review_notes": "Lane markings are partially visible due to heavy rain, night conditions, and reflections on the wet road surface, leading to uncertainty in marking type and exact position."
     },
     {
       "id": "dashcam_vietnam_rainnight-0011",
@@ -1105,20 +1219,22 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "pending",
-      "ground_truth_lane_count": null,
+      "review_status": "needs_recheck",
+      "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
-      "marking_type": [],
-      "visibility": null,
-      "road_direction": null,
-      "uncertain": null,
+      "marking_type": [
+        "unknown"
+      ],
+      "visibility": "not_visible",
+      "road_direction": "same_direction",
+      "uncertain": true,
       "predicted_lane_count": null,
       "ego_boundary_f1": null,
       "ldw_false_alerts": 0,
       "measured_seconds": 0,
-      "reviewer": null,
-      "review_notes": ""
+      "reviewer": "Gemini_2.5_Flash",
+      "review_notes": "Lane markings are not visible due to heavy rain, night conditions, significant glare from streetlights and vehicle headlights, and dense traffic."
     },
     {
       "id": "dashcam_vietnam_rainnight-0012",
@@ -19302,7 +19418,7 @@
           "center_offset_normalized": -0.025260416666666667
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -19948,7 +20064,7 @@
           "center_offset_normalized": 0.11067708333333333
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 3,
       "ego_left_boundary": [
         [
@@ -20665,7 +20781,7 @@
           "center_offset_normalized": 0.10078125
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 2,
       "ego_left_boundary": [
         [
@@ -20773,7 +20889,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -21508,7 +21624,7 @@
           "center_offset_normalized": -0.05
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 1,
       "ego_left_boundary": [
         [
@@ -22345,7 +22461,7 @@
           "center_offset_normalized": -0.07526041666666666
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 3,
       "ego_left_boundary": [
         [
@@ -23185,7 +23301,7 @@
           "center_offset_normalized": 0.15963541666666667
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -23620,45 +23736,12 @@
       },
       "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
-      "ego_left_boundary": [
-        [
-          480,
-          450
-        ],
-        [
-          510,
-          540
-        ],
-        [
-          540,
-          630
-        ],
-        [
-          570,
-          720
-        ],
-        [
-          600,
-          810
-        ],
-        [
-          630,
-          900
-        ],
-        [
-          660,
-          990
-        ],
-        [
-          690,
-          1080
-        ]
-      ],
+      "ego_left_boundary": [],
       "ego_right_boundary": [],
       "marking_type": [
-        "solid"
+        "unknown"
       ],
-      "visibility": "partial",
+      "visibility": "not_visible",
       "road_direction": "same_direction",
       "uncertain": true,
       "predicted_lane_count": null,
@@ -23666,9 +23749,7 @@
       "ldw_false_alerts": 0,
       "measured_seconds": 0,
       "reviewer": "Gemini_2.5_Flash",
-      "review_notes": "Lane boundaries are highly uncertain due to heavy rain, night conditions, and glare, making the left marking indistinct and the right boundary invisible as a lane marking. Automatic queue audit: zero_lane_count_with_polyline.",
-      "repair_status": "needs_recheck",
-      "repair_notes": "Automatic queue audit: zero_lane_count_with_polyline."
+      "review_notes": "Lane boundaries are occluded due to heavy rain and night glare."
     },
     {
       "id": "dashcam_vietnam_rainnight-0063",
@@ -23718,7 +23799,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],
@@ -23944,7 +24025,7 @@
           "center_offset_normalized": null
         }
       },
-      "review_status": "verified",
+      "review_status": "needs_recheck",
       "ground_truth_lane_count": 0,
       "ego_left_boundary": [],
       "ego_right_boundary": [],

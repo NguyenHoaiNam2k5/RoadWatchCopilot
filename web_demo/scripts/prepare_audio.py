@@ -11,20 +11,10 @@ BACKEND_ROOT = PROJECT_ROOT / "backend"
 sys.path.insert(0, str(BACKEND_ROOT))
 
 from roadwatch.config import DATA_ROOT  # noqa: E402
+from roadwatch.tts import default_alert_corpus  # noqa: E402
 
 
-MESSAGES = [
-    "Nguy cơ va chạm phía trước. Hãy chú ý.",
-    "Cảnh báo lệch làn bên trái.",
-    "Cảnh báo lệch làn bên phải.",
-]
-for actor in ("Ô tô", "Xe máy", "Xe đạp", "Xe buýt", "Xe tải", "Người đi bộ"):
-    for location in ("phía trước", "phía trước bên trái", "phía trước bên phải"):
-        MESSAGES.append(f"{actor} {location}, đang tiến gần. Hãy chú ý.")
-        MESSAGES.append(f"{actor} {location}, chú ý khoảng cách an toàn.")
-        MESSAGES.append(f"{actor} {location} có xu hướng nhập làn.")
-for speed in (10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120):
-    MESSAGES.append(f"Đã nhận diện biển giới hạn tốc độ {speed} ki-lô-mét một giờ.")
+MESSAGES = default_alert_corpus()
 
 
 def main() -> int:

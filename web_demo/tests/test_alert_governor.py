@@ -44,6 +44,19 @@ def test_critical_escalation_bypasses_warning_cooldown() -> None:
     assert events[0]["audio_action"] == "beep_tts"
 
 
+def test_overlong_external_message_uses_safe_short_fallback() -> None:
+    governor = AlertGovernor(config())
+    item = candidate()
+    item["message"] = "Cảnh báo rất dài không được phát cho tài xế trong một câu duy nhất"
+
+    events, _ = governor.decide([item], now=100.0)
+
+    assert events[0]["message"] == "Hãy chú ý."
+    assert events[0]["display_message"] == events[0]["spoken_message"] == "Hãy chú ý."
+    assert events[0]["evidence"]["message_budget_fallback"] is True
+    assert events[0]["evidence"]["original_message_word_count"] > 7
+
+
 def test_only_highest_priority_event_receives_audio() -> None:
     governor = AlertGovernor(config())
     second = candidate("critical", "fcw:2", 0.91)
@@ -82,7 +95,7 @@ def test_sign_audio_retries_after_global_gap_instead_of_waiting_full_cooldown() 
         "event_type": "speed_sign",
         "object_id": None,
         "is_traffic_sign": True,
-        "message": "Đã nhận diện biển giới hạn tốc độ 60 ki-lô-mét một giờ.",
+        "message": "Tối đa 60 ki-lô-mét/giờ.",
     }
     first, _ = governor.decide([sign], now=100.2, clock=10.2)
     assert first[0]["audio_status"] == "suppressed"
@@ -99,7 +112,7 @@ def test_first_sign_near_video_clock_zero_receives_tts() -> None:
         "event_type": "speed_sign",
         "object_id": None,
         "is_traffic_sign": True,
-        "message": "Đã nhận diện biển giới hạn tốc độ 50 ki-lô-mét một giờ.",
+        "message": "Tối đa 50 ki-lô-mét/giờ.",
     }
     events, _ = governor.decide([sign], now=100.4, clock=0.4)
     assert events[0]["audio_action"] == "tts"
@@ -113,7 +126,7 @@ def test_sign_preempted_by_fcw_is_rearmed_for_later_audio() -> None:
         "event_type": "traffic_sign",
         "object_id": None,
         "is_traffic_sign": True,
-        "message": "Cảnh báo biển dừng lại phía trước.",
+        "message": "Biển dừng phía trước.",
     }
     threat = candidate("warning", "fcw:1", 0.8)
     first, _ = governor.decide([threat, sign], now=100.0, clock=10.0)
@@ -132,7 +145,7 @@ def test_confirmed_speed_sign_is_spoken_after_gap_even_when_sign_left_frame() ->
         "event_type": "speed_sign",
         "object_id": None,
         "is_traffic_sign": True,
-        "message": "Đã nhận diện biển giới hạn tốc độ 80 ki-lô-mét một giờ.",
+        "message": "Tối đa 80 ki-lô-mét/giờ.",
     }
     first, _ = governor.decide([sign], now=100.7, clock=10.7)
     assert first[0]["audio_status"] == "suppressed"

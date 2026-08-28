@@ -88,7 +88,20 @@ docker build -f Dockerfile.jetson \
 | `ROADWATCH_RUNTIME` | YOLOP (`auto`, `directml`, `cuda`, `cpu`) | `auto` |
 | `ROADWATCH_MAX_FPS` | trần FPS xử lý | `12` |
 | `ROADWATCH_DISABLE_AUDIO` | `1` để tắt audio | `0` |
+| `ROADWATCH_ALERT_COPY_PROFILE` | catalog câu cảnh báo: `vnext` hoặc `legacy` | `vnext` |
 | `ROADWATCH_SECRET` | khóa ký token local | demo default |
+
+`vnext` là catalog theo evidence-based warning copy. Để kiểm thử hoặc rollback
+về catalog 7 từ trước đó, đặt biến môi trường trước khi khởi chạy lại backend:
+
+```powershell
+$env:ROADWATCH_ALERT_COPY_PROFILE = "legacy"
+.\scripts\start.ps1 -AlertCopyProfile legacy
+```
+
+Kiểm tra profile thực tế tại `/api/health` hoặc `/api/status`, trường
+`alert_copy_profile`. Không đổi profile trong lúc backend đang chạy; cần restart
+để các policy biển báo được khởi tạo nhất quán.
 
 ## 7. Sự cố thường gặp
 

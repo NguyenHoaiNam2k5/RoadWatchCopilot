@@ -33,6 +33,19 @@ class _DetectorSession:
         return [np.zeros((1, 5, 1), dtype=np.float32)]
 
 
+class _EndToEndDetectorSession:
+    def get_inputs(self):
+        return [_Input()]
+
+    def get_modelmeta(self):
+        return _Metadata()
+
+    def run(self, _outputs, _feed):
+        output = np.zeros((1, 300, 6), dtype=np.float32)
+        output[0, 0] = [100.0, 200.0, 220.0, 360.0, 0.91, 0.0]
+        return [output]
+
+
 def test_fixed_shape_onnx_detector_uses_model_input_not_cloud_object_size(monkeypatch) -> None:
     session = _DetectorSession()
     monkeypatch.setattr(
@@ -45,6 +58,20 @@ def test_fixed_shape_onnx_detector_uses_model_input_not_cloud_object_size(monkey
     assert detections == []
     assert session.feed_shape == (1, 3, 640, 640)
     assert detector.status()["input_size"] == "640x640"
+
+
+def test_end_to_end_onnx_detector_decodes_yolo26_output(monkeypatch) -> None:
+    session = _EndToEndDetectorSession()
+    monkeypatch.setattr(
+        "roadwatch.perception._create_onnx_session",
+        lambda _path, _runtime, _optional=False: (session, "CPUExecutionProvider"),
+    )
+    detector = OnnxYoloDetector(Path("yolo26n.onnx"), 0.4, 640, "cpu", [0])
+    detections, _ = detector.infer(np.zeros((360, 640, 3), dtype=np.uint8))
+    assert len(detections) == 1
+    assert detections[0]["class_id"] == 0
+    assert detections[0]["label"] == "car"
+    assert detections[0]["confidence"] == 0.91
 
 
 class _ClassifierInput:

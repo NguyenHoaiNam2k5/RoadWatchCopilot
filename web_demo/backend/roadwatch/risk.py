@@ -10,12 +10,23 @@ import cv2
 import numpy as np
 
 from .tracking import bbox_iou, semantic_family
-from .signs import policy_for_label, speed_value
+from .alert_copy import (
+    cross_traffic_message,
+    cut_in_message,
+    fcw_message,
+    lead_braking_message,
+    ldw_message,
+    short_location,
+    validate_alert_message,
+    vulnerable_message,
+)
+from .sign_arbitration import lane_binding_metadata
+from .signs import minimum_speed_value, policy_for_label, resolve_sign_message, speed_value
 
 
 VI_LABELS = {
     "person": "Người đi bộ",
-    "rider": "Người đi xe hai bánh",
+    "rider": "Xe hai bánh",
     "bicycle": "Xe đạp",
     "motorcycle": "Xe máy",
     "car": "Ô tô",
@@ -422,9 +433,11 @@ class RiskEngine:
                     self._candidate(
                         "fcw",
                         severity,
-                        "Cảnh báo va chạm phía trước!"
-                        if emergency_near_field
-                        else f"{label_vi} {location}, đang tiến gần. Hãy chú ý.",
+                        fcw_message(
+                            label_vi,
+                            location,
+                            critical=emergency_near_field,
+                        ),
                         item,
                         {
                             **evidence,
@@ -509,7 +522,7 @@ class RiskEngine:
                         self._candidate(
                             "lead_vehicle_braking",
                             "warning",
-                            f"{label_vi} phía trước đang giảm tốc. Hãy chú ý.",
+                            lead_braking_message(label_vi),
                             item,
                             braking_evidence,
                         )
@@ -550,7 +563,7 @@ class RiskEngine:
                     self._candidate(
                         "vulnerable_road_user",
                         "warning",
-                        f"{label_vi} {location}, chú ý khoảng cách an toàn.",
+                        vulnerable_message(label_vi, location),
                         item,
                         evidence,
                     )
@@ -569,6 +582,14 @@ class RiskEngine:
                 longitudinal_dominant
                 or approach >= float(self.config.get("cut_in_approach_min", 0.02))
             )
+            cut_in_eligible = track["label"] in {
+                "car",
+                "bus",
+                "truck",
+                "motorcycle",
+                "bicycle",
+                "rider",
+            }
             vehicle_merge_override = (
                 track["label"] in {"car", "bus", "truck"}
                 and cut_in_maneuver
@@ -577,7 +598,8 @@ class RiskEngine:
                 and approach >= 0.02
             )
             if (
-                not in_ego_lane
+                cut_in_eligible
+                and not in_ego_lane
                 and (on_drivable or not lane_reliable)
                 and float(track["age_seconds"]) >= 0.50
                 and cut_in_maneuver
@@ -595,17 +617,17 @@ class RiskEngine:
                 )
             ):
                 origin_location = (
-                    "phía trước bên trái"
+                    "bên trái"
                     if evidence["origin_side"] == "left"
-                    else "phía trước bên phải"
+                    else "bên phải"
                     if evidence["origin_side"] == "right"
-                    else location
+                    else "phía trước"
                 )
                 candidates.append(
                     self._candidate(
                         "cut_in",
                         "warning",
-                        f"{label_vi} {origin_location} có xu hướng nhập làn.",
+                        cut_in_message(label_vi, origin_location),
                         {**item, "location": origin_location},
                         evidence,
                     )
@@ -642,12 +664,32 @@ class RiskEngine:
                     or origin_side == "front"
                 )
             )
+            pedestrian_safe_crossing = (
+                track["label"] == "person"
+                and path_conflict
+                and not near_field_imminent
+                and risk < float(self.config.get("vulnerable_warning", 0.52))
+            )
+            vehicle_crossing_relevant = (
+                track["label"]
+                in {"rider", "motorcycle", "bicycle", "car", "bus", "truck"}
+                and (
+                    risk >= float(self.config.get("cross_traffic_warning", 0.48))
+                    or proximity
+                    >= float(self.config.get("cross_traffic_proximity_override", 0.42))
+                    or abs(relative_lateral)
+                    >= float(self.config.get("cross_traffic_fast_lateral_min", 0.045))
+                    or approach >= float(self.config.get("cross_traffic_approach_min", 0.05))
+                )
+            )
             if (
                 track["label"]
                 in {"person", "rider", "motorcycle", "bicycle", "car", "bus", "truck"}
                 and (on_drivable or not lane_reliable)
                 and not in_ego_lane
+                and path_conflict
                 and cross_motion_valid
+                and (pedestrian_safe_crossing or vehicle_crossing_relevant)
                 and not cut_in_maneuver
                 and not near_field_imminent
                 and track_id not in self._critical_fcw_tracks
@@ -661,16 +703,11 @@ class RiskEngine:
                     int(self.config.get("trajectory_confirmation_frames", 2)),
                 )
             ):
-                direction_vi = (
-                    "từ trái sang phải"
-                    if movement_direction == "left_to_right"
-                    else "từ phải sang trái"
-                )
                 candidates.append(
                     self._candidate(
                         "cross_traffic",
                         "warning",
-                        f"{label_vi} đang cắt ngang {direction_vi} phía trước. Hãy chú ý.",
+                        cross_traffic_message(label_vi, origin_side, movement_direction),
                         item,
                         {
                             **evidence,
@@ -678,6 +715,11 @@ class RiskEngine:
                             "motion_observations": motion_observations,
                             "cross_motion_valid": cross_motion_valid,
                             "cross_vehicle_quality": cross_vehicle_quality,
+                            "crossing_profile": (
+                                "pedestrian_safe_crossing"
+                                if pedestrian_safe_crossing
+                                else "vehicle_conflict_or_fast_crossing"
+                            ),
                             "static_object_suppression": "passed_multi_frame_displacement_gate",
                         },
                     )
@@ -694,7 +736,7 @@ class RiskEngine:
                     {
                         "event_type": "ldw",
                         "severity": "warning",
-                        "message": f"Cảnh báo lệch làn bên {side}.",
+                        "message": ldw_message(side),
                         "confidence": lane["quality"],
                         "risk_score": _clamp(abs(float(lane["offset"]))),
                         "object_id": None,
@@ -820,27 +862,41 @@ class RiskEngine:
                             }
                         )
                 if confirmed:
-                    speed = speed_value(str(sign["label"]))
-                    event_type = "speed_sign" if speed is not None else "traffic_sign"
+                    maximum_speed = speed_value(str(sign["label"]))
+                    minimum_speed = minimum_speed_value(str(sign["label"]))
+                    speed = maximum_speed if maximum_speed is not None else minimum_speed
+                    speed_role = (
+                        "maximum"
+                        if maximum_speed is not None
+                        else "minimum"
+                        if minimum_speed is not None
+                        else None
+                    )
+                    event_type = "speed_sign" if speed_role is not None else "traffic_sign"
+                    sign_message, sign_audio_eligible, sign_copy_evidence = resolve_sign_message(
+                        str(sign["label"]), sign
+                    )
+                    lane_binding = lane_binding_metadata(sign)
                     candidates.append(
                         {
                             "event_type": event_type,
                             "severity": policy.severity,
-                            "message": policy.message,
+                            "message": sign_message,
                             "confidence": sign["confidence"],
                             "risk_score": policy.risk_score,
                             "object_id": None,
                             "location": "phía trước",
                             "cooldown_key": (
-                                f"speed_sign:{speed}"
+                                f"speed_sign:{'minimum:' if speed_role == 'minimum' else ''}{speed}"
                                 if speed is not None
                                 else f"traffic_sign:{class_id}"
                             ),
                             "is_traffic_sign": True,
-                            "audio_eligible": policy.audio_eligible,
+                            "audio_eligible": sign_audio_eligible,
                             "evidence": {
                                 "class_id": class_id,
                                 "speed_value": speed,
+                                "speed_role": speed_role,
                                 "sign_kind": policy.kind,
                                 "label": sign["label"],
                                 "hits": self._sign_hits[class_id],
@@ -849,6 +905,8 @@ class RiskEngine:
                                 "confirmation_seconds": round(confirmed_duration, 3),
                                 "screen_motion_score": round(sign_motion, 4),
                                 "state": "confirmed",
+                                **lane_binding,
+                                **sign_copy_evidence,
                             },
                         }
                     )
@@ -1054,7 +1112,7 @@ class RiskEngine:
         return {
             "event_type": event_type,
             "severity": severity,
-            "message": message,
+            "message": validate_alert_message(message),
             "confidence": track["confidence"],
             "risk_score": track["risk_score"],
             "object_id": track["track_id"],

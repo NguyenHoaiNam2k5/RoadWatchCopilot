@@ -318,7 +318,7 @@ cũng đạt.
 Khi risk vượt Warning, hệ thống có thể phát cảnh báo mức Warning, ví dụ:
 
 ```text
-Ô tô phía trước, đang tiến gần. Hãy chú ý.
+Ô tô phía trước; tiến gần.
 ```
 
 Nhưng vượt ngưỡng một mình chưa đủ để phát cảnh báo. Rule engine còn kiểm tra

@@ -5,6 +5,7 @@ import uuid
 from collections import defaultdict, deque
 from typing import Any
 
+from .alert_copy import alert_word_count, validate_alert_message
 from .sign_arbitration import arbitrate_sign_candidates
 
 
@@ -16,6 +17,24 @@ EVENT_SPECIFICITY = {
     "lead_vehicle_braking": 3,
     "cross_traffic": 4,
 }
+
+
+def _enforce_message_budget(candidate: dict[str, Any]) -> dict[str, Any]:
+    """Keep an unexpected external candidate audible without truncating it."""
+
+    raw_message = str(candidate.get("message") or "Hãy chú ý.")
+    try:
+        message = validate_alert_message(raw_message)
+    except ValueError:
+        evidence = dict(candidate.get("evidence") or {})
+        evidence.update(
+            {
+                "message_budget_fallback": True,
+                "original_message_word_count": alert_word_count(raw_message),
+            }
+        )
+        return {**candidate, "message": "Hãy chú ý.", "evidence": evidence}
+    return {**candidate, "message": message}
 
 
 class AlertGovernor:
@@ -46,7 +65,7 @@ class AlertGovernor:
     ) -> tuple[list[dict[str, Any]], int]:
         now = now or time.time()
         clock = now if clock is None else clock
-        candidates = list(candidates)
+        candidates = [_enforce_message_budget(item) for item in candidates]
         if self._pending_speed_sign is not None:
             pending, deadline = self._pending_speed_sign
             if clock > deadline:
@@ -128,6 +147,13 @@ class AlertGovernor:
                 cooldown = float(self.config["sign_cooldown_seconds"])
             elif candidate["severity"] == "critical":
                 cooldown = float(self.config["critical_cooldown_seconds"])
+            elif candidate["event_type"] in {"cut_in", "cross_traffic"}:
+                cooldown = float(
+                    self.config.get(
+                        "maneuver_cooldown_seconds",
+                        self.config["warning_cooldown_seconds"],
+                    )
+                )
             else:
                 cooldown = float(self.config["warning_cooldown_seconds"])
             escalated = SEVERITY_RANK[candidate["severity"]] > SEVERITY_RANK[last_severity]

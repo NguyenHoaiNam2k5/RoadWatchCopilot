@@ -364,14 +364,18 @@ function Header({ user, status, connected, view, setView, logout }: {
 }
 
 function VideoStage({ token, status, compact = false }: { token: string; status: Status; compact?: boolean }) {
+  const [streamFailed, setStreamFailed] = useState(false);
   const topEvent = status.active_events?.[0];
   const source = status.source_key ?? "";
   const previewUrl = source && !source.match(/^\\d+$/)
     ? `/api/media/file?source=${encodeURIComponent(source)}&token=${encodeURIComponent(token)}`
     : "";
-  const showPreview = Boolean(previewUrl) && (!status.running || status.frame_id === 0);
+  useEffect(() => {
+    setStreamFailed(false);
+  }, [status.session_id, source]);
+  const showPreview = Boolean(previewUrl) && (!status.running || status.frame_id === 0 || streamFailed);
   return <section className={`video-stage ${compact ? "compact" : ""}`}>
-    {showPreview ? <><video key={`${status.session_id ?? source}-preview`} className="source-preview" src={previewUrl} controls muted playsInline autoPlay preload="metadata" /><div className="preview-status">{status.running ? `Đang nạp perception · ${status.stage ?? "loading"}` : "Video mẫu sẵn sàng"}</div></> : status.running ? <img key={status.session_id} src={`/api/stream.mjpg?token=${encodeURIComponent(token)}&session_id=${encodeURIComponent(status.session_id ?? "")}`} alt="Luồng camera RoadWatch" /> : <div className="video-placeholder"><div className="road-perspective"><i /><i /></div><strong>Sẵn sàng phân tích</strong><span>Chọn video và bắt đầu phiên RoadWatch</span></div>}
+    {showPreview ? <><video key={`${status.session_id ?? source}-${streamFailed ? "stream-fallback" : "preview"}`} className="source-preview" src={previewUrl} controls muted playsInline autoPlay preload="metadata" /><div className="preview-status">{streamFailed ? "Đang hiển thị video gốc · perception vẫn tiếp tục" : status.running ? `Đang nạp perception · ${status.stage ?? "loading"}` : "Video mẫu sẵn sàng"}</div></> : status.running ? <img key={status.session_id} src={`/api/stream.mjpg?token=${encodeURIComponent(token)}&session_id=${encodeURIComponent(status.session_id ?? "")}`} alt="Luồng camera RoadWatch" onError={() => setStreamFailed(true)} /> : <div className="video-placeholder"><div className="road-perspective"><i /><i /></div><strong>Sẵn sàng phân tích</strong><span>Chọn video và bắt đầu phiên RoadWatch</span></div>}
     <div className="camera-badge">CAM 01 · {status.source ?? "NO SOURCE"}</div>
     <div className="offline-badge">● OFFLINE EDGE</div>
     {topEvent && status.running && <div className={`hazard-banner ${topEvent.severity}`}><span>{topEvent.severity === "critical" ? "!" : "i"}</span><div><small>{topEvent.event_type.toUpperCase()}</small><strong>{topEvent.display_message ?? topEvent.message}</strong></div><b>{Math.round(topEvent.risk_score * 100)}</b></div>}

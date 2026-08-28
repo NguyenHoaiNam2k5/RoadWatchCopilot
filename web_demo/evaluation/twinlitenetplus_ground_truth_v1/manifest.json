@@ -1,0 +1,44 @@
+{
+  "schema_version": "roadwatch-lane-ground-truth-v1",
+  "task_id": "TwinLiteNetPlus-vs-YOLOP",
+  "generated_at": "2026-08-28T04:30:11.376316+00:00",
+  "status": "blocked_insufficient_human_ground_truth",
+  "ground_truth_independent_of_models": true,
+  "source_queue": "evaluation/twinlitenetplus_ground_truth_review_queue_v1.json",
+  "source_queue_sha256": "d042f3dc0e02660cde73374977a00f78cc68bb00ba3201fa716d7b002865c21c",
+  "evaluation_splits": [
+    "test"
+  ],
+  "policy": {
+    "accepted_only_when": [
+      "review_status == verified",
+      "reviewer is human and not AI-assisted",
+      "uncertain == false",
+      "valid lane count and ego boundaries"
+    ],
+    "model_proposals_are_never_ground_truth": true,
+    "drivable_area": "not available from the current lane polyline queue",
+    "lane_mask": "rasterized ego-boundary polylines, thickness 5 pixels, for boundary evaluation only"
+  },
+  "source_dimensions": {
+    "dashcam_vietnam_rain+night.mp4": [
+      1920,
+      1080
+    ],
+    "dashcam_vietnam_rainnight.mp4": [
+      1920,
+      1080
+    ]
+  },
+  "summary": {
+    "queue_records": 400,
+    "records_in_evaluation_splits": 400,
+    "human_verified_records": 0,
+    "minimum_records_for_comparison": 300,
+    "conditions": {},
+    "rejection_reasons": {
+      "review_status_not_verified": 400
+    }
+  },
+  "records": []
+}

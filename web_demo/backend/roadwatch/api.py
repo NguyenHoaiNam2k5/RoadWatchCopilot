@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from .auth import TokenManager
 from .asset_bootstrap import bootstrap_assets
 from .asset_store import materialize_media_source, persist_uploaded_media
+from .alert_copy import alert_copy_profile
 from .catalog import media_catalog
 from .config import ConfigManager, PROJECT_ROOT, media_inventory
 from .pipeline import RoadWatchService
@@ -166,6 +167,7 @@ def create_app(start_pipeline: bool = False, database_path: Path | None = None) 
         if not startup["ready"]:
             result["status"] = "starting" if startup["state"] != "error" else "degraded"
         result["startup"] = startup
+        result["alert_copy_profile"] = alert_copy_profile()
         result["tts"] = tts_gateway.status()
         result["asset_bootstrap"] = getattr(
             app.state, "asset_bootstrap", {"enabled": False, "reason": "not_started"}
@@ -206,6 +208,7 @@ def create_app(start_pipeline: bool = False, database_path: Path | None = None) 
         result["status_transport"] = "polling" if cloud else "websocket_or_polling"
         result["cloud_fast_preview"] = os.getenv("ROADWATCH_CLOUD_FAST", "0") == "1"
         result["cloud_full_perception"] = os.getenv("ROADWATCH_CLOUD_FULL", "0") == "1"
+        result["alert_copy_profile"] = alert_copy_profile()
         result["tts"] = tts_gateway.status()
         return result
 

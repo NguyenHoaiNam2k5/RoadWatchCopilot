@@ -22,6 +22,8 @@ RoadWatch là ứng dụng cảnh báo hỗ trợ lái chạy offline trên edge
 ```text
 models/
 ├── yolo11n.pt
+├── yolo26n.pt / yolo26n.onnx         # pretrained public candidate, benchmark-only
+├── yolo26s.pt / yolo26s.onnx         # pretrained public candidate, benchmark-only
 ├── roadwatch_objects_v1.pt          # candidate 7 lớp, chưa phải mặc định
 ├── roadwatch_objects_v1.onnx        # candidate cho DirectML/CUDA
 ├── roadwatch_objects_v1_1.pt        # Phase 2.1 cân bằng VRU
@@ -40,6 +42,26 @@ models/
 
 Video demo đặt trong `media/`. Voice Piper đặt trong `voices/`. Không commit các thư mục nặng này.
 
+## Catalog cảnh báo vNext và fallback
+
+Runtime hiện khởi động với catalog `vnext` theo tài liệu
+[`ALERT_COPY_EVIDENCE_BASED_RECOMMENDATIONS.md`](docs/ALERT_COPY_EVIDENCE_BASED_RECOMMENDATIONS.md).
+Catalog này ưu tiên câu theo mức nguy hiểm và vùng xung đột; không dùng lại câu
+TTS/ banner khác nhau. Profile `legacy` vẫn giữ catalog 7 từ trước đó để
+rollback nhanh khi chạy thử không phù hợp.
+
+```powershell
+# Chạy thử catalog mới
+.\scripts\start.ps1 -AlertCopyProfile vnext
+
+# Fallback về catalog trước đó; cần restart backend
+.\scripts\start.ps1 -AlertCopyProfile legacy
+```
+
+Profile đang chạy được trả về trong `GET /api/health` và `GET /api/status` ở
+trường `alert_copy_profile`. Việc đổi profile chỉ thay nội dung cảnh báo; không
+thay model, ngưỡng risk, tracking hoặc đường chạy inference.
+
 Piper là TTS release baseline. VieNeu-TTS v3 Turbo chỉ là candidate A/B và mặc định
 không được bật:
 
@@ -55,7 +77,7 @@ $env:ROADWATCH_TTS_PRECISION = "int8"
 $env:ROADWATCH_TTS_VOICE_NAME = "Minh Triết"
 ```
 
-Chạy A/B trên 149 câu cảnh báo canonical và lưu report local:
+Chạy A/B trên toàn bộ corpus canonical của profile đang bật và lưu report local:
 
 ```powershell
 .\.venv\Scripts\python.exe .\scripts\benchmark_tts_ab.py --provider all
@@ -108,6 +130,33 @@ cấu hình kỹ sư. Không đổi mặc định trước khi promotion gate v�
 alert thủ công đạt. Xem [MODEL_PROMOTION.md](docs/MODEL_PROMOTION.md) và
 [PHASE2_1_RESULTS.md](docs/PHASE2_1_RESULTS.md).
 
+YOLO26n/YOLO26s là pretrained public candidates dùng cho benchmark nhanh, chưa
+được promote vào release. Có thể chạy thử profile tương ứng sau khi đặt weights
+vào `models/`:
+
+```powershell
+$env:ROADWATCH_RUNTIME = "directml"
+$env:ROADWATCH_OBJECT_PROFILE = "yolo26s_public"
+.\scripts\start.ps1
+```
+
+Rollback tức thì về baseline bằng cách mở terminal mới hoặc chạy:
+
+```powershell
+$env:ROADWATCH_OBJECT_PROFILE = "baseline_coco"
+.\scripts\start.ps1
+```
+
+Tải public weights bằng Hugging Face Hub:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from huggingface_hub import hf_hub_download; from pathlib import Path; root=Path('models'); [hf_hub_download('Ultralytics/YOLO26', f'yolo26{x}.pt', local_dir=str(root)) for x in ('n','s')]"
+```
+
+Sau đó export ONNX bằng Ultralytics hoặc dùng sẵn các file `.onnx` đã export.
+YOLO26 dùng license AGPL-3.0; cần review license/commercial terms trước khi
+đưa vào sản phẩm doanh nghiệp.
+
 Luồng hazard/TTS cho biển báo, chính sách chống alert fatigue và video trace tái
 lập được mô tả tại [TRAFFIC_SIGN_ALERTING.md](docs/TRAFFIC_SIGN_ALERTING.md).
 
@@ -143,6 +192,59 @@ Profile lane mặc định vẫn là `yolop`. Profile thử nghiệm
 Có thể bật có chủ đích bằng `ROADWATCH_LANE_PROFILE=ufldv2_fusion`.
 Khi UFLDv2 không đủ tin cậy (đặc biệt video đêm), hệ thống bỏ lane geometry để
 không phát LDW sai nhưng vẫn giữ drivable-area cho hazard context.
+
+### Thử TwinLiteNet+ với YOLOP fallback
+
+TwinLiteNet+ Medium ONNX là candidate lane/drivable nhanh hơn trên máy AMD.
+Profile này không thay đổi mặc định production. Khi bật, RoadWatch load cả hai
+model: TwinLiteNet+ chạy chính; YOLOP tự động nhận xử lý nếu candidate không có
+file, không load được, inference lỗi hoặc trả lane mask rỗng. Kết quả có các cờ
+`source`, `fallback_used` và `fallback_reason` để audit.
+
+Mở một PowerShell tại thư mục `roadwatch` và chạy:
+
+```powershell
+$env:ROADWATCH_RUNTIME = "directml"
+$env:ROADWATCH_LANE_PROFILE = "twinlitenetplus"
+.\scripts\start.ps1
+```
+
+Sau đó mở [http://localhost:8000](http://localhost:8000), đăng nhập bằng
+`driver/driver123`, chọn video mẫu và bấm **Bắt đầu phân tích**. Để kiểm tra
+model/fallback bằng log hoặc API status, dùng Engineer Dashboard và tìm:
+
+```text
+lane.model = TwinLiteNet+ primary -> YOLOP fallback
+lane.active_model = twinlitenetplus
+lane.primary_loaded = true
+lane.fallback_loaded = true
+lane.primary.provider = DmlExecutionProvider
+lane.fallback.provider = DmlExecutionProvider
+lane.fallback_count = 0       # phiên bình thường dùng TwinLiteNet+
+lane.fallback_count > 0       # đã có frame quay về YOLOP
+```
+
+Smoke test ép fallback an toàn mà không đổi tên hoặc xóa model thật:
+
+```powershell
+$env:ROADWATCH_TWINLITENETPLUS_MODEL = "__missing_twinlitenetplus_test__.onnx"
+.\scripts\start.ps1
+```
+
+Sau khi bắt đầu phân tích một video, `lane.primary.available` sẽ là `false` và
+`lane.active_model` sẽ là `yolop_fallback`, `lane.fallback_loaded` là `true` và
+`lane.fallback_count` sẽ tăng; đó là bằng chứng YOLOP đã tiếp quản. Muốn quay
+lại TwinLiteNet+ hoặc quay lại YOLOP ngay lập tức, dừng server rồi chạy:
+
+```powershell
+Remove-Item Env:ROADWATCH_LANE_PROFILE -ErrorAction SilentlyContinue
+Remove-Item Env:ROADWATCH_TWINLITENETPLUS_MODEL -ErrorAction SilentlyContinue
+$env:ROADWATCH_LANE_PROFILE = "yolop"
+.\scripts\start.ps1
+```
+
+Khi đóng PowerShell, các biến môi trường phiên này cũng mất; `runtime.json`,
+release manifest và YOLOP production không bị sửa.
 
 Traffic Sign Phase 2 nằm trong `kaggle/train_sign_phase2`; fallen-rider Quality
 Gate nằm trong `kaggle/train_fallen_rider`. Hai pipeline đều dừng trước training
