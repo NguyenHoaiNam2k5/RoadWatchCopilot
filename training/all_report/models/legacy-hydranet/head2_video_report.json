@@ -1,0 +1,18 @@
+{
+  "model": "/home/t9/code/P-162/training/backbone_yolov12s/runs/hydranet_head2_aws-4/weights/best.pt",
+  "source": "/home/t9/code/P-162/data/test/test_video3.mp4",
+  "output": "/home/t9/code/P-162/training/backbone_yolov12s/runs/hydranet_head2_aws-4/test_video3_hydranet_head2_best.mp4",
+  "device": "cuda",
+  "imgsz": 1280,
+  "confidence_threshold": 0.25,
+  "iou_threshold": 0.45,
+  "source_frames": 5402,
+  "processed_frames": 5402,
+  "frames_with_detections": 214,
+  "detections_by_class": {
+    "red": 238
+  },
+  "elapsed_seconds": 355.098,
+  "processing_fps": 15.213,
+  "mean_inference_ms": 39.59
+}

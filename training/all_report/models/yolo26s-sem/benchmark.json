@@ -1,0 +1,61 @@
+{
+  "model": {
+    "file": "/home/t9/code/P-162/training/report_yolo26/weights/yolo26s-sem.pt",
+    "name": "yolo26s-sem",
+    "task": "semantic",
+    "params_m": 6.49,
+    "class_count": 19
+  },
+  "config": {
+    "imgsz": 640,
+    "precision": "fp16",
+    "device": "NVIDIA GeForce RTX 3060",
+    "conf": null
+  },
+  "source_video": {
+    "file": "/home/t9/code/P-162/data/test/test_video3.mp4",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total_frames": 5402
+  },
+  "latency": {
+    "frames": 900,
+    "start_frame": 900,
+    "gpu_infer_mean_ms": 5.57,
+    "gpu_infer_p50_ms": 5.46,
+    "gpu_infer_p95_ms": 6.52,
+    "gpu_infer_max_ms": 9.25,
+    "theoretical_fps": 179.6,
+    "ultralytics_infer_mean_ms": 2.63,
+    "pipeline_seconds": 50.39,
+    "pipeline_fps": 17.86
+  },
+  "content": {
+    "frames_with_content": 900,
+    "class_totals": {
+      "road": 39.12,
+      "sky": 25.64,
+      "vegetation": 24.67,
+      "car": 3.1,
+      "building": 2.68,
+      "terrain": 2.02,
+      "sidewalk": 1.05,
+      "pole": 0.34,
+      "bus": 0.22,
+      "traffic sign": 0.18,
+      "person": 0.13,
+      "truck": 0.06,
+      "fence": 0.05,
+      "rider": 0.03,
+      "wall": 0.03,
+      "bicycle": 0.01,
+      "traffic light": 0.0
+    },
+    "note": "class_totals = mean percent of pixels per frame"
+  },
+  "outputs": {
+    "video": "/home/t9/code/P-162/training/report_yolo26/outputs/yolo26s-sem_annotated.mp4",
+    "jsonl": "/home/t9/code/P-162/training/report_yolo26/outputs/yolo26s-sem_results.jsonl"
+  }
+}

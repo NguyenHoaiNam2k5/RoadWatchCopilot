@@ -1,41 +1,38 @@
-version: "3.8"
-
 services:
-  backend:
+  edge-agent:
     build:
-      context: web_demo/backend
-      dockerfile: Dockerfile
+      context: ./edge_agent
+      dockerfile: Dockerfile.backend
     ports:
-      - "8000:8000"
-    env_file:
-      - .env
+      - "8001:8001"
     volumes:
-      - ./data:/app/data
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      - ./edge_agent:/edge_agent
+    environment:
+      - PYTHONPATH=/
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  web-backend:
+    build:
+      context: ./web_demo
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8005:8005"
+    environment:
+      - EDGE_AGENT_URL=${EDGE_AGENT_URL:-http://edge-agent:8001}
+    depends_on:
+      - edge-agent
 
   frontend:
     build:
-      context: web_demo/frontend
-      dockerfile: Dockerfile
+      context: ./web_demo
+      dockerfile: Dockerfile.frontend
     ports:
-      - "3000:3000"
+      - "5173:80"
     depends_on:
-      - backend
-    restart: unless-stopped
-
-  edge_agent:
-    build:
-      context: edge_agent
-      dockerfile: Dockerfile
-    env_file:
-      - .env
-    volumes:
-      - ./edge_agent/models:/app/models
-    depends_on:
-      - backend
-    restart: unless-stopped
+      - web-backend

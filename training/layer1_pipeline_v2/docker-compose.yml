@@ -1,0 +1,23 @@
+# Chạy nhanh:
+#   docker compose build
+#   docker compose run --rm pipeline --source /data/test_video3.mp4 --name test_video3
+#
+# Video ra nằm ở ./outputs/test_video3_layer1.mp4 trên máy chủ.
+
+services:
+  pipeline:
+    build: .
+    image: roadwatch-layer1-v2:latest
+    volumes:
+      - ../../data/test:/data:ro     # video vào (chỉ đọc)
+      - ./outputs:/app/outputs       # video + jsonl + report ra
+    # Khối GPU dưới đây cần nvidia-container-toolkit trên máy chủ.
+    # KHÔNG có GPU thì xoá cả khối `deploy` và thêm `--device cpu` vào lệnh chạy
+    # (chạy được nhưng chậm hơn nhiều lần).
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

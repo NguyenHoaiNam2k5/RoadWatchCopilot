@@ -1,0 +1,6 @@
+outputs/
+__pycache__/
+*.pyc
+runs/
+*.mp4
+*.jsonl

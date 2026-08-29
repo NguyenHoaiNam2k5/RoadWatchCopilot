@@ -1,0 +1,4 @@
+# Không commit video/weights — chúng nằm ở thư mục model gốc.
+*.mp4
+*.pt
+*.jsonl

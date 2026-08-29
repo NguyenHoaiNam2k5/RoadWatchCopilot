@@ -1,0 +1,163 @@
+{
+  "source": "/home/t9/code/P-162/data/test/test_video3.mp4",
+  "frames": 300,
+  "start_frame": 1200,
+  "video_fps": 30.0,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "device": "NVIDIA GeForce RTX 3060",
+  "precision": "fp16",
+  "depth_source": "model",
+  "schedule_hz": {
+    "detection": 30.0,
+    "signs": 6.0,
+    "semantic": 30.0,
+    "depth": 10.0
+  },
+  "strides": {
+    "detection": 1,
+    "signs": 5,
+    "semantic": 1,
+    "depth": 3
+  },
+  "conf": {
+    "detection": 0.1,
+    "signs": 0.6
+  },
+  "imgsz": {
+    "detection": 960,
+    "signs": 960,
+    "semantic": 640,
+    "depth": 640
+  },
+  "latency_per_model": {
+    "detection": {
+      "frames_run": 300,
+      "duty_cycle_pct": 100.0,
+      "gpu_mean_ms": 7.21,
+      "gpu_p50_ms": 7.11,
+      "gpu_p95_ms": 8.06,
+      "amortised_ms_per_frame": 7.21
+    },
+    "signs": {
+      "frames_run": 60,
+      "duty_cycle_pct": 20.0,
+      "gpu_mean_ms": 6.84,
+      "gpu_p50_ms": 6.76,
+      "gpu_p95_ms": 7.48,
+      "amortised_ms_per_frame": 1.37
+    },
+    "semantic": {
+      "frames_run": 300,
+      "duty_cycle_pct": 100.0,
+      "gpu_mean_ms": 3.85,
+      "gpu_p50_ms": 3.79,
+      "gpu_p95_ms": 4.35,
+      "amortised_ms_per_frame": 3.85
+    },
+    "depth": {
+      "frames_run": 100,
+      "duty_cycle_pct": 33.3,
+      "gpu_mean_ms": 5.6,
+      "gpu_p50_ms": 5.47,
+      "gpu_p95_ms": 6.22,
+      "amortised_ms_per_frame": 1.87
+    }
+  },
+  "pipeline": {
+    "gpu_mean_ms_per_frame": 15.76,
+    "gpu_p95_ms_per_frame": 26.03,
+    "end_to_end_fps": 34.45,
+    "note": "end_to_end gồm decode + vẽ + encode; trên Jetson không có các chi phí này"
+  },
+  "jetson_orin_nx_estimate": {
+    "factor_from_3060": 2.06,
+    "layer1_ms_per_frame": 29.46,
+    "layer23_cpu_ms": 3.0,
+    "total_ms_per_frame": 32.46,
+    "budget_30fps_ms": 33.3,
+    "headroom_pct": 2.5,
+    "warning": "hệ số 2.06x là ngoại suy từ spec, CHƯA đo trên Orin thật (trtexec)"
+  },
+  "tracking": {
+    "enabled": true,
+    "conf_det": 0.1,
+    "high_thresh": 0.45,
+    "low_thresh": 0.1,
+    "min_hits": 3,
+    "max_age_frames": 15,
+    "tracks_emitted": 4722,
+    "coasted_pct": 25.1,
+    "cpu_mean_ms": 0.544,
+    "cpu_p95_ms": 0.708,
+    "note": "coasted = khung đó không có detection khớp, hộp là dự đoán Kalman"
+  },
+  "detections": {
+    "total": 4987,
+    "per_class": {
+      "car": 2471,
+      "person": 906,
+      "two_wheeler": 774,
+      "large_vehicle": 477,
+      "no_entry": 140,
+      "direction_mandatory": 100,
+      "tl_green": 54,
+      "tl_red": 40,
+      "no_stopping_parking": 25
+    }
+  },
+  "lanes": {
+    "frames_with_both_lanes": 142,
+    "coverage_pct": 47.3,
+    "measured_pct": 27.3,
+    "held_pct": 20.0,
+    "band_source_counts": {
+      "marking/edge": 811,
+      "marking/marking": 423,
+      "edge/edge": 158,
+      "edge/marking": 38
+    },
+    "semantic_frames": 300,
+    "rejected_per_semantic_frame": {
+      "chi bat duoc 0 dai (can >= 6)": 165,
+      "chi bat duoc 1 dai (can >= 6)": 25,
+      "chi bat duoc 2 dai (can >= 6)": 12,
+      "chi bat duoc 3 dai (can >= 6)": 9,
+      "chi bat duoc 4 dai (can >= 6)": 5,
+      "chi bat duoc 5 dai (can >= 6)": 2
+    },
+    "lane_width_m": {
+      "median": 4.19,
+      "p05": 3.29,
+      "p95": 4.91
+    },
+    "note": "marking = biên lấy từ class lane_marking; edge = lấy từ mép drivable_direct. measured = đo được ở khung đó; held = giữ lại kết quả tốt gần nhất (tối đa 12 khung ~0.4s) vì làn không thể biến mất trong 0.4 giây."
+  },
+  "horizon": {
+    "source": "điểm tụ hai biên làn, trung vị cửa sổ 60 frame",
+    "median_y_px": 613.7,
+    "p05_p95_y_px": [
+      424.8,
+      634.8
+    ],
+    "frame_height_px": 1080
+  },
+  "depth_cross_check": {
+    "samples": 2027,
+    "geom_minus_model_mean_m": 19.78,
+    "geom_minus_model_p95_m": 58.99,
+    "note": "intrinsics CHƯA hiệu chuẩn -> chênh lệch này chưa kết luận được model nào đúng"
+  },
+  "contract_validation": {
+    "model": null,
+    "validated_frames": 0,
+    "errors": [],
+    "note": "pydantic không có trong python3.14 -> bỏ qua kiểm tra"
+  },
+  "outputs": {
+    "jsonl": "/home/t9/code/P-162/training/layer1_pipeline/outputs/v1_sem30_layer1.jsonl",
+    "video": null
+  }
+}

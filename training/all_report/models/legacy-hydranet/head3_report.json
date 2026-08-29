@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "display_name": "HydraNet Head 3 - YOLOv12s",
+  "task": "traffic_sign_detection",
+  "model": {
+    "file": "model.pt",
+    "source": "training/head3_yolov12s/runs/hydranet_head3_yolov12s-2/weights/best.pt",
+    "sha256": "28edf83e52dbb1ce1d2b6fc656a1217e6379ea58f15cd85c9d65ff303b235ee1",
+    "class_count": 38,
+    "best_checkpoint_epoch": 16,
+    "stored_epoch_zero_based": 15,
+    "metrics": {
+      "precision": 0.79607,
+      "recall": 0.7477,
+      "map50": 0.81453,
+      "map50_95": 0.59952
+    }
+  },
+  "source_video": {
+    "file": "data/test/test_video3.mp4",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 5402,
+    "duration_seconds": 180.066667
+  },
+  "current_result": {
+    "video": "outputs/test_video3_detected_partial_55s.mp4",
+    "detections": "outputs/test_video3_detections_partial_55s.jsonl",
+    "video_sha256": "363a2a5f2522314cd6e866fbb4dfa28211c4480b6073b3836bc0fb63cd5b3c9d",
+    "detections_sha256": "ed9f2f8f0912049909d83508cc35a3ba86f939ff6ed510e5179e548c6aa77917",
+    "complete": false,
+    "processed_frames": 1650,
+    "duration_seconds": 55.0,
+    "frames_with_detections": 294,
+    "total_detections": 452,
+    "detections_by_class": {
+      "i2r": 1,
+      "i4": 1,
+      "i5": 108,
+      "ip": 1,
+      "p10": 2,
+      "pn": 10,
+      "pne": 226,
+      "speed_limit": 59,
+      "w32": 17,
+      "w55": 8,
+      "w57": 19
+    },
+    "note": "Partial result: inference was stopped manually before the source video ended."
+  }
+}

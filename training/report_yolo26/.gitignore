@@ -1,0 +1,7 @@
+# Pretrained weights (84 MB) — re-downloadable from ultralytics/assets.
+weights/
+
+# Annotated preview videos (378 MB) — regenerate with bench.py.
+outputs/*.mp4
+
+# Keep the measurements themselves: *_report.json, *_results.jsonl

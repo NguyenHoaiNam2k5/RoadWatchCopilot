@@ -1,0 +1,10 @@
+# Generated subset root. Run prepare_dataset.py before training.
+path: /home/t9/code/P-162/data/RoadWatch_Dataset/head2_traffic_lights_20pct
+train: images/train
+val: images/val
+
+names:
+  0: red
+  1: yellow
+  2: green
+  3: none

@@ -1,6 +1,14 @@
-# Edge Agent Requirements
-onnxruntime
-numpy
+fastapi
+uvicorn
+websockets
+python-multipart
 opencv-python-headless
 pydantic
-requests
+numpy
+scipy
+torch
+torchvision
+gdown
+httpx
+onnxruntime
+ultralytics

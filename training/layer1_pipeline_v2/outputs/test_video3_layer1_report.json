@@ -1,0 +1,183 @@
+{
+  "source": "../../data/test/test_video3.mp4",
+  "frames": 5402,
+  "start_frame": 0,
+  "video_fps": 30.0,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "device": "NVIDIA GeForce RTX 3060",
+  "precision": "fp16",
+  "depth_source": "model",
+  "schedule_hz": {
+    "detection": 30.0,
+    "signs": 6.0,
+    "semantic": 10.0,
+    "depth": 10.0
+  },
+  "strides": {
+    "detection": 1,
+    "signs": 5,
+    "semantic": 3,
+    "depth": 3
+  },
+  "conf": {
+    "detection": 0.1,
+    "signs": 0.6
+  },
+  "imgsz": {
+    "detection": 960,
+    "signs": 960,
+    "semantic": 480,
+    "depth": 640
+  },
+  "latency_per_model": {
+    "detection": {
+      "frames_run": 5402,
+      "duty_cycle_pct": 100.0,
+      "gpu_mean_ms": 7.52,
+      "gpu_p50_ms": 7.37,
+      "gpu_p95_ms": 8.54,
+      "amortised_ms_per_frame": 7.52
+    },
+    "signs": {
+      "frames_run": 1081,
+      "duty_cycle_pct": 20.0,
+      "gpu_mean_ms": 7.13,
+      "gpu_p50_ms": 7.01,
+      "gpu_p95_ms": 8.05,
+      "amortised_ms_per_frame": 1.43
+    },
+    "semantic": {
+      "frames_run": 1801,
+      "duty_cycle_pct": 33.3,
+      "gpu_mean_ms": 10.31,
+      "gpu_p50_ms": 10.21,
+      "gpu_p95_ms": 11.41,
+      "amortised_ms_per_frame": 3.44
+    },
+    "depth": {
+      "frames_run": 1801,
+      "duty_cycle_pct": 33.3,
+      "gpu_mean_ms": 5.96,
+      "gpu_p50_ms": 5.8,
+      "gpu_p95_ms": 6.81,
+      "amortised_ms_per_frame": 1.99
+    }
+  },
+  "pipeline": {
+    "gpu_mean_ms_per_frame": 15.25,
+    "gpu_p95_ms_per_frame": 32.1,
+    "end_to_end_fps": 16.32,
+    "note": "end_to_end gồm decode + vẽ + encode; trên Jetson không có các chi phí này"
+  },
+  "jetson_orin_nx_estimate": {
+    "factor_from_3060": 2.06,
+    "layer1_ms_per_frame": 29.62,
+    "layer23_cpu_ms": 3.0,
+    "total_ms_per_frame": 32.62,
+    "budget_30fps_ms": 33.3,
+    "headroom_pct": 2.0,
+    "warning": "hệ số 2.06x là ngoại suy từ spec, CHƯA đo trên Orin thật (trtexec)"
+  },
+  "tracking": {
+    "enabled": true,
+    "conf_det": 0.1,
+    "high_thresh": 0.45,
+    "low_thresh": 0.1,
+    "min_hits": 3,
+    "max_age_frames": 15,
+    "tracks_emitted": 56867,
+    "coasted_pct": 22.3,
+    "cpu_mean_ms": 0.463,
+    "cpu_p95_ms": 0.714,
+    "note": "coasted = khung đó không có detection khớp, hộp là dự đoán Kalman"
+  },
+  "sign_ocr": {
+    "enabled": true,
+    "model": "PP-OCRv3 (RapidOCR/onnxruntime) — det 2.3 + rec 10.2 + cls 0.6 MB",
+    "calls": 26,
+    "cpu_mean_ms": 140.1,
+    "tracks_with_value": {
+      "304": 60
+    },
+    "note": "giá trị chốt bằng bỏ phiếu có trọng số (điểm OCR × bề rộng hộp) trên toàn bộ vòng đời track biển báo"
+  },
+  "detections": {
+    "total": 62532,
+    "per_class": {
+      "car": 40245,
+      "person": 6836,
+      "large_vehicle": 5902,
+      "two_wheeler": 3447,
+      "no_entry": 2440,
+      "direction_mandatory": 1240,
+      "no_stopping_parking": 915,
+      "speed_limit": 455,
+      "tl_green": 360,
+      "w_roadworks": 200,
+      "end_speed_limit": 135,
+      "pedestrian_crossing": 95,
+      "w_other_danger": 90,
+      "tl_red": 50,
+      "w_children": 50,
+      "no_overtaking": 45,
+      "tl_yellow": 27
+    }
+  },
+  "lanes": {
+    "frames_with_both_lanes": 2558,
+    "coverage_pct": 47.4,
+    "measured_pct": 31.2,
+    "held_pct": 16.1,
+    "band_source_counts": {
+      "marking/marking": 8207,
+      "edge/marking": 2188,
+      "marking/edge": 950,
+      "edge/edge": 518
+    },
+    "semantic_frames": 1801,
+    "rejected_per_semantic_frame": {
+      "chi bat duoc 0 dai (can >= 6)": 1043,
+      "chi bat duoc 1 dai (can >= 6)": 77,
+      "chi bat duoc 2 dai (can >= 6)": 42,
+      "khong du vach ke that (chu yeu suy tu mep drivable)": 29,
+      "chi bat duoc 3 dai (can >= 6)": 25,
+      "chi bat duoc 4 dai (can >= 6)": 11,
+      "chi bat duoc 5 dai (can >= 6)": 10,
+      "lan hep 2.2m — qua hep cho mot lan xe": 1
+    },
+    "lane_width_m": {
+      "median": 3.76,
+      "p05": 2.94,
+      "p95": 4.9
+    },
+    "note": "marking = biên lấy từ class lane_marking; edge = lấy từ mép drivable_direct. measured = đo được ở khung đó; held = giữ lại kết quả tốt gần nhất (tối đa 12 khung ~0.4s) vì làn không thể biến mất trong 0.4 giây."
+  },
+  "horizon": {
+    "source": "điểm tụ hai biên làn, trung vị cửa sổ 60 frame",
+    "median_y_px": 579.9,
+    "p05_p95_y_px": [
+      524.9,
+      597.5
+    ],
+    "frame_height_px": 1080
+  },
+  "depth_cross_check": {
+    "samples": 46153,
+    "geom_minus_model_mean_m": 15.09,
+    "geom_minus_model_p95_m": 51.67,
+    "note": "intrinsics CHƯA hiệu chuẩn -> chênh lệch này chưa kết luận được model nào đúng"
+  },
+  "contract_validation": {
+    "model": null,
+    "validated_frames": 0,
+    "errors": [],
+    "note": "pydantic không có trong python3.14 -> bỏ qua kiểm tra"
+  },
+  "outputs": {
+    "jsonl": "/home/t9/code/P-162/training/layer1_pipeline_v2/outputs/test_video3_layer1.jsonl",
+    "video": "/home/t9/code/P-162/training/layer1_pipeline_v2/outputs/test_video3_layer1.mp4"
+  }
+}

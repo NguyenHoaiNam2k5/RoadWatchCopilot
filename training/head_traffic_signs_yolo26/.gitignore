@@ -1,0 +1,7 @@
+# Kết quả training và inference — tái tạo được bằng train.py / predict.py.
+runs/
+outputs/
+
+# Giữ lại các file đo đạc nếu muốn commit thủ công:
+!runs/**/results.csv
+!runs/**/eval_*.json

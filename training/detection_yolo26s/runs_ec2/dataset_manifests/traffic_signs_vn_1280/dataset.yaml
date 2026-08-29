@@ -1,0 +1,33 @@
+# Bản hạ 1280px của traffic_signs_vn — sinh bởi downscale_dataset.py
+path: /opt/dlami/nvme/data/traffic_signs_vn_1280
+train: images/train
+val: images/val
+
+names:
+  0: direction_mandatory
+  1: end_speed_limit
+  2: height_limit
+  3: lane_bicycle
+  4: lane_motor
+  5: min_speed_limit
+  6: no_bicycle
+  7: no_entry
+  8: no_horn
+  9: no_left_turn
+  10: no_motorcycle
+  11: no_overtaking
+  12: no_passenger_car
+  13: no_right_turn
+  14: no_stopping_parking
+  15: no_truck
+  16: no_uturn
+  17: no_vehicles
+  18: pedestrian_crossing
+  19: speed_limit
+  20: w_children
+  21: w_crossroad
+  22: w_merge
+  23: w_other_danger
+  24: w_pedestrian
+  25: w_roadworks
+  26: weight_limit

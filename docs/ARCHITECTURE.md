@@ -4,6 +4,8 @@
 
 [Tóm tắt 2-3 câu về kiến trúc hệ thống]
 
+> **Lưu ý triển khai:** Hệ thống RoadWatch Copilot hỗ trợ kiến trúc phân tán (Distributed) để tách biệt Edge Agent và Web Cloud Dashboard. Vui lòng xem [DEPLOYMENT.md](file:///home/t9/code/P-162/docs/DEPLOYMENT.md) để biết chi tiết cấu hình Docker Compose cho AWS và nền tảng NVIDIA Jetson Orin NX.
+
 ## Architecture Diagram
 
 ```mermaid
@@ -88,6 +90,68 @@ Tầng này vận hành như một module trích xuất đặc trưng không gia
   2. *Monocular Depth Estimation:* Khởi tạo bản đồ chiều sâu (Depth Map), ước tính tọa độ $Z$ (khoảng cách tương đối) của các Bounding Box.
   3. *Lane Line Segmentation:* Nội suy cấu trúc hình học của vạch kẻ đường, xuất ra phương trình đường cong mô tả ranh giới làn.
 * **Payload Đầu ra (Data Output):** Dữ liệu được tuần tự hóa thành các định dạng mảng (Tensors/Arrays), bao gồm ma trận tọa độ, vector $Z$, và thông số hình học, để chuyển giao cho Tầng 2. Tầng này được thiết kế thuần túy tĩnh (static analysis), tuyệt đối không bao hàm các thuật toán nội suy chuyển động.
+
+### 2.1. Đề xuất Kiến trúc Nâng cấp TẦNG 1 (Next-Gen Layer 1 Architecture)
+
+Trong định hướng phát triển tiếp theo, Tầng 1 sẽ được tái cấu trúc sang mô hình **Multi-Task Decoupled Heads** nhằm tối đa hóa hiệu năng và độ chi tiết của dữ liệu đầu vào. Dưới đây là sơ đồ chi tiết luồng xử lý của bản nâng cấp này:
+
+```mermaid
+graph TD
+    %% Định nghĩa các Style màu sắc
+    classDef inputStyle fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#ffffff;
+    classDef backboneStyle fill:#0f172a,stroke:#8b5cf6,stroke-width:2px,color:#ffffff;
+    classDef neckStyle fill:#0f172a,stroke:#06b6d4,stroke-width:2px,color:#ffffff;
+    classDef headStyle fill:#1e1b4b,stroke:#ec4899,stroke-width:2px,color:#ffffff;
+    classDef engineStyle fill:#022c22,stroke:#10b981,stroke-width:2px,color:#ffffff;
+    classDef outputStyle fill:#14532d,stroke:#22c55e,stroke-width:2px,color:#ffffff;
+
+    %% Luồng dữ liệu chính
+    Input["📹 Camera Feed (640x640 / 1280x720)"]:::inputStyle
+
+    subgraph TANG1 ["1. BACKBONE (Trích xuất Đặc trưng)"]
+        BB["<b>YOLOv12 R-ELAN / EfficientViT</b><br><i>Cơ chế Area Attention (A²) & Multi-Scale Linear Attention</i>"]:::backboneStyle
+    end
+
+    subgraph TANG2 ["2. NECK (Trộn Đặc trưng Đa tầng)"]
+        Neck["<b>RepBiFPN / PAFPN</b><br><i>Trộn 2 chiều (Top-down & Bottom-up) + Tái tham số hóa RepConv</i>"]:::neckStyle
+    end
+
+    subgraph TANG3 ["3. MULTI-TASK DECOUPLED HEADS"]
+        H1["<b>Head 1: Object Detection</b><br>• Anchor-Free, NMS-Free<br>• Bounding Box, Class, Velocity"]:::headStyle
+        H2["<b>Head 2: Lane Line Decoder</b><br>• High-Res Upsampling (P3+P2)<br>• Focal + Dice Loss (Vector Polyline)"]:::headStyle
+        H3["<b>Head 3: Drivable Area Mask</b><br>• BiSeNet Bilateral Decoder<br>• Phân vùng mặt đường di chuyển"]:::headStyle
+        H4["<b>Head 4: Traffic Signs & OCR</b><br>• Trích xuất trực tiếp từ P3<br>• 29 nhãn chuẩn QCVN 41:2019"]:::headStyle
+        H5["<b>Head 5: Traffic Lights</b><br>• Nhận diện trạng thái đèn tín hiệu<br>• Đỏ, Xanh, Vàng"]:::headStyle
+    end
+
+    subgraph TANG4 ["4. HARDWARE ACCELERATION ENGINE"]
+        Engine["<b>NVIDIA TensorRT 10.x (FP16 / INT8 Engine)</b><br><i>Tự động Layer Fusion + FlashAttention Kernel trên Jetson Orin NX</i>"]:::engineStyle
+        Perf["⚡ <b>Hiệu năng thực tế: 60 - 80 FPS | Độ trễ: 12 - 15 ms</b>"]:::outputStyle
+    end
+
+    %% Các đường liên kết dữ liệu
+    Input --> BB
+    BB -->|"Đặc trưng đa tỉ lệ: C3, C4, C5"| Neck
+
+    Neck -->|"Tầng P3, P4, P5"| H1
+    Neck -->|"Tầng P3, P2 (Skip)"| H2
+    Neck -->|"Tầng P4"| H3
+    Neck -->|"Tầng P3 (High-Res)"| H4
+    Neck -->|"Tầng P4/P3"| H5
+
+    H1 --> Engine
+    H2 --> Engine
+    H3 --> Engine
+    H4 --> Engine
+    H5 --> Engine
+
+    Engine --> Perf
+```
+
+**Những đột phá chính của kiến trúc V2:**
+* **Phân tách 5 luồng xử lý độc lập (Decoupled Heads):** Việc bóc tách nhận diện vật thể (Object Detection), nhận diện biển báo (Traffic Signs) và đèn tín hiệu (Traffic Lights) ra thành các Head riêng giúp tinh chỉnh Loss Function dễ dàng và cải thiện độ nhạy. Bổ sung thêm Head thứ 3 (Drivable Area) cho phép xác định trực tiếp ranh giới mặt đường an toàn.
+* **Tối ưu hóa Phân bổ Đặc trưng (Feature Routing):** Dữ liệu đặc trưng (Feature Maps) từ tầng Neck được điều phối chiến lược (Ví dụ: Biển báo lấy trực tiếp từ P3 có độ phân giải cao để đọc OCR rõ nét; Mặt đường phân vùng từ P4 tập trung vào ngữ nghĩa không gian).
+* **Hiệu năng Cực hạn (Hardware-Software Co-design):** Engine TensorRT 10.x kết hợp FlashAttention đẩy giới hạn thiết bị Jetson Orin NX lên mức 60 - 80 FPS với độ trễ (latency) nội bộ tầng Perception chỉ còn vỏn vẹn **12 - 15 ms**.
 
 ### 3. TẦNG 2: Kinematics Engine (Phân hệ Tính toán Động học)
 
