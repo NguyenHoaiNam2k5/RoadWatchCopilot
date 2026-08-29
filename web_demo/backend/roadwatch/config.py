@@ -38,7 +38,7 @@ def _is_inside(path: Path, root: Path) -> bool:
 class ConfigManager:
     """Thread-safe configuration with a checked, local runtime override."""
 
-    MUTABLE_SECTIONS = {"app", "inference", "tracking", "risk", "alerts", "audio", "vehicle"}
+    MUTABLE_SECTIONS = {"app", "inference", "tracking", "risk", "alerts", "audio", "vehicle", "traffic_context"}
 
     def __init__(self, runtime_path: Path | None = None) -> None:
         self.runtime_path = runtime_path or RUNTIME_CONFIG_PATH
@@ -56,6 +56,18 @@ class ConfigManager:
             base["app"]["default_source"] = source
         if os.getenv("ROADWATCH_DISABLE_AUDIO", "0") == "1":
             base["audio"]["enabled"] = False
+        if os.getenv("ROADWATCH_AUDIO_OUTPUT"):
+            base["audio"]["output_owner"] = os.environ["ROADWATCH_AUDIO_OUTPUT"]
+        elif os.getenv("ROADWATCH_CLOUD_MODE"):
+            # Cloud Web has no user-facing speaker. The authenticated browser
+            # is the sole playback owner, even when server audio is disabled.
+            base["audio"]["output_owner"] = "browser"
+        if os.getenv("ROADWATCH_TTS_PROVIDER"):
+            base["audio"]["provider"] = os.environ["ROADWATCH_TTS_PROVIDER"].strip().lower()
+        if os.getenv("ROADWATCH_TTS_VOICE"):
+            base["audio"]["piper_voice"] = os.environ["ROADWATCH_TTS_VOICE"]
+        if os.getenv("ROADWATCH_TTS_VOICE_NAME"):
+            base["audio"]["piper_voice_name"] = os.environ["ROADWATCH_TTS_VOICE_NAME"]
         if os.getenv("ROADWATCH_DEVICE"):
             base["inference"]["device"] = os.environ["ROADWATCH_DEVICE"]
         if os.getenv("ROADWATCH_RUNTIME"):
@@ -70,6 +82,28 @@ class ConfigManager:
             ]
         if os.getenv("ROADWATCH_MAX_FPS"):
             base["app"]["max_processed_fps"] = float(os.environ["ROADWATCH_MAX_FPS"])
+        if os.getenv("ROADWATCH_STREAM_FPS"):
+            base["app"]["stream_fps"] = float(os.environ["ROADWATCH_STREAM_FPS"])
+        if os.getenv("ROADWATCH_STREAM_JPEG_QUALITY"):
+            base["app"]["stream_jpeg_quality"] = int(
+                os.environ["ROADWATCH_STREAM_JPEG_QUALITY"]
+            )
+        if os.getenv("ROADWATCH_STREAM_MAX_WIDTH"):
+            base["app"]["stream_max_width"] = int(
+                os.environ["ROADWATCH_STREAM_MAX_WIDTH"]
+            )
+        if os.getenv("ROADWATCH_PUBLISH_SKIPPED_FRAMES"):
+            base["app"]["publish_skipped_frames"] = os.environ[
+                "ROADWATCH_PUBLISH_SKIPPED_FRAMES"
+            ].lower() in {"1", "true", "yes", "on"}
+        if os.getenv("ROADWATCH_ASYNC_OPTIONAL"):
+            base["inference"]["async_optional_perception"] = os.environ[
+                "ROADWATCH_ASYNC_OPTIONAL"
+            ].lower() in {"1", "true", "yes", "on"}
+        if os.getenv("ROADWATCH_TRAFFIC_CONTEXT_MODE"):
+            requested_context_mode = os.environ["ROADWATCH_TRAFFIC_CONTEXT_MODE"].strip().lower()
+            if requested_context_mode in {"off", "shadow", "enforce"}:
+                base.setdefault("traffic_context", {})["mode"] = requested_context_mode
         if os.getenv("ROADWATCH_CLOUD_MODE"):
             # Cloud Run is an evaluation/replay plane. Keep the deterministic
             # edge profile untouched while avoiding a PyTorch classifier cold
@@ -149,6 +183,13 @@ class ConfigManager:
 
     @staticmethod
     def _validate(config: dict[str, Any]) -> None:
+        app = config["app"]
+        if not 1.0 <= float(app.get("stream_fps", 30.0)) <= 60.0:
+            raise ValueError("stream_fps phải nằm trong [1, 60]")
+        if not 35 <= int(app.get("stream_jpeg_quality", 72)) <= 95:
+            raise ValueError("stream_jpeg_quality phải nằm trong [35, 95]")
+        if not 320 <= int(app.get("stream_max_width", 1280)) <= 3840:
+            raise ValueError("stream_max_width phải nằm trong [320, 3840]")
         inf = config["inference"]
         if not 0.05 <= float(inf["object_confidence"]) <= 0.99:
             raise ValueError("object_confidence phải nằm trong [0.05, 0.99]")
@@ -170,6 +211,9 @@ class ConfigManager:
             raise ValueError("Ngưỡng FCW warning phải nhỏ hơn critical")
         if config["vehicle"]["profile"] not in config["vehicle"]["profiles"]:
             raise ValueError("Vehicle profile không tồn tại")
+        context_mode = str(config.get("traffic_context", {}).get("mode", "off")).lower()
+        if context_mode not in {"off", "shadow", "enforce"}:
+            raise ValueError("traffic_context.mode phải là off, shadow hoặc enforce")
 
     @staticmethod
     def model_path(name: str) -> Path:

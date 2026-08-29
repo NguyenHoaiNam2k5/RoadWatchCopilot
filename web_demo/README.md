@@ -62,20 +62,50 @@ Profile đang chạy được trả về trong `GET /api/health` và `GET /api/s
 trường `alert_copy_profile`. Việc đổi profile chỉ thay nội dung cảnh báo; không
 thay model, ngưỡng risk, tracking hoặc đường chạy inference.
 
-Piper là TTS release baseline. VieNeu-TTS v3 Turbo chỉ là candidate A/B và mặc định
-không được bật:
+Piper `vi_VN-vais1000-medium` là TTS release chính thức của bản demo. Trong
+RoadWatch, voice này được định danh là **Trúc Ly** để hiển thị nhất quán trên
+HUD/status. Model Piper hiện có một speaker và metadata không chứa `speaker_id_map`,
+vì vậy tên “Trúc Ly” là tên release của sản phẩm, không phải một speaker ID do
+model tự khai báo. VieNeu-TTS v3 Turbo chỉ là candidate A/B và mặc định không
+được bật:
 
 ```powershell
 # Cấu hình an toàn mặc định
 $env:ROADWATCH_TTS_PROVIDER = "piper"
+$env:ROADWATCH_TTS_VOICE = "voices/vi_VN-vais1000-medium.onnx"
+$env:ROADWATCH_TTS_VOICE_NAME = "Trúc Ly"
 
-# Candidate local (chỉ bật sau khi đã cài dependency và muốn benchmark)
+# Candidate local (chỉ bật rõ ràng để benchmark, không phải release)
 pip install -r requirements-tts-vieneu.txt
 $env:ROADWATCH_TTS_PROVIDER = "vieneu"
 $env:ROADWATCH_TTS_BACKEND = "onnx"
 $env:ROADWATCH_TTS_PRECISION = "int8"
 $env:ROADWATCH_TTS_VOICE_NAME = "Minh Triết"
 ```
+
+`.\scripts\setup.ps1` tự tải hai file Piper vào `voices/` bằng lệnh:
+
+```powershell
+& ".\.venv\Scripts\python.exe" -m piper.download_voices vi_VN-vais1000-medium --data-dir voices
+```
+
+Sau đó setup build bundle `frontend/dist-ui-v4`. Lệnh chạy demo bình thường sẽ
+tự chọn bundle này, khóa Piper/Trúc Ly, bật `Traffic Context v1` ở chế độ
+`enforce` và dùng Browser Web Audio làm audio owner:
+
+```powershell
+.\scripts\start.ps1 -Port 8013
+```
+
+Không cần đặt biến môi trường cho bản demo. Để kiểm tra fallback của chính sách
+traffic context, dùng `scripts/start.ps1 -TrafficContextMode off`; để chỉ
+ghi telemetry mà chưa đổi audio, dùng `-TrafficContextMode shadow`.
+
+Nếu cần kiểm tra provider candidate một cách có chủ đích, dùng
+`.\scripts\start.ps1 -TtsProvider vieneu`; quay lại bản release bằng
+`.\scripts\start.ps1 -TtsProvider piper`. Nếu thiếu voice, entrypoint dừng
+với lỗi rõ ràng thay vì âm thầm rơi xuống giọng hệ thống có thể đọc tiếng Việt
+như tiếng Anh.
 
 Chạy A/B trên toàn bộ corpus canonical của profile đang bật và lưu report local:
 

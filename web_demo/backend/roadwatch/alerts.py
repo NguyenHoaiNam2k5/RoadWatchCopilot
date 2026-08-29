@@ -6,7 +6,7 @@ from collections import defaultdict, deque
 from typing import Any
 
 from .alert_copy import alert_word_count, validate_alert_message
-from .sign_arbitration import arbitrate_sign_candidates
+from .sign_arbitration import arbitrate_sign_candidates, is_ego_lane_bound
 
 
 SEVERITY_RANK = {"informational": 0, "advisory": 1, "warning": 2, "critical": 3}
@@ -16,6 +16,21 @@ EVENT_SPECIFICITY = {
     "cut_in": 2,
     "lead_vehicle_braking": 3,
     "cross_traffic": 4,
+}
+IN_DENSE_SIGN_AUDIO_LABELS = {
+    "Stop",
+    "Red Light",
+    "Traffic light ahead",
+    "Pedestrian Crossing",
+    "Pedestrian Lane",
+    "Children Crossing",
+    "Road Work Ahead",
+    "Accident area",
+    "Obstacle on the Road",
+    "Slippery Road",
+    "Danger",
+    "Slow Down",
+    "Level Crossing with Barriers",
 }
 
 
@@ -55,6 +70,33 @@ class AlertGovernor:
         self._audio_history_by_key.clear()
         self.last_suppressed = []
 
+    @staticmethod
+    def _dense_warning_is_actionable(candidate: dict[str, Any]) -> bool:
+        """Keep only alerts with evidence of impact on the ego path audible."""
+
+        if candidate.get("severity") == "critical":
+            return True
+        event_type = str(candidate.get("event_type", ""))
+        evidence = candidate.get("evidence") or {}
+        if event_type == "speed_sign":
+            return False
+        if event_type == "traffic_sign":
+            label = str(evidence.get("label", ""))
+            return label in IN_DENSE_SIGN_AUDIO_LABELS and is_ego_lane_bound(candidate)
+        risk = float(candidate.get("risk_score", 0.0) or 0.0)
+        if risk >= 0.72:
+            return True
+        if bool(evidence.get("near_field_imminent")) or bool(evidence.get("emergency_near_field")):
+            return True
+        if float(evidence.get("relative_closing_rate_per_s", 0.0) or 0.0) >= 0.30:
+            return True
+        if event_type == "ldw":
+            return (
+                float(evidence.get("lane_quality", 0.0) or 0.0) >= 0.70
+                and abs(float(evidence.get("lane_offset", 0.0) or 0.0)) >= 0.45
+            )
+        return False
+
     def decide(
         self,
         candidates: list[dict[str, Any]],
@@ -62,6 +104,7 @@ class AlertGovernor:
         clock: float | None = None,
         frame_id: int | None = None,
         source_time: float | None = None,
+        context: dict[str, Any] | None = None,
     ) -> tuple[list[dict[str, Any]], int]:
         now = now or time.time()
         clock = now if clock is None else clock
@@ -187,6 +230,10 @@ class AlertGovernor:
                 "suppression_reason": None,
                 "audio_status": "not_requested",
                 "audio_action": "hud",
+                "canonical_audio_key": (
+                    f"{candidate.get('semantic_audio_key') or candidate.get('cooldown_key') or candidate['event_type']}:"
+                    f"{validate_alert_message(candidate['message']).casefold()}"
+                ),
                 # Different signs must not silently replace one another in the
                 # asynchronous audio queue. Repeated detections of the same
                 # physical/sign class still supersede stale copies.
@@ -194,6 +241,33 @@ class AlertGovernor:
             }
             accepted.append(event)
             self._last_by_key[key] = (clock, candidate["severity"])
+
+        context = context or {}
+        context_mode = str(context.get("mode", "normal"))
+        policy_mode = str(context.get("policy_mode", "off"))
+        dense_enforced = context_mode == "dense" and policy_mode == "enforce"
+        for event in accepted:
+            event["context_mode"] = context_mode
+            event["audio_route"] = "normal"
+            event["display_scope"] = "hazard_banner"
+            if event.get("is_traffic_sign") and not event.get("audio_eligible", True):
+                event["audio_route"] = "hud_only"
+                event["display_scope"] = "hud_context"
+            elif dense_enforced and event.get("audio_eligible", True) and not self._dense_warning_is_actionable(event):
+                event["audio_eligible"] = False
+                event["audio_action"] = "hud"
+                event["audio_route"] = "hud_only"
+                event["display_scope"] = "hud_context"
+                event["audio_status"] = "suppressed"
+                event["suppression_reason"] = "dense_traffic_context"
+                suppressed += 1
+                self.last_suppressed.append(
+                    {
+                        **event,
+                        "lifecycle_status": "accepted",
+                        "suppression_reason": "dense_traffic_context",
+                    }
+                )
 
         audio_candidates = [item for item in accepted if item.get("audio_eligible", True)]
         if audio_candidates:
@@ -213,10 +287,12 @@ class AlertGovernor:
             if winner["severity"] == "critical":
                 winner["audio_action"] = "beep_tts"
                 winner["audio_status"] = "queued"
+                winner["audio_route"] = "beep_tts"
                 self._last_audio = clock
             elif not budget_available:
                 suppressed += 1
                 winner["audio_status"] = "suppressed"
+                winner["audio_route"] = "suppressed"
                 winner["suppression_reason"] = "semantic_audio_budget"
                 self.last_suppressed.append({
                     **winner,
@@ -226,6 +302,7 @@ class AlertGovernor:
             elif clock - self._last_audio >= audio_gap:
                 winner["audio_action"] = "tts"
                 winner["audio_status"] = "queued"
+                winner["audio_route"] = "tts"
                 self._last_audio = clock
                 history.append(clock)
                 if winner["event_type"] == "speed_sign":
@@ -233,6 +310,7 @@ class AlertGovernor:
             else:
                 suppressed += 1
                 winner["audio_status"] = "suppressed"
+                winner["audio_route"] = "suppressed"
                 winner["suppression_reason"] = "global_audio_gap"
                 self.last_suppressed.append(
                     {
@@ -255,6 +333,7 @@ class AlertGovernor:
                         pending_seconds = float(
                             self.config.get("speed_sign_audio_pending_seconds", 4.0)
                         )
+
                         self._pending_speed_sign = (
                             {key: value for key, value in winner.items() if key not in {
                                 "event_id", "created_at", "expires_at", "lifecycle_status",
@@ -263,6 +342,49 @@ class AlertGovernor:
                             }},
                             clock + pending_seconds,
                         )
+
+        # The attention cue is intentionally a first-class event so the
+        # Engineer Console can audit why it happened.  It never carries
+        # spoken text and is omitted whenever a current threat exists.
+        if (
+            dense_enforced
+            and bool(context.get("attention_due"))
+            and str(context.get("risk_state", "calm")) != "threat"
+        ):
+            now_epoch = time.time() if now is None else now
+            accepted.append(
+                {
+                    "event_type": "traffic_context_attention",
+                    "severity": "informational",
+                    "message": "Giao thông đông; cảnh báo chọn lọc.",
+                    "display_message": "Giao thông đông; cảnh báo chọn lọc.",
+                    "spoken_message": "",
+                    "confidence": 1.0,
+                    "risk_score": 0.0,
+                    "object_id": None,
+                    "location": "phía trước",
+                    "audio_eligible": False,
+                    "audio_action": "context_beep",
+                    "audio_route": "context_beep",
+                    "audio_status": "queued",
+                    "display_scope": "hud_context",
+                    "context_mode": context_mode,
+                    "suppression_reason": None,
+                    "event_id": str(uuid.uuid4()),
+                    "frame_id": frame_id,
+                    "source_time": source_time,
+                    "created_at": now_epoch,
+                    "expires_at": now_epoch + float(self.config.get("advisory_ttl_seconds", 2.0)),
+                    "lifecycle_status": "accepted",
+                    "supersede_key": "traffic_context_attention",
+                    "evidence": {
+                        "density_score": context.get("density_score", 0.0),
+                        "confirmed_road_users": context.get("confirmed_road_users", 0),
+                        "two_wheeler_count": context.get("two_wheeler_count", 0),
+                        "audio_policy": context.get("audio_policy", "dense_selective"),
+                    },
+                }
+            )
 
         # A higher-priority event can win this frame. Re-arm confirmed signs
         # that were accepted for HUD but did not receive an audio slot.

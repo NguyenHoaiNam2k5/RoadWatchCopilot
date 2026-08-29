@@ -29,6 +29,29 @@ from .uploads import save_upload
 LOGGER = logging.getLogger(__name__)
 
 
+def _frontend_release() -> dict[str, str]:
+    configured = os.getenv("ROADWATCH_FRONTEND_DIST", "").strip()
+    if configured:
+        path = Path(configured).resolve()
+    else:
+        candidates = (
+            PROJECT_ROOT / "frontend" / "dist-ui-v4",
+            PROJECT_ROOT / "frontend" / "dist-ui-v3",
+            PROJECT_ROOT / "frontend" / "dist-ui-v2",
+            PROJECT_ROOT / "frontend" / "dist",
+            PROJECT_ROOT / "frontend" / "dist-local",
+        )
+        path = next(
+            (candidate.resolve() for candidate in candidates if (candidate / "index.html").is_file()),
+            (PROJECT_ROOT / "frontend" / "dist").resolve(),
+        )
+    index = path / "index.html"
+    return {
+        "bundle": path.name,
+        "index_mtime": str(index.stat().st_mtime_ns) if index.is_file() else "missing",
+    }
+
+
 def create_app(start_pipeline: bool = False, database_path: Path | None = None) -> FastAPI:
     config_manager = ConfigManager()
     storage = Storage(database_path)
@@ -169,6 +192,7 @@ def create_app(start_pipeline: bool = False, database_path: Path | None = None) 
         result["startup"] = startup
         result["alert_copy_profile"] = alert_copy_profile()
         result["tts"] = tts_gateway.status()
+        result["frontend_release"] = _frontend_release()
         result["asset_bootstrap"] = getattr(
             app.state, "asset_bootstrap", {"enabled": False, "reason": "not_started"}
         )
@@ -210,6 +234,7 @@ def create_app(start_pipeline: bool = False, database_path: Path | None = None) 
         result["cloud_full_perception"] = os.getenv("ROADWATCH_CLOUD_FULL", "0") == "1"
         result["alert_copy_profile"] = alert_copy_profile()
         result["tts"] = tts_gateway.status()
+        result["frontend_release"] = _frontend_release()
         return result
 
     @app.get("/api/media/file")
@@ -373,8 +398,15 @@ def create_app(start_pipeline: bool = False, database_path: Path | None = None) 
             headers={
                 "Cache-Control": "private, max-age=86400",
                 "X-RoadWatch-TTS-Provider": audio.provider,
+                # HTTP headers are Latin-1/ASCII in the current test client;
+                # keep the accented display name in JSON/status and use an
+                # ASCII wire token for the audio response.
+                "X-RoadWatch-TTS-Voice": "Truc-Ly"
+                if (audio.voice_name or "Trúc Ly") == "Trúc Ly"
+                else (audio.voice_name or "Truc-Ly"),
                 "X-RoadWatch-TTS-Cache": "hit" if audio.cache_hit else "miss",
                 "X-RoadWatch-TTS-Ms": f"{audio.synthesis_ms:.3f}",
+                "X-RoadWatch-TTS-Model": audio.voice_model_sha256 or "unknown",
                 **(
                     {"X-RoadWatch-TTS-Fallback": audio.fallback_reason[:300]}
                     if audio.fallback_reason
@@ -431,9 +463,24 @@ def create_app(start_pipeline: bool = False, database_path: Path | None = None) 
         except WebSocketDisconnect:
             return
 
-    frontend_dist = Path(
-        os.getenv("ROADWATCH_FRONTEND_DIST", str(PROJECT_ROOT / "frontend" / "dist"))
-    ).resolve()
+    configured_frontend = os.getenv("ROADWATCH_FRONTEND_DIST", "").strip()
+    if configured_frontend:
+        frontend_dist = Path(configured_frontend).resolve()
+    else:
+        # Prefer the newest local bundle when uvicorn is launched directly.
+        # Docker/Cloud only ships frontend/dist, so it remains the final
+        # candidate. An explicit env path still wins for rollback/canary.
+        frontend_candidates = (
+            PROJECT_ROOT / "frontend" / "dist-ui-v4",
+            PROJECT_ROOT / "frontend" / "dist-ui-v3",
+            PROJECT_ROOT / "frontend" / "dist-ui-v2",
+            PROJECT_ROOT / "frontend" / "dist",
+            PROJECT_ROOT / "frontend" / "dist-local",
+        )
+        frontend_dist = next(
+            (candidate.resolve() for candidate in frontend_candidates if (candidate / "index.html").is_file()),
+            (PROJECT_ROOT / "frontend" / "dist").resolve(),
+        )
     if frontend_dist.exists():
         assets = frontend_dist / "assets"
         if assets.exists():

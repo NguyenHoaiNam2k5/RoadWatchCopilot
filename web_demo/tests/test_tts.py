@@ -18,7 +18,14 @@ from roadwatch.alert_copy import (
 )
 from roadwatch.audio import AudioManager
 from roadwatch.api import create_app
-from roadwatch.tts import PiperGateway, PiperSynthesizer, TtsAudio, default_alert_corpus
+from roadwatch.tts import (
+    PiperGateway,
+    PiperSynthesizer,
+    TtsAudio,
+    default_alert_corpus,
+    normalize_tts_text,
+    piper_voice_fingerprint,
+)
 from roadwatch.tts_vieneu import VieNeuSynthesizer
 
 
@@ -76,10 +83,37 @@ def test_piper_synthesizer_returns_valid_wav_and_caches(tmp_path: Path) -> None:
     assert first.wav[:4] == b"RIFF"
     assert first.wav[8:12] == b"WAVE"
     assert first.provider == "piper/vi_VN-vais1000-medium"
+    assert first.voice_name == "Trúc Ly"
     assert first.cache_hit is False
     assert second.cache_hit is True
     assert second.wav == first.wav
     assert voice.calls == 1
+
+
+def test_tts_normalizes_adjacent_repeated_tokens() -> None:
+    assert normalize_tts_text("Cảnh cảnh báo báo va va chạm chạm") == "Cảnh báo va chạm"
+
+
+def test_piper_cache_fingerprint_includes_model_and_config(tmp_path: Path) -> None:
+    model = tmp_path / "vi_VN-test.onnx"
+    model.write_bytes(b"model-v1")
+    config = Path(f"{model}.json")
+    config.write_text(
+        '{"audio":{"sample_rate":22050,"quality":"medium"},'
+        '"espeak":{"voice":"vi"},"num_speakers":1,"speaker_id_map":{}}',
+        encoding="utf-8",
+    )
+
+    fingerprint = piper_voice_fingerprint(str(model))
+
+    assert fingerprint["language"] == "vi_VN"
+    assert fingerprint["espeak_voice"] == "vi"
+    assert fingerprint["sample_rate"] == 22050
+    assert fingerprint["quality"] == "medium"
+    assert fingerprint["num_speakers"] == 1
+    assert fingerprint["speaker_id_map"] == {}
+    assert len(fingerprint["model_sha256"]) == 64
+    assert len(fingerprint["config_sha256"]) == 64
 
 
 def test_warmup_executes_graph_and_primes_vietnamese_phrase(tmp_path: Path) -> None:
@@ -95,6 +129,7 @@ def test_warmup_executes_graph_and_primes_vietnamese_phrase(tmp_path: Path) -> N
     assert voice.calls == 1
     assert result.cache_hit is True
     assert synthesizer.status()["loaded"] is True
+    assert synthesizer.status()["voice_name"] == "Trúc Ly"
 
 
 def test_default_alert_corpus_contains_speed_fcw_and_lane_messages() -> None:

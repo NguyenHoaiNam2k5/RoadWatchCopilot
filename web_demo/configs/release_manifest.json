@@ -15,6 +15,23 @@
     "speed_classifier_model": "roadwatch_speed_digits_v2.pt",
     "lane_model": "yolop_lane_detection_640.onnx"
   },
+  "demo_runtime": {
+    "frontend_bundle": "frontend/dist-ui-v4",
+    "fallback_frontend_bundles": [
+      "frontend/dist-ui-v3",
+      "frontend/dist-ui-v2",
+      "frontend/dist",
+      "frontend/dist-local"
+    ],
+    "audio_output_owner": "browser",
+    "tts_provider": "piper",
+    "tts_model": "vi_VN-vais1000-medium",
+    "tts_voice_name": "Trúc Ly",
+    "tts_voice_files": [
+      "voices/vi_VN-vais1000-medium.onnx",
+      "voices/vi_VN-vais1000-medium.onnx.json"
+    ]
+  },
   "artifacts": [
     {
       "component": "object_detector_pytorch",

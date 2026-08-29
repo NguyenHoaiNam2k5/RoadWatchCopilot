@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -12,6 +13,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 from collections.abc import Iterable
+from functools import lru_cache
 from typing import Any, Callable, Protocol
 
 from .alert_copy import (
@@ -30,7 +32,9 @@ from .config import PROJECT_ROOT
 
 
 DEFAULT_VOICE = "voices/vi_VN-vais1000-medium.onnx"
+DEFAULT_VOICE_NAME = "Trúc Ly"
 MAX_TEXT_LENGTH = 240
+PIPER_CACHE_NAMESPACE = "piper-v3"
 
 
 @dataclass(frozen=True)
@@ -40,6 +44,8 @@ class TtsAudio:
     cache_hit: bool
     synthesis_ms: float
     fallback_reason: str | None = None
+    voice_name: str | None = None
+    voice_model_sha256: str | None = None
 
 
 class TTSProvider(Protocol):
@@ -55,11 +61,71 @@ class TTSProvider(Protocol):
     def status(self) -> dict[str, Any]: ...
 
 
-def _normalise_text(text: str) -> str:
-    value = validate_alert_message(text)
+def _collapse_adjacent_duplicate_tokens(text: str) -> str:
+    """Repair a malformed repeated-token sentence before it reaches Piper.
+
+    The normalizer is deliberately limited to adjacent duplicates. It does not
+    rewrite valid Vietnamese wording or infer new alert content.
+    """
+
+    tokens = " ".join(str(text).split()).split(" ")
+    result: list[str] = []
+    previous_key = ""
+    for token in tokens:
+        key = re.sub(r"[^\wÀ-ỹĐđ]+", "", token, flags=re.UNICODE).casefold()
+        if key and key == previous_key:
+            continue
+        result.append(token)
+        if key:
+            previous_key = key
+    return " ".join(result)
+
+
+def normalize_tts_text(text: str) -> str:
+    """Return bounded Vietnamese text with adjacent duplicate tokens removed."""
+
+    value = validate_alert_message(_collapse_adjacent_duplicate_tokens(text))
     if len(value) > MAX_TEXT_LENGTH:
         raise ValueError(f"Thông điệp TTS vượt {MAX_TEXT_LENGTH} ký tự")
     return value
+
+
+# Backward-compatible private alias used by the optional VieNeu adapter.
+_normalise_text = normalize_tts_text
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+@lru_cache(maxsize=8)
+def piper_voice_fingerprint(voice_path: str) -> dict[str, Any]:
+    """Read immutable Piper metadata once per process and return its fingerprint."""
+
+    model = Path(voice_path).resolve()
+    config_path = Path(f"{model}.json")
+    if not model.is_file() or not config_path.is_file():
+        raise FileNotFoundError(f"Thiếu Piper voice/config: {model.name}")
+    import json
+
+    metadata = json.loads(config_path.read_text(encoding="utf-8"))
+    espeak_voice = str(metadata.get("espeak", {}).get("voice", ""))
+    return {
+        "model": model.name,
+        "model_sha256": _sha256_file(model),
+        "config_sha256": _sha256_file(config_path),
+        "language": "vi_VN" if espeak_voice == "vi" else espeak_voice,
+        "espeak_voice": espeak_voice,
+        "sample_rate": int(metadata.get("audio", {}).get("sample_rate", 0)),
+        "quality": str(metadata.get("audio", {}).get("quality", "")),
+        "num_speakers": int(metadata.get("num_speakers", 1)),
+        "speaker_id_map": metadata.get("speaker_id_map", {}),
+        "cache_namespace": PIPER_CACHE_NAMESPACE,
+    }
 
 
 def default_alert_corpus() -> tuple[str, ...]:
@@ -108,12 +174,17 @@ class PiperSynthesizer:
         *,
         cache_size: int = 64,
         voice_factory: Callable[[str], Any] | None = None,
+        voice_name: str | None = None,
     ) -> None:
         configured = voice_path or os.getenv("ROADWATCH_TTS_VOICE", DEFAULT_VOICE)
         path = Path(configured)
         if not path.is_absolute():
             path = PROJECT_ROOT / path
         self.voice_path = path.resolve()
+        self.voice_name = (
+            voice_name
+            or os.getenv("ROADWATCH_TTS_VOICE_NAME", DEFAULT_VOICE_NAME)
+        ).strip() or DEFAULT_VOICE_NAME
         self.cache_size = max(1, min(int(cache_size), 256))
         self._voice_factory = voice_factory
         self._voice: Any | None = None
@@ -161,15 +232,25 @@ class PiperSynthesizer:
         return self._voice
 
     def synthesize(self, text: str) -> TtsAudio:
-        message = _normalise_text(text)
-        key = hashlib.sha256(f"v1:{message}".encode("utf-8")).hexdigest()
+        message = normalize_tts_text(text)
+        fingerprint = piper_voice_fingerprint(str(self.voice_path))
+        key = hashlib.sha256(
+            f"{PIPER_CACHE_NAMESPACE}:{fingerprint['model_sha256']}:{fingerprint['config_sha256']}:{message}".encode("utf-8")
+        ).hexdigest()
         with self._lock:
             self.requests += 1
             cached = self._cache.get(key)
             if cached is not None:
                 self._cache.move_to_end(key)
                 self.cache_hits += 1
-                return TtsAudio(cached, self.provider, True, 0.0)
+                return TtsAudio(
+                    cached,
+                    self.provider,
+                    True,
+                    0.0,
+                    voice_name=self.voice_name,
+                    voice_model_sha256=fingerprint["model_sha256"],
+                )
 
             started = time.perf_counter()
             output = io.BytesIO()
@@ -186,13 +267,22 @@ class PiperSynthesizer:
             self.syntheses += 1
             self.last_synthesis_ms = elapsed_ms
             self.error = None
-            return TtsAudio(audio, self.provider, False, elapsed_ms)
+            return TtsAudio(
+                audio,
+                self.provider,
+                False,
+                elapsed_ms,
+                voice_name=self.voice_name,
+                voice_model_sha256=fingerprint["model_sha256"],
+            )
 
     def status(self) -> dict[str, Any]:
         return {
             "available": self.available(),
             "provider": self.provider,
             "voice": self.voice_path.name,
+            "voice_name": self.voice_name,
+            "voice_alias": self.voice_name,
             "language": "vi_VN",
             "sample_rate": 22050,
             "loaded": self._voice is not None,
@@ -203,6 +293,19 @@ class PiperSynthesizer:
             "precache_target": self.precache_target,
             "load_ms": round(self.load_ms, 3),
             "last_synthesis_ms": round(self.last_synthesis_ms, 3),
+            **(
+                piper_voice_fingerprint(str(self.voice_path))
+                if self.available()
+                else {
+                    "model": self.voice_path.name,
+                    "model_sha256": None,
+                    "config_sha256": None,
+                    "quality": None,
+                    "num_speakers": None,
+                    "speaker_id_map": None,
+                    "cache_namespace": PIPER_CACHE_NAMESPACE,
+                }
+            ),
             "error": self.error,
         }
 
@@ -323,13 +426,15 @@ class PiperGateway:
                     ),
                     cache_hit=response.headers.get("X-RoadWatch-TTS-Cache", "miss") == "hit",
                     synthesis_ms=float(response.headers.get("X-RoadWatch-TTS-Ms", "0")),
+                    voice_name=response.headers.get("X-RoadWatch-TTS-Voice", DEFAULT_VOICE_NAME),
+                    voice_model_sha256=response.headers.get("X-RoadWatch-TTS-Model"),
                 )
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")[:300]
             raise RuntimeError(f"Piper service HTTP {exc.code}: {detail}") from exc
 
     def synthesize(self, text: str) -> TtsAudio:
-        message = _normalise_text(text)
+        message = normalize_tts_text(text)
         self.requests += 1
         started = time.perf_counter()
         try:
@@ -352,6 +457,8 @@ class PiperGateway:
                         cache_hit=result.cache_hit,
                         synthesis_ms=result.synthesis_ms,
                         fallback_reason=self.last_fallback_reason,
+                        voice_name=result.voice_name,
+                        voice_model_sha256=result.voice_model_sha256,
                     )
             else:
                 result = (
@@ -390,6 +497,18 @@ class PiperGateway:
                 else "dedicated_cloud_service" if self.remote_url else "local"
             ),
             "language": "vi_VN",
+            "voice_name": (
+                self.local.status().get("voice_name", DEFAULT_VOICE_NAME)
+                if self.requested_provider != "vieneu"
+                else DEFAULT_VOICE_NAME
+            ),
+            "voice_model": self.local.status().get("model", Path(DEFAULT_VOICE).name),
+            "voice_model_sha256": self.local.status().get("model_sha256"),
+            "voice_config_sha256": self.local.status().get("config_sha256"),
+            "sample_rate": self.local.status().get("sample_rate", 22050),
+            "num_speakers": self.local.status().get("num_speakers", 1),
+            "speaker_id_map": self.local.status().get("speaker_id_map", {}),
+            "cache_namespace": PIPER_CACHE_NAMESPACE,
             "requests": self.requests,
             "failed": self.failed,
             "fallbacks": self.fallbacks,

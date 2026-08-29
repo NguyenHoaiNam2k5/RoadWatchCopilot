@@ -31,6 +31,7 @@ frontend/node_modules/
 frontend/dist/
 frontend/dist-local/
 frontend/dist-playback-test/
+frontend/dist-ui-*/
 frontend/*.tsbuildinfo
 frontend/vite.config.js
 frontend/vite.config.d.ts

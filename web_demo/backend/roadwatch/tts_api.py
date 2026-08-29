@@ -64,8 +64,12 @@ def synthesize(request: SynthesisRequest) -> Response:
             headers={
                 "Cache-Control": "private, max-age=86400",
                 "X-RoadWatch-TTS-Provider": result.provider,
+                "X-RoadWatch-TTS-Voice": "Truc-Ly"
+                if (result.voice_name or "Trúc Ly") == "Trúc Ly"
+                else (result.voice_name or "Truc-Ly"),
                 "X-RoadWatch-TTS-Cache": "hit" if result.cache_hit else "miss",
                 "X-RoadWatch-TTS-Ms": f"{result.synthesis_ms:.3f}",
+                "X-RoadWatch-TTS-Model": result.voice_model_sha256 or "unknown",
             },
         )
     except (ValueError, FileNotFoundError) as exc:

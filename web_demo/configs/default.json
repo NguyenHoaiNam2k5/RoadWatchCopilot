@@ -8,6 +8,10 @@
     "pace_replay": true,
     "max_processed_fps": 12.0,
     "jpeg_quality": 80,
+    "stream_fps": 30.0,
+    "stream_jpeg_quality": 60,
+    "stream_max_width": 960,
+    "publish_skipped_frames": true,
     "retain_events": 500
   },
   "inference": {
@@ -186,11 +190,25 @@
     "critical_ttl_seconds": 1.0,
     "visual_ttl_seconds": 2.5
   },
+  "traffic_context": {
+    "mode": "enforce",
+    "enter_count": 8,
+    "mixed_count": 6,
+    "mixed_two_wheeler_count": 2,
+    "enter_frames": 3,
+    "exit_count": 5,
+    "exit_seconds": 2.0,
+    "context_beep_cooldown_seconds": 30.0
+  },
   "audio": {
     "enabled": true,
+    "output_owner": "server",
     "tts_enabled": true,
-    "provider": "auto",
+    "provider": "piper",
     "piper_voice": "voices/vi_VN-vais1000-medium.onnx",
+    "piper_voice_name": "Trúc Ly",
+    "cache_namespace": "piper-v3",
+    "dedupe_window_seconds": 2.0,
     "beep_pattern": [[1180, 90], [0, 55], [1450, 130]]
   },
   "vehicle": {

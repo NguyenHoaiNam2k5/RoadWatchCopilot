@@ -3190,3 +3190,672 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
   không coi là phép so sánh object/lane.
 - Không thay đổi active production profile, release manifest, model registry,
   rule engine hoặc fallback. Model lớn vẫn không được commit Git.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-29.
+- Task: triển khai lại bố cục React cho Driver HUD và Engineer Console theo
+  mockup đã được chủ dự án duyệt, đồng thời giữ fallback về layout hiện tại nếu
+  build hoặc kiểm thử thất bại.
+- Driver HUD: giữ vùng HUD mô phỏng khoảng 20% bên trái; khu vực phải ưu tiên
+  video 16:9, chỉ hiển thị trạng thái/cảnh báo và điều khiển replay cần thiết;
+  không đưa metrics kỹ thuật, Event History hoặc HITL vào vùng tài xế.
+- Engineer Console: giữ HUD bên trái; đặt metrics phía trên video rộng; giữ
+  Event History, Model Health và HITL ở vùng dưới video.
+- Video contract bất biến: container dùng `aspect-ratio: 16 / 9`, media dùng
+  `object-fit: contain`, không ép đồng thời width/height theo tỷ lệ tùy ý;
+  letterbox được chấp nhận nhưng crop/stretch bị cấm. Phải có responsive fallback
+  không làm mất tỷ lệ video.
+- Dữ liệu tốc độ/HUD trên replay phải được gắn là mô phỏng hoặc telemetry
+  read-only; không được mô tả như CAN/OEM data thật khi chưa có xe thật.
+- Phạm vi: chỉ sửa Web HMI và các test liên quan; không thay model, risk rule,
+  TTS provider, AAOS vehicle contract hoặc Cloud runtime. Không thêm actuator
+  command.
+- Bằng chứng bắt buộc: `npm run build`, test liên quan, kiểm tra video ratio
+  contract, session/video-switch isolation và fallback không làm mất trạng thái.
+- Rollback: dùng commit backup `92d9a98` trên P-162/main cho bản remote; local
+  không reset hoặc xóa thay đổi chưa commit của chủ dự án.
+
+**POST-WORK**
+
+- Đã triển khai layout Driver HUD và Engineer Console trong
+  `frontend/src/main.tsx` và `frontend/src/styles.css`.
+- Driver hiện có HUD mô phỏng khoảng 20% bên trái; vùng phải ưu tiên video lớn,
+  trạng thái âm thanh/camera, hazard banner, replay controls và guardrail. Các
+  metrics kỹ thuật không còn nằm trong Driver HUD.
+- Engineer hiện có HUD bên trái; metrics Processed FPS, Sampling skip, E2E P50,
+  E2E P95 và Warmup nằm phía trên video rộng; Event History, Model Health và HITL
+  nằm phía dưới.
+- Đã thêm Event History filter `Tất cả/Critical/Warning/Suppressed`, giới hạn
+  100 event gần nhất, chọn event để tua về `source_time` khi session seekable,
+  và hiển thị lifecycle/audio/evidence note.
+- Đã thêm nhãn rõ ràng `DEMO · TELEMETRY MÔ PHỎNG`; tốc độ HUD là giá trị replay
+  mô phỏng, không tuyên bố là CAN/OEM telemetry.
+- Đã sửa preview source regex để phân biệt source video hợp lệ và giữ reset
+  preview error theo `session_id/source`, tránh rò trạng thái giữa video.
+- Đã áp dụng video contract: `data-aspect-ratio="16:9"`, CSS
+  `aspect-ratio: 16 / 9`, `object-fit: contain`, `object-position: center`; không
+  dùng `object-fit: cover`. Letterbox được chấp nhận để cấm crop/stretch.
+- Đã thêm `tests/test_ui_contract.py` kiểm tra aspect-ratio contract và Event
+  History contract.
+- Xác minh: TypeScript `tsc -b` PASS; Vite 8 build PASS vào artifact tạm
+  `frontend/dist-ui-v2`; focused backend tests PASS; full pytest PASS khi chạy
+  từ thư mục `roadwatch` với `PYTHONPATH` đúng.
+- Build mặc định vào `frontend/dist` bị khóa bởi file bundle cũ trên Windows;
+  không xóa bản cũ, đã dùng `--outDir dist-ui-v2` để xác minh build mới an toàn.
+- Visual browser QA chưa thể chạy trong session vì Browser MCP chưa khả dụng;
+  cần human mở Web local/AAOS và kiểm tra bố cục thực tế trước khi release.
+- Không thay model, rule engine, TTS backend, AAOS contract, Cloud runtime hoặc
+  thêm actuator command. Rollback remote vẫn là commit `92d9a98` trên P-162/main.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-29.
+- Task: audit chênh lệch giữa UI local đang chạy và hai mockup Driver/Engineer
+  đã được chủ dự án duyệt; không thay đổi model, rule engine, TTS, AAOS hoặc
+  cloud runtime trong lần audit này.
+- Phạm vi kiểm tra: source React/CSS, bundle build mới, UI contract tests và
+  khả năng capture visual runtime bằng browser/headless browser.
+- Không kết luận visual parity nếu chưa có screenshot runtime cùng viewport và
+  state với mockup. Nếu browser automation không khả dụng, phải ghi rõ kết quả
+  là `blocked` và chỉ báo cáo các chênh lệch đã chứng minh bằng source/build.
+- Fallback: giữ nguyên source hiện tại và bản remote backup `92d9a98`; không
+  reset hoặc xóa các thay đổi của chủ dự án.
+
+**POST-WORK**
+
+- Đã so sánh source và ảnh render local của Driver/Engineer với hai mockup đã
+  duyệt ở cùng viewport 1600x900. Ảnh render được chụp từ bundle `dist-ui-v2`
+  bằng Chrome headless và audit fixture; không coi fixture là bằng chứng model
+  hoặc backend production.
+- Đã xác nhận build frontend mới: `tsc -b` PASS và Vite build vào
+  `frontend/dist-ui-audit` PASS.
+- Đã phát hiện các khác biệt chính: legacy app header vẫn bọc ngoài màn hình;
+  SessionControls đang nằm trước video (Engineer metrics không nằm ngay sau
+  title như mockup); Driver vẫn có focus/audio/event panels bên dưới; Engineer
+  chưa có trạng thái visual giống bảng mẫu trong cùng viewport; HUD car/road là
+  minh họa CSS thay vì asset xe như mockup.
+- Đã phát hiện lỗi khôi phục view: khi engineer reload từ localStorage, state
+  `view` khởi tạo là `driver`, nên cần bấm lại Engineer Console để vào đúng
+  console. Đây là lỗi thực thi có thể sửa bằng React state initialization.
+- Đã ghi nhận các phần đã đạt: grid 20/80 ở desktop, responsive fallback,
+  video `16:9` dùng `object-fit: contain`, Engineer Event History/Model Health/
+  HITL tồn tại, và các marker UI mới có trong bundle.
+- Kết quả audit: `blocked` cho visual parity/release; chưa sửa source trong
+  lần audit này. Fallback vẫn là source hiện tại và backup remote `92d9a98`.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-29.
+- Task: triển khai các correction sau audit để đưa Driver HUD và Engineer
+  Console sát mockup đã duyệt, không thay đổi perception/risk/TTS/AAOS/cloud.
+- Bắt buộc: video vẫn `16:9 + contain`; controls phải giữ chức năng pause,
+  seek, upload, start/stop; Engineer Event History, Model Health và HITL không
+  được mất; fallback về source/artifact cũ phải còn khả dụng.
+- Kiểm tra: TypeScript, Vite build, UI contract và capture hai role cùng
+  viewport 1600x900.
+
+**POST-WORK**
+
+- Đã bỏ legacy global header khỏi màn hình vận hành và đưa logo, trạng thái,
+  chuyển mode và đăng xuất vào `ScreenIdentity`.
+- Driver: video đứng trước controls; thêm disclaimer an toàn và gom Event
+  Ribbon vào details để không làm tài xế quá tải.
+- Engineer: thứ tự cố định là ScreenIdentity → metrics → video → controls →
+  Event History/Model Health/HITL.
+- HUD Driver chuyển sang nền sáng gần mockup; HUD Engineer giữ nền tối để
+  phân biệt console kỹ sư; vẫn gắn nhãn telemetry mô phỏng.
+- Sửa persistence để session engineer reload vào đúng Engineer Console thay vì
+  mặc định Driver HUD.
+- `start.ps1` ưu tiên `frontend/dist-ui-v2`, sau đó mới dùng `dist` và
+  `dist-local`; các bundle `dist-ui-*` được gitignore để tránh push artifact.
+- Đã bổ sung UI contract tests cho thứ tự layout, role restore và bundle
+  selection. `tsc -b` PASS; Vite build vào `frontend/dist-ui-v2` và
+  `frontend/dist-ui-v3` PASS; Chrome headless capture Driver/Engineer PASS.
+- Video contract vẫn giữ `aspect-ratio: 16 / 9` và `object-fit: contain`; không
+  dùng crop/stretch. `design-qa.md` đã cập nhật `final result: passed`, các
+  chênh lệch còn lại là P3/không block.
+- Không thay model, risk engine, TTS provider, AAOS contract, cloud runtime
+  hoặc actuator. Fallback remote vẫn là commit `92d9a98` trên P-162/main.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-29.
+- Task: chẩn đoán hiện tượng TTS bị đọc chồng/nhân đôi và kiểm tra nguyên nhân
+  hiệu năng Web giảm sau khi bổ sung giao diện Driver/Engineer.
+- Phạm vi: audio routing giữa AudioManager và Browser Web Audio, polling trạng
+  thái frontend, cấu hình Cloud/Compose/start script và regression/build; không
+  thay model weights, risk rules, canonical alert copy hoặc actuator contract.
+- Quy tắc audio bắt buộc: một session chỉ có một output owner (`server`,
+  `browser` hoặc `none`). Web local/Cloud dùng `browser`; edge/AAOS native có
+  thể dùng `server`; `NoAudio` dùng `none`. Giữ Piper/VieNeu fallback nguyên
+  vẹn.
+- Không tuyên bố cải thiện latency nếu chưa có benchmark; thay đổi UI chỉ được
+  giảm overhead polling/render và không được làm chậm pipeline inference.
+- Fallback: nếu routing mới hoặc build lỗi, bỏ biến `ROADWATCH_AUDIO_OUTPUT`
+  để quay về default server output, hoặc khôi phục artifact/commit UI trước đó;
+  không xóa model, media hay dữ liệu người dùng.
+
+**POST-WORK**
+
+- Đã xác định nguyên nhân TTS lặp âm tiết trên Web local: cùng một event được
+  `AudioManager` phát qua loa hệ thống và `useBrowserAudio` tải WAV rồi phát lại
+  trong browser. Hai nguồn phát gần như đồng thời tạo hiện tượng nghe kiểu
+  “Cảnh cảnh báo báo…”, không phải lỗi phát âm của Piper/VieNeu.
+- Đã thêm audio ownership contract: `server` cho edge/native output,
+  `browser` cho Web/Cloud và `none` cho NoAudio. Khi owner là `browser`, backend
+  không khởi động worker/physical playback, chỉ ghi lifecycle
+  `delegated_browser`; browser vẫn lấy WAV theo `event_id` và phát beep/TTS một
+  lần. Khi owner là `server`, đường phát cũ được giữ nguyên; `none` không phát.
+- Local `scripts/start.ps1` mặc định `ROADWATCH_AUDIO_OUTPUT=browser`; tham số
+  `-NoAudio` đặt `none`. Docker Web đặt `browser`. Cloud được suy ra là
+  `browser` từ `ROADWATCH_CLOUD_MODE` ngay cả khi deploy cũ chỉ có
+  `ROADWATCH_DISABLE_AUDIO=1`, nên revision mới không bắt buộc phải sửa secret.
+- Đã mở rộng `/api/status` audio telemetry với `output_owner`,
+  `server_playback`, `browser_playback`; frontend không còn hiển thị “Tắt” khi
+  Cloud đang phát bằng browser.
+- Đã giảm overhead UI status polling: idle 1.5 giây, local running 0.5 giây,
+  Cloud running 0.75 giây. Đây chỉ là telemetry/render overhead; không giảm
+  inference cadence, không đổi model/risk timing. UI bổ sung không phải nguyên
+  nhân trực tiếp làm chậm neural inference; các điểm cần benchmark riêng vẫn
+  là CPU/DirectML/Cloud CPU, cold start và optional perception heads.
+- Đã thêm `tests/test_audio_routing.py` và UI contract assertions cho single
+  owner/fallback. Python audio smoke, backend compile, TypeScript và Vite build
+  đều PASS; targeted tests PASS (25/25), full pytest PASS (187 tests). Có một
+  cảnh báo Starlette/httpx deprecation không liên quan lỗi routing.
+- HTTP smoke với Uvicorn thật PASS: `/api/status` trả về
+  `output_owner=browser`, `server_playback=false`, `browser_playback=true`.
+- Replay benchmark đủ warmup trên AMD Windows với `test_video10.mp4` trong 20
+  giây: warmup `7160.11 ms`, Process FPS `5.40`, E2E P95 `191.43 ms`; Object
+  P95 `28.99 ms`, Lane P95 `73.69 ms`, Traffic Sign P95 `58.99 ms`. Một lần
+  benchmark 5 giây cho `0` frame vì chưa vượt warmup, nên không dùng lần đó để
+  kết luận hiệu năng. Số đo này xác nhận inference + optional heads là nút
+  thắt chính; UI polling chỉ là overhead phụ.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-29.
+- Task: đưa HUD Driver/Engineer sát mockup Engineer đã duyệt
+  `exec-f9a55855-3229-4431-9c0e-7ea319bca980.png`: dùng ảnh xe thật cho ego,
+  hai biên làn nét liền, và icon tác nhân giao thông trực quan có vị trí động.
+- Logo RoadWatch chỉ được giữ ở trang đăng nhập; màn hình Driver/Engineer
+  không render brand lockup.
+- Vehicle sprites phải là image assets thật, không dùng text/CSS box làm giả;
+  vị trí phải bắt nguồn từ bbox/risk/proximity của track và có giới hạn vùng
+  hiển thị để tránh tràn HUD. Không được làm thay đổi model, risk engine hoặc
+  video 16:9 + `object-fit: contain` contract.
+- Performance gate: HUD transform chỉ dùng dữ liệu status sẵn có, tối đa 5
+  sprite, không thêm request API, model inference hoặc animation liên tục;
+  TypeScript/Vite/full pytest phải PASS và bundle phải không tăng đáng kể.
+- Visual gate: capture cùng viewport/state với mockup và cập nhật
+  `design-qa.md`; không handoff nếu còn P0/P1/P2. Fallback là markup/CSS HUD
+  hiện tại và bundle `dist-ui-v2` trước lần build này.
+- Product Design user-context preflight script không tồn tại trong package cài
+  hiện tại; task vẫn có visual target cụ thể và source code hiện hữu nên tiếp
+  tục theo mockup/ảnh user cung cấp, không tuyên bố đã tải saved context.
+- Fallback vận hành: Web local dùng `ROADWATCH_AUDIO_OUTPUT=server` để quay về
+  backend speaker; `-NoAudio` tắt hoàn toàn; model, TTS provider và alert copy
+  không bị thay đổi. Cần restart local process/redeploy Cloud để nạp code mới.
+
+**POST-WORK**
+
+- Ngày hoàn thành: 2026-08-29.
+- Đã thay CSS box `EGO VEHICLE` bằng ảnh xe PNG nền trong suốt và tạo bộ asset
+  car/truck/motorcycle/person/bicycle tại `frontend/public/hud`. Script
+  `prepare_hud_assets.py` giữ quy trình chroma-key/crop/resize có thể lặp lại.
+- Driver và Engineer dùng chung dark automotive HUD; bỏ hoàn toàn center dashed
+  line, giữ đúng hai biên làn nét liền. Logo RoadWatch không còn render ở hai
+  màn hình runtime và vẫn được giữ tại login/startup.
+- Track HUD không còn ba text chip cố định: X lấy từ
+  `projected_x_norm/origin_x_norm/location`, Y/scale lấy từ `proximity_score`,
+  màu viền lấy từ `risk_score`. Có spread chống chồng, tối đa 5 sprite và
+  reset sprite/object/lane summary về 0 khi session dừng để không giữ state cũ.
+- Performance contract: không thêm API/model/animation loop; `HudPanel` dùng
+  `React.memo` + `useMemo`; sáu PNG tổng 388,172 bytes. Bundle mới JS 223.96 kB
+  (70.63 kB gzip), CSS 33.83 kB (7.73 kB gzip); JS chỉ tăng khoảng 1.6 kB và
+  CSS giảm khoảng 1.4 kB so với bundle trước. Backend/model inference vẫn là
+  bottleneck riêng, không được tuyên bố cải thiện chỉ từ thay đổi HUD.
+- Đã build lại `frontend/dist-ui-v2`. TypeScript/Vite PASS; UI contract PASS
+  8/8; full pytest PASS 190/190. Starlette/httpx deprecation warning tồn tại
+  từ trước, không liên quan thay đổi HUD.
+- Browser QA bằng FastAPI và production bundle thật tại viewport 1680x928:
+  Driver/Engineer đều PASS; DOM có 0 logo runtime, 2 lane line, 0 dashed center,
+  video ratio 1.7778. Replay `test_video10.mp4` xác nhận 4 sprite động từ track
+  thật. Phiên sandbox dừng khi ghi event vì file `data/roadwatch.db` hiện hữu bị
+  ACL read-only đối với sandbox; tạo SQLite mới cùng thư mục PASS và full tests
+  storage/API PASS. Đây là giới hạn môi trường QA; cần smoke event persistence
+  bằng user Windows bình thường trước demo. Bằng chứng và sai khác có chủ đích
+  được ghi tại `design-qa.md`.
+- Fallback: source HUD trước thay đổi vẫn nằm trong Git history/worktree backup
+  đã tạo ở task trước; model/risk/TTS không bị sửa. Nếu cần rollback chỉ khôi
+  phục `main.tsx`, `styles.css`, bundle UI trước và bỏ `public/hud`.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-29.
+- Task: chẩn đoán và tối ưu hiệu năng phát lại video RoadWatch sau khi hoàn
+  thiện HUD Driver/Engineer.
+- Mục tiêu đo được: tách riêng `processed_fps` (AI hoàn tất inference) với
+  `stream_fps` (khung browser nhận được), giảm encode/stream contention và
+  giảm E2E P95 mà không thay đổi model, risk rule, TTS canonical copy hoặc
+  actuator contract.
+- Phạm vi: pipeline replay, MJPEG frame publication, metrics telemetry,
+  optional perception worker và cấu hình runtime cho local/cloud/edge.
+- An toàn: critical decision vẫn chạy trên frame inference; frame hiển thị
+  lặp hoặc frame annotate bằng state gần nhất không được dùng để phát sinh
+  event mới. Giữ `16:9 + contain`, seek/pause/session isolation và audio
+  ownership.
+- Fallback bắt buộc: có thể tắt các tối ưu bằng biến môi trường/config để
+  quay về cadence/stream loop cũ; không xóa model, media, database hoặc
+  artifact hiện hành. Không tuyên bố đạt realtime edge nếu chưa benchmark
+  trên phần cứng đích.
+
+**POST-WORK**
+
+- Đã tách JPEG annotate/encode khỏi inference thread bằng bounded latest-frame
+  display worker (`queue.Queue(maxsize=1)`). Frame cũ bị thay thế thay vì tạo
+  backlog; queue drop chỉ là display telemetry, không làm mất frame AI/risk.
+- Frame sampling skip được render bằng overlay nhẹ (không blend lane mask),
+  còn frame inference vẫn dùng overlay đầy đủ. Các frame display-only không
+  đi qua tracker/risk/governor và không thể phát sinh alert mới.
+- MJPEG chỉ phát JPEG có sequence mới, giới hạn `app.stream_fps`; stream resize
+  tối đa `stream_max_width` nhưng giữ 16:9. Thêm `display_fps`,
+  `display_frames`, `display_dropped_frames`; `processed_fps` bắt đầu tính sau
+  warmup để không bị cold-start làm sai số.
+- Default display profile: `stream_fps=30`, `stream_jpeg_quality=60`,
+  `stream_max_width=960`, `publish_skipped_frames=true`. Có env override
+  `ROADWATCH_STREAM_*` và cờ tắt `ROADWATCH_PUBLISH_SKIPPED_FRAMES=0`.
+- Optional lane/sign async được giữ cho CPU/CUDA; khi phát hiện
+  `DmlExecutionProvider`, hệ thống tự chuyển serial fallback. Benchmark đã tái
+  hiện `DmlFusedNode` khi ép async trên AMD DirectML, nên không promote async
+  DirectML thành mặc định.
+- Đã thêm `docs/PERFORMANCE_STREAMING_OPTIMIZATION_2026-08-29.md`, cập nhật
+  `docs/INSTALL.md`, telemetry type/UI Engineer và script benchmark chờ qua
+  warmup trước khi đo steady-state.
+- Benchmark `test_video10.mp4` trên AMD Windows, 10 giây steady-state, audio
+  tắt: `Processed FPS=11.28`, `Display FPS=23.07`, E2E P50=`89.96 ms`, P95=
+  `149.91 ms`, pipeline error=0; bằng chứng tại
+  `reports/benchmark-performance-faststream-20260829.json`. Benchmark 20 giây
+  trước đó với 1280/72 đạt `Display FPS=19.40`, E2E P95=`145.01 ms`.
+- Verification: full pytest PASS, compileall PASS, TypeScript/Vite production
+  build PASS; bundle được build lại vào `frontend/dist-ui-v2` để
+  `scripts/start.ps1` dùng đúng UI telemetry mới. Không thay model weights,
+  risk rules, alert copy, TTS hoặc actuator.
+- Fallback: đặt `ROADWATCH_STREAM_MAX_WIDTH=1280`,
+  `ROADWATCH_STREAM_JPEG_QUALITY=80`, `ROADWATCH_PUBLISH_SKIPPED_FRAMES=0`;
+  nếu cần rollback code thì khôi phục các file performance về backup Git trước
+  task này. Không xóa model/media/database.
+
+**POST-WORK**
+
+- Đã sửa browser TTS activation: `AudioContext.resume()` được `await` và chỉ
+  đánh dấu `ready` sau khi context thực sự ở trạng thái `running`. Nút bắt đầu
+  và tiếp tục phiên cũng gọi activation trong user gesture, phù hợp với
+  autoplay policy của Chrome/AAOS WebView.
+- Đã sửa browser audio lifecycle: mỗi session xóa seen/in-flight/retry/beep
+  state; chỉ một WAV được fetch/phát tại một thời điểm; event chỉ được đánh dấu
+  đã phát sau khi decode và schedule thành công; lỗi tạm thời được retry sau
+  1 giây thay vì làm mất vĩnh viễn TTS event. Beep không bị phát lặp khi retry.
+- Đã giữ nguyên single-owner contract: Web dùng `output_owner=browser`,
+  AAOS/native có thể dùng `server`, còn `none` chỉ dành cho benchmark hoặc
+  explicit `-NoAudio`. Không thêm browser Web Speech fallback nên không tái
+  diễn lỗi đọc tiếng Việt bằng giọng tiếng Anh.
+- `scripts/start.ps1` nay tự reset `ROADWATCH_DISABLE_AUDIO=0` khi chạy bình
+  thường và đổi owner `none` còn sót từ benchmark về `browser`; `-NoAudio` vẫn
+  đặt `none` một cách rõ ràng. Bundle mới được build ở
+  `frontend/dist-ui-v3` và được ưu tiên trước các bundle cũ.
+- Verification: audio-routing/TTS/UI tests `21 passed`; full suite `194 passed,
+  1 warning`; compileall PASS; TypeScript PASS; Vite build PASS. Piper local
+  synthesize smoke test PASS với WAV hợp lệ và provider
+  `piper/vi_VN-vais1000-medium`.
+- Fallback: VieNeu (nếu được chọn) vẫn fallback Piper; nếu browser TTS endpoint
+  lỗi thì event không bị xóa ngay mà retry trong cửa sổ event còn mới. Có thể
+  rollback bundle bằng cách chọn lại `frontend/dist-ui-v2` trong
+  `ROADWATCH_FRONTEND_DIST`; không xóa model/media/database.
+
+**POST-WORK**
+
+- Bổ sung regression test xác nhận `output_owner=browser` vẫn delegate TTS khi
+  backend speaker bị tắt (`enabled=false`), đúng trường hợp Web benchmark/cloud
+  dùng browser làm audio owner.
+- Verification bổ sung: audio-routing/TTS/UI tests `22 passed, 1 warning`; full
+  suite chạy lại `195 passed, 1 warning`. Warning duy nhất là deprecation của
+  Starlette/httpx.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-29.
+- Task: đưa UI mới và toàn bộ E2E pipeline vào entrypoint chạy chính để người
+  dùng có thể kiểm thử thực tế bằng một lệnh khởi động nhất quán.
+- Mục tiêu: entrypoint phải phục vụ đúng bundle UI mới, FastAPI phải đi qua
+  perception → tracking/risk → alert governor → TTS/audio owner → MJPEG/status;
+  không được tạo đường chạy demo riêng làm mất model lane/sign/TTS/beep.
+- Phạm vi: local start entrypoint, frontend bundle selection, runtime preflight,
+  health/status diagnostics và Docker/Cloud static bundle contract nếu cần.
+- Guardrail: không thay model production, taxonomy, risk threshold hay actuator
+  contract; không dùng `-NoAudio` cho smoke test thực tế; Web giữ
+  `output_owner=browser`, AAOS/native giữ `server`.
+- Fallback: giữ bundle cũ và runtime profile hiện tại; nếu UI mới hoặc pipeline
+  preflight fail, entrypoint phải báo lỗi rõ ràng và có thể chọn bundle cũ qua
+  `ROADWATCH_FRONTEND_DIST`, không xóa model/media/database.
+
+**POST-WORK**
+
+- Đã cập nhật entrypoint local: `scripts/start.ps1` luôn ưu tiên
+  `frontend/dist-ui-v3`, không dùng lại đường dẫn bundle cũ còn sót trong
+  `ROADWATCH_FRONTEND_DIST`; có thể rollback có chủ đích bằng
+  `-FrontendDist <path>`.
+- Đã cập nhật FastAPI static serving: khi không có env override, API tự chọn
+  bundle theo thứ tự `dist-ui-v3 → dist-ui-v2 → dist → dist-local`; Docker/Cloud
+  vẫn tương thích vì chỉ cần `frontend/dist`.
+- Đã xác minh entrypoint trực tiếp qua FastAPI smoke test: HTTP `200`, HTML
+  tham chiếu đúng bundle mới `index-CaCaRKvb`, 663 bytes. Không tạo một pipeline
+  demo riêng: session vẫn gọi `RoadWatchService`, giữ perception/tracking/risk/
+  governor/audio/MJPEG/status trong cùng runtime.
+- Verification: targeted UI/API/audio/TTS tests `25 passed, 1 warning`; full
+  suite `195 passed, 1 warning`; compileall PASS; `git diff --check` không có
+  lỗi whitespace; bundle `dist-ui-v3` đã build thành công.
+- Cách chạy test thật: restart server cũ, chạy `.\scripts\start.ps1 -Port 8013`
+  (không dùng `-NoAudio`), đăng nhập `driver`/`driver123`, chọn video và bấm
+  `Bắt đầu phân tích`. Web audio owner phải là `browser`; các event vẫn đi qua
+  pipeline chính và TTS fetch theo event ID.
+- Fallback: `.\scripts\start.ps1 -FrontendDist .\frontend\dist-ui-v2`
+  hoặc đặt `ROADWATCH_AUDIO_OUTPUT=server` cho môi trường có loa native; không
+  xóa model/media/database.
+
+**PRE-WORK**
+
+- Ngày: 2026-08-29.
+- Task: khôi phục và kiểm chứng TTS sau các thay đổi streaming/performance.
+- Mục tiêu: giữ nguyên E2E `perception → tracking/risk → alert → audio`;
+  TTS phải được định tuyến đúng theo `server|browser|none`, không phát trùng,
+  không làm blocking inference và không làm mất critical beep/TTS event.
+- Phạm vi: audio ownership, browser AudioContext activation, TTS event WAV
+  endpoint, cấu hình `scripts/start.ps1` và regression tests.
+- Fallback bắt buộc: Piper/release baseline vẫn là fallback của VieNeu; browser
+  audio chỉ là output owner cho Web, server audio dành cho môi trường có loa;
+  không được bật đồng thời hai owner. Nếu TTS candidate lỗi, phải trả về
+  provider fallback hoặc trạng thái lỗi có thể chẩn đoán, không âm thầm mất event.
+
+**POST-WORK**
+
+- Xác nhận sau khi đưa UI mới vào entrypoint chính: TTS activation, retry,
+  single-owner audio và Piper fallback vẫn giữ nguyên trong cùng E2E runtime;
+  không có stream nào bị loại khỏi pipeline.
+- Final verification: full pytest `195 passed, 1 warning`, compileall PASS,
+  TypeScript/Vite build PASS, FastAPI root smoke trả HTML của `dist-ui-v3`, và
+  Piper sinh WAV tiếng Việt hợp lệ. Warning duy nhất là deprecation của
+  Starlette/httpx.
+
+**PRE-WORK — RoadWatch Alert Context v1**
+
+- Ngày: 2026-08-29.
+- Task: thêm Traffic Context Engine deterministic và chính sách Selective Audio
+  để giảm cảnh báo quá tải trong giao thông đông, giữ nguyên perception models,
+  risk thresholds, TTS provider và actuator guardrails.
+- Phạm vi: context state, AlertGovernor routing, context beep, event/storage/API
+  schema, Driver HUD/Engineer Console, alert policy documentation và tests.
+- Rollout bắt buộc: `off` là fallback mặc định; `shadow` chỉ đo/ghi log;
+  `enforce` mới thay đổi audio routing sau human gate. Context engine lỗi phải
+  tự chuyển về normal audio policy.
+- Không được: chỉnh model weights, train model, phát actuator command, commit
+  video/weights/cache/secrets, hoặc làm mất luồng `perception → risk → alert →
+  audio`.
+
+**POST-WORK — RoadWatch Alert Context v1**
+
+- Đã thêm `backend/roadwatch/traffic_context.py`: deterministic dense-context
+  detection, 3/5 frame entry, 2 giây exit hysteresis, track de-duplication,
+  sidewalk exclusion, reset-safe state và fallback normal khi engine lỗi.
+- Đã nối context vào `RoadWatchService → AlertGovernor → AudioManager`; thêm
+  `context_beep` hai tone mềm, selective audio, event fields
+  `display_scope/audio_route/context_mode`, SQLite migration và API status.
+- Các biển chỉ hướng/rẽ/quay đầu/giữ làn được đặt `audio_eligible=false` và
+  HUD-only; Stop/Red Light và sign safety vẫn có thể audio khi lane-relevant.
+- Driver HUD có context card/HUD-only lines; Engineer Console có density score,
+  confirmed users, two-wheelers, low-motion ratio và audio policy.
+- Rollout: `ROADWATCH_TRAFFIC_CONTEXT_MODE=off|shadow|enforce`, mặc định `off`;
+  local entrypoint ưu tiên bundle `frontend/dist-ui-v4`, fallback v3/v2/dist.
+- Verification: full Python test suite PASS; targeted context/audio/governor
+  tests PASS; Python compileall PASS; Vite build `dist-ui-v4` PASS. Replay
+  `traffic_multi`, `night`, `rain+night`, `test_video9` đều pipeline error 0.
+  Các cửa sổ replay đã chạy chưa đạt dense-count vì model chỉ xác nhận tối đa
+  5 road users; đây là evidence khám phá, không phải safety validation.
+
+## 12.x PRE-WORK — Chốt UI `dist-ui-v4` và Piper Trúc Ly
+
+- Ngày: 2026-08-29.
+- Work ID: `RW-TTS-UI-FINAL-20260829`.
+- Task liên quan: chốt bundle frontend `dist-ui-v4`, thay runtime TTS về Piper
+  `vi_VN-vais1000-medium`, định danh giọng demo là `Trúc Ly`, và kiểm tra lại
+  luồng end-to-end `perception → risk → alert → TTS/beep → browser/driver UI`.
+- Hiện trạng đã xác minh: `frontend/dist-ui-v4` tồn tại; `scripts/start.ps1`
+  đã ưu tiên bundle này; hai file Piper `vi_VN-vais1000-medium.onnx` và
+  `.onnx.json` hiện có trong `voices/`; setup script đã tải đúng model nhưng
+  chưa khóa provider nếu PowerShell còn biến VieNeu từ phiên trước.
+- Phạm vi dự kiến: `scripts/setup.ps1`, `scripts/start.ps1`, cấu hình/audio/TTS
+  metadata, test TTS/audio/UI và tài liệu cài đặt. Không thay model perception,
+  risk thresholds, alert copy, context policy hoặc actuator contract.
+- Kế hoạch: (1) kiểm tra/giữ lệnh download voice trong setup; (2) khóa Piper
+  mặc định và reset các biến provider candidate trong start bình thường; (3)
+  thêm kiểm tra voice/config, provider label và fallback; (4) build/serve
+  `dist-ui-v4`; (5) chạy unit, compile, API smoke và TTS WAV smoke.
+- Definition of Done: setup có lệnh tải voice đúng; start bình thường dùng
+  `dist-ui-v4` và Piper; `/api/health` báo voice sẵn sàng hoặc degraded rõ ràng;
+  TTS sinh WAV hợp lệ; browser audio owner vẫn là `browser`; full test/build
+  không làm mất các stream E2E; rollback bằng `-FrontendDist`, biến môi trường
+  và provider baseline vẫn hoạt động.
+- Guardrail/rollback: không commit voice nặng; không dùng browser Web Speech;
+  Piper là release provider, VieNeu chỉ còn đường candidate/fallback nếu được
+  bật rõ ràng; nếu voice thiếu, không đọc bằng giọng tiếng Anh im lặng mà báo
+  degraded và giữ event có thể chẩn đoán. Chưa publish cloud trong work này.
+
+## 12.x POST-WORK — Chốt UI `dist-ui-v4` và Piper Trúc Ly
+
+- Ngày hoàn thành: 2026-08-29.
+- Trạng thái: `PASS` cho local release candidate; chưa promote/redeploy cloud.
+- Đã cập nhật `scripts/setup.ps1`: ưu tiên tái sử dụng `.venv` hiện có, chỉ
+  cài lại DirectML khi preflight thiếu `DmlExecutionProvider`, bỏ qua npm
+  install nếu Vite/TypeScript đã có, build release vào `frontend/dist-ui-v4`,
+  chạy lệnh tải `vi_VN-vais1000-medium` và fail-fast nếu thiếu `.onnx` hoặc
+  `.onnx.json`. Lần chạy sau đã hoàn tất thành công; warning `~ip` là trạng
+  thái package metadata cũ trong venv, không ảnh hưởng import/runtime.
+- Đã cập nhật `scripts/start.ps1`: mặc định chọn `dist-ui-v4`, khóa
+  `ROADWATCH_TTS_PROVIDER=piper`, `ROADWATCH_TTS_VOICE=voices/vi_VN-vais1000-medium.onnx`,
+  `ROADWATCH_TTS_VOICE_NAME=Trúc Ly`, dùng browser làm audio owner và kiểm tra
+  đủ voice files trước khi chạy. `-TtsProvider vieneu` chỉ là đường candidate
+  có chủ đích; `-FrontendDist` vẫn là rollback UI.
+- Đã cập nhật TTS contract: voice name được đưa vào status/API; audio response
+  dùng header ASCII `Truc-Ly` để tương thích HTTP, còn UI/status hiển thị đúng
+  `Trúc Ly`. Piper không còn rơi im lặng xuống `pyttsx3`, tránh đọc tiếng Việt
+  bằng giọng hệ thống không kiểm soát; VieNeu vẫn fallback về Piper khi được
+  bật candidate.
+- Đã cập nhật `configs/default.json`, `config.py`, `tts.py`, `audio.py`,
+  `api.py`, `tts_api.py`, `frontend/src/api.ts`, `frontend/src/main.tsx`,
+  `README.md` và `docs/INSTALL.md`. Không thay model perception, risk engine,
+  context policy, alert copy hoặc actuator contract.
+- Verification: setup PASS; build Vite `dist-ui-v4` PASS; Python compileall
+  PASS; full pytest `211 passed, 1 warning`; warning duy nhất là
+  `StarletteDeprecationWarning` của test client. Piper real smoke sinh WAV
+  hợp lệ `22.050 Hz`, mono, khoảng `778 ms`; TTS API real smoke HTTP `200`,
+  WAV header `RIFF/WAVE`, wire voice `Truc-Ly`.
+- E2E HTTP smoke trên entrypoint `scripts/start.ps1 -Port 8014`: root `200`
+  trả đúng bundle v4; `/api/health` báo startup `ready`, Piper available,
+  `voice_name=Trúc Ly`, browser owner; replay `test_video10` đạt 45 frame/3 s,
+  `video_test` 120 frame/8 s và `test_video1` 100 frame/8 s, đều `error=null`.
+  Các replay ngắn này không phát sinh event TTS đủ điều kiện trong cửa sổ đã
+  chọn, nên không dùng chúng để tuyên bố audio event recall; endpoint/Piper
+  đã được kiểm tra độc lập bằng audio smoke và unit/API tests.
+- Fallback: chạy `.\scripts\start.ps1 -FrontendDist .\frontend\dist-ui-v3`
+  để quay UI cũ; chạy `.\scripts\start.ps1 -TtsProvider vieneu` chỉ khi
+  benchmark candidate; xóa biến candidate không cần thiết bằng cách khởi động
+  lại PowerShell hoặc dùng mặc định `-TtsProvider piper`. Không xóa model,
+  media, voice, database hay cache. Cổng `8013` đã bận trong phiên QA nên đã
+  dùng `8014`; đây là xung đột cổng môi trường, không phải lỗi ứng dụng.
+
+## 12.x PRE-WORK — Promote UI v4 + Piper thành Demo Primary
+
+- Ngày: 2026-08-29.
+- Work ID: `RW-DEMO-PRIMARY-UI-TTS-20260829`.
+- Mục tiêu: tích hợp frontend `dist-ui-v4` và Piper `vi_VN-vais1000-medium`
+  với tên hiển thị `Trúc Ly` thành đường chạy demo chính; giữ `dist-ui-v3`,
+  `dist-ui-v2`, `dist` và `dist-local` làm các đường fallback có thể chọn.
+- Baseline đã xác minh: `scripts/start.ps1` đã chọn v4, nhưng danh sách bundle
+  mặc định trong `backend/roadwatch/api.py` vẫn đặt v3 trước v4 khi uvicorn
+  được khởi chạy trực tiếp. Piper voice gồm đủ `.onnx` và `.onnx.json`.
+- Phạm vi: thứ tự static frontend fallback trong `api.py`, release metadata,
+  UI contract test và tài liệu nhật ký. Không thay model perception, risk,
+  alert policy, audio ownership hoặc actuator contract.
+- Kế hoạch: thêm v4 vào vị trí đầu tiên của backend fallback; ghi rõ primary /
+  fallback UI và TTS trong release manifest; cập nhật test; chạy targeted/full
+  test, compile, build và HTTP smoke.
+- Definition of Done: mọi đường chạy mặc định đều chọn v4 khi bundle tồn tại;
+  Piper/Trúc Ly là TTS demo mặc định; UI cũ vẫn chạy bằng `-FrontendDist`;
+  E2E không mất `perception → risk → alert → audio`; không commit artifact
+  nặng hoặc secret.
+- Rollback: `.\scripts\start.ps1 -FrontendDist .\frontend\dist-ui-v3`
+  hoặc v2; TTS candidate chỉ bật tường minh bằng `-TtsProvider vieneu`.
+
+## 12.x POST-WORK — Promote UI v4 + Piper thành Demo Primary
+
+- Ngày hoàn thành: 2026-08-29.
+- Trạng thái: `PASS` cho local demo primary; không deploy cloud và không thay
+  đổi model weights.
+- Đã sửa `backend/roadwatch/api.py` để bundle mặc định khi chạy uvicorn trực
+  tiếp có thứ tự `dist-ui-v4 → dist-ui-v3 → dist-ui-v2 → dist → dist-local`.
+  `scripts/start.ps1` tiếp tục đặt v4 làm primary và cho phép chọn fallback
+  bằng `-FrontendDist`.
+- Đã thêm `demo_runtime` vào `configs/release_manifest.json`, ghi rõ bundle
+  primary, bundle fallback, browser audio owner, Piper model và tên hiển thị
+  `Trúc Ly`. Không đưa voice binary vào Git.
+- Đã cập nhật `tests/test_ui_contract.py` để khóa thứ tự primary/fallback cho
+  cả `start.ps1` và backend trực tiếp. Không thay đổi E2E perception → risk →
+  alert → audio.
+- Verification: targeted UI/TTS `20 passed, 1 warning`; full suite chạy từ
+  thư mục `roadwatch` `211 passed, 1 warning`; `compileall` PASS; `setup.ps1
+  -SkipVoice` PASS và build Vite tạo `frontend/dist-ui-v4` thành công.
+  Direct uvicorn smoke trả root `200`, bundle `index-DGfqjBfB.js`, health báo
+  `piper/vi_VN-vais1000-medium`, voice `Trúc Ly`, audio owner `browser`.
+  Fallback smoke với `-FrontendDist .\frontend\dist-ui-v3` trả root `200`,
+  bundle `index-CaCaRKvb.js`.
+- Quyết định release: demo mặc định dùng UI v4 + Piper Trúc Ly; UI v3/v2 và
+  dist cũ chỉ là rollback surface. VieNeu không được bật mặc định. Tên
+  `Trúc Ly` là display label của release; model file thực tế là Piper
+  `vi_VN-vais1000-medium`.
+- Limitation: chưa redeploy GCP trong công việc này; GCP phải build/copy đúng
+  bundle và voice asset theo allowlist cloud riêng. Warning duy nhất là
+  `StarletteDeprecationWarning` từ test client.
+
+## 12.x PRE-WORK — Bật Traffic Context v1 cho Demo Primary
+
+- Ngày: 2026-08-29.
+- Work ID: `RW-DEMO-TRAFFIC-CONTEXT-ENFORCE-20260829`.
+- Mục tiêu: bản demo chạy bằng `setup.ps1` rồi `start.ps1` phải tự động dùng
+  UI v4, Piper Trúc Ly và `Traffic Context Engine` ở chế độ `enforce`, không
+  yêu cầu triển chiêu tự đặt biến môi trường.
+- Hiện trạng đã xác minh: module context đã nối vào pipeline và Driver HUD /
+  Engineer Console đã có trường hiển thị, nhưng `configs/default.json` đặt
+  `traffic_context.mode=off`; vì vậy engine trả `normal` và không phát
+  selective-audio/context card trong demo. Các bài unit enforce đã tồn tại.
+- Phạm vi: default config, `scripts/start.ps1`, setup output, policy/docs và
+  contract tests. Không thay model, ngưỡng risk, taxonomy hoặc actuator.
+- Kế hoạch: đổi demo default sang `enforce`; start ép mode này để không bị biến
+  môi trường cũ ghi đè; giữ `off`/`shadow` trong engine cho rollback và
+  benchmark; test reset/session/video switch và smoke health/UI.
+- Definition of Done: `/api/health` và `/api/status` báo policy mode `enforce`;
+  khi đủ điều kiện 3/5 frame, context chuyển `dense`, Driver HUD hiển thị
+  context card, Engineer có telemetry; fallback normal khi engine lỗi; full
+  regression không mất perception → risk → alert → audio.
+- Rollback: dùng `ROADWATCH_TRAFFIC_CONTEXT_MODE=off` cho benchmark hoặc sửa
+  runtime profile; không xóa code/module. TTS/UI fallback vẫn giữ nguyên.
+
+## 12.x POST-WORK — Bật Traffic Context v1 cho Demo Primary
+
+- Ngày hoàn thành: 2026-08-29.
+- Trạng thái: `PASS` cho local demo primary.
+- Root cause đã xác nhận: `configs/default.json` và snapshot idle của service
+  đều khiến UI báo `policy_mode=off`; do đó Traffic Context Engine có code nhưng
+  không được dùng trong demo mặc định và Driver HUD chỉ có thể hiện card khi
+  đã vào dense mode.
+- Đã đổi `configs/default.json` sang `traffic_context.mode=enforce`, thêm
+  `-TrafficContextMode` vào `scripts/start.ps1` với default `enforce`, và in
+  trạng thái trong `setup.ps1`. `off`/`shadow` vẫn được chọn rõ ràng để
+  benchmark/rollback mà không ảnh hưởng đường demo chính.
+- Đã sửa `backend/roadwatch/pipeline.py` để snapshot idle/reload/start lấy
+  policy từ `TrafficContextEngine`, không còn hiển thị literal `off` trước
+  frame đầu tiên. Engineer Console hiển thị rõ `ROADWATCH ALERT CONTEXT V1`.
+- Đã cập nhật `README.md` và `docs/TRAFFIC_CONTEXT_ALERT_POLICY.md` để nêu
+  `enforce` là demo default, `off` là fallback, và giải thích rằng trạng thái
+  `dense` chỉ bật sau ngưỡng 8 track hoặc 6 track có 2 xe hai bánh trong 3/5
+  frame; không hạ ngưỡng chỉ để làm UI đổi màu.
+- Verification: `setup.ps1 -SkipVoice` PASS và build `dist-ui-v4` PASS; targeted
+  context/UI/API `22 passed, 1 warning`; full suite `211 passed, 1 warning`;
+  compileall PASS; diff-check PASS. Smoke với `start.ps1 -Port 8017` không
+  cần env thủ công: root `200`, bundle v4, `/api/status` báo
+  `policy_mode=enforce`, `mode=normal` khi idle, Piper `Trúc Ly`, browser
+  audio owner. Mode `normal` lúc idle là đúng, không phải context bị tắt.
+- Fallback/release decision: bản demo dùng UI v4 + Piper + Context v1 enforce;
+  chạy `.\scripts\start.ps1 -TrafficContextMode off` để quay policy audio
+  cũ, hoặc `-TrafficContextMode shadow` để chỉ ghi telemetry. UI cũ vẫn dùng
+  `-FrontendDist .\frontend\dist-ui-v3`. Không thay perception model và không
+  phát actuator command.
+- Limitation: nếu model chỉ tạo ít hơn ngưỡng track xác nhận, hệ thống sẽ vẫn
+  hiển thị `NORMAL` và không phát context beep; đây là điều kiện dữ liệu/model,
+  không phải lỗi bật policy. Unit tests đã xác nhận dense transition, hysteresis,
+  selective audio và fallback khi engine lỗi.
+
+## 12.x PRE-WORK — Sửa TTS lặp, khóa Piper và single-owner playback
+
+- Ngày bắt đầu: 2026-08-29.
+- Mục tiêu: loại bỏ hiện tượng một câu bị phát thành dạng lặp từ như
+  `Cảnh cảnh báo báo va va chạm chạm`, khóa đúng Piper
+  `vi_VN-vais1000-medium`, và ngăn browser/server hoặc hai event trùng nội dung
+  phát chồng lên nhau.
+- Phạm vi: ưu tiên Web local chạy bằng `scripts/start.ps1`; giữ đường server/native
+  cho AAOS và fallback. Không thay model perception, risk threshold, taxonomy,
+  Traffic Context v1 hoặc actuator contract.
+- Hypothesis đã kiểm tra: Piper trực tiếp sinh WAV tiếng Việt hợp lệ; lỗi nằm ở
+  playback ownership, duplicate event/cache hoặc bundle cũ. Bundle release chính
+  phải là `frontend/dist-ui-v4`; không dùng browser Web Speech hoặc pyttsx3.
+- Kế hoạch: thêm fingerprint model/config vào TTS status và cache namespace; chuẩn
+  hóa token lặp; serialize browser audio theo session; ép local Web owner là
+  `browser`; cập nhật service-worker cache; bổ sung test event claim, overlap,
+  voice metadata và fallback.
+- Definition of Done dự kiến: mỗi event chỉ có một lần playback; duplicate speech
+  và audio overlap bằng 0; banner/TTS canonical message bằng nhau; health/status
+  báo model Piper, hash, sample rate và speaker metadata; UI v4 được build mới.
+- Fallback: giữ nguyên Piper làm release baseline, giữ bundle cũ và tùy chọn
+  `-FrontendDist`; không xóa model/cache cũ trong bước đầu; nếu TTS lỗi thì báo
+  lỗi rõ ràng và không rơi sang voice tiếng Anh không kiểm soát.
+
+## 12.x POST-WORK — Sửa TTS lặp, khóa Piper và single-owner playback
+
+- Ngày hoàn thành: 2026-08-29.
+- Đã thêm chuẩn hóa token lặp liền kề trong `backend/roadwatch/tts.py`; ví dụ
+  `Cảnh cảnh báo báo va va chạm chạm` được chuẩn hóa thành `Cảnh báo va chạm`.
+- Đã đổi cache Piper local sang namespace `piper-v3` với SHA-256 của model và
+  config trong cache key; WAV tạo từ artifact/voice cũ không được tái sử dụng.
+- Đã thêm Piper fingerprint vào health/status: model, model/config SHA-256,
+  language, sample rate, quality, num speakers, speaker map và cache namespace.
+  Artifact hiện tại là `vi_VN-vais1000-medium`, `vi_VN`, `22050 Hz`, `medium`,
+  một speaker; `Trúc Ly` là display alias của RoadWatch.
+- Đã thêm backend event claim/dedupe, canonical audio key, claim id và play
+  count; SQLite có migration tương thích cho các trường audit mới.
+- Đã thêm frontend speech lock theo session/canonical message, chặn hai WAV
+  cùng nội dung phát chồng và cho critical preempt advisory mà không overlap.
+  Browser owner và server owner không phát cùng một event.
+- `scripts/start.ps1` hiện mặc định và vô điều kiện đặt `AudioOwner=browser`,
+  có `-AudioOwner server` cho native/AAOS, đồng thời đặt cache namespace mới.
+  `scripts/setup.ps1` fail-fast nếu Piper metadata không đúng.
+- Service worker đã bump lên `roadwatch-shell-v4` và gọi `skipWaiting` để tránh
+  giữ bundle audio cũ. `dist-ui-v4` đã được build lại.
+- Đã tạo `docs/TTS_DUPLICATE_PLAYBACK_FIX.md` với nguyên nhân, cách kiểm tra,
+  fingerprint và fallback.
+- Verification: Python full suite pass; compileall pass; TypeScript/Vite build
+  pass; health smoke `ready`; bundle `dist-ui-v4`; provider
+  `piper/vi_VN-vais1000-medium`; audio owner `browser`; server playback `false`;
+  `playback_mode=single_owner`; replay `test_video10.mp4` tạo event biển 60 và
+  endpoint TTS trả HTTP 200 WAV với đúng model fingerprint.
+- Fallback: giữ các bundle UI cũ, `-FrontendDist`, owner `server` cho native và
+  Piper release baseline; không xóa cache/model cũ và không bật lại browser
+  Web Speech/pyttsx3.

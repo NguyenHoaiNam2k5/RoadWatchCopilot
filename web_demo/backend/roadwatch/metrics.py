@@ -28,6 +28,13 @@ class MetricsCollector:
         self.suppression_reasons: dict[str, int] = defaultdict(int)
         self.lane_frames = 0
         self.lane_eligible_frames = 0
+        # Display telemetry is deliberately separate from inference telemetry.
+        # A display frame can be a sampled frame or a latest-state rendering;
+        # it must never count as a processed/risk-evaluated frame.
+        self.display_frames = 0
+        self.display_dropped_frames = 0
+        self.display_started_at: float | None = None
+        self.processing_started_at: float | None = None
 
     def begin_warmup(self) -> None:
         with self._lock:
@@ -40,6 +47,21 @@ class MetricsCollector:
                     (time.perf_counter() - self.warmup_started_at) * 1000, 2
                 )
                 self.warmup_started_at = None
+
+    def mark_processing_started(self) -> None:
+        """Start the FPS clock after model warmup, not at session creation."""
+        with self._lock:
+            self.processing_started_at = time.time()
+
+    def record_display_frame(self) -> None:
+        with self._lock:
+            if self.display_started_at is None:
+                self.display_started_at = time.time()
+            self.display_frames += 1
+
+    def record_display_drop(self) -> None:
+        with self._lock:
+            self.display_dropped_frames += 1
 
     def record_lane_quality(self, quality: float, threshold: float) -> None:
         with self._lock:
@@ -73,6 +95,12 @@ class MetricsCollector:
     def snapshot(self) -> dict[str, Any]:
         with self._lock:
             elapsed = max(time.time() - self.started_at, 0.001)
+            processing_elapsed = max(
+                time.time() - self.processing_started_at, 0.001
+            ) if self.processing_started_at is not None else elapsed
+            display_elapsed = max(
+                time.time() - self.display_started_at, 0.001
+            ) if self.display_started_at is not None else 0.0
             latencies = {}
             for name, samples in self._latencies.items():
                 values = list(samples)
@@ -90,7 +118,14 @@ class MetricsCollector:
                 "dropped_frames": self.dropped_frames,
                 "scheduled_skipped_frames": self.scheduled_skipped_frames,
                 "overload_dropped_frames": self.overload_dropped_frames,
-                "processed_fps": round(self.processed_frames / elapsed, 2),
+                # Processed FPS is measured only after warmup and is not tied
+                # to browser repaint or MJPEG delivery.
+                "processed_fps": round(self.processed_frames / processing_elapsed, 2),
+                "display_fps": round(
+                    self.display_frames / display_elapsed, 2
+                ) if self.display_started_at is not None else 0.0,
+                "display_frames": self.display_frames,
+                "display_dropped_frames": self.display_dropped_frames,
                 "frame_drop_ratio": round(
                     self.dropped_frames / max(self.captured_frames, 1), 4
                 ),

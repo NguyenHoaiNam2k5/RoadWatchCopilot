@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import queue
 import threading
 import time
 import uuid
@@ -22,6 +23,7 @@ from .risk import RiskEngine
 from .release import verify_release
 from .storage import Storage
 from .tracking import IoUTracker
+from .traffic_context import TrafficContextEngine
 from .vehicle_io import DisabledVehicleAdapter
 
 
@@ -40,6 +42,11 @@ class RoadWatchService:
         self._pending_seek_seconds: float | None = None
         self._thread: threading.Thread | None = None
         self._latest_jpeg: bytes | None = None
+        self._latest_jpeg_sequence = 0
+        self._display_queue: queue.Queue[tuple[Any, ...] | None] | None = None
+        self._display_stop = threading.Event()
+        self._display_thread: threading.Thread | None = None
+        self._display_session_id: str | None = None
         self._recent_events: deque[dict[str, Any]] = deque(maxlen=20)
         self._active_events: dict[str, dict[str, Any]] = {}
         self._status: dict[str, Any] = {
@@ -57,6 +64,21 @@ class RoadWatchService:
             "tracks": [],
             "signs": [],
             "lane": {"quality": 0, "offset": 0},
+            "traffic_context": {
+                "mode": "normal",
+                "risk_state": "calm",
+                "density_score": 0.0,
+                "confirmed_road_users": 0,
+                "two_wheeler_count": 0,
+                "road_occupancy": 0.0,
+                "low_motion_ratio": 0.0,
+                "audio_policy": "normal",
+                "policy_mode": "off",
+                "attention_due": False,
+                "transition": None,
+                "fallback": False,
+                "error": None,
+            },
             "events": [],
             "degraded_reasons": [],
             "error": None,
@@ -73,9 +95,15 @@ class RoadWatchService:
         )
         self.risk = RiskEngine(config)
         self.governor = AlertGovernor(config)
+        self.traffic_context = TrafficContextEngine(config)
         self.audio = AudioManager(config, self._audio_lifecycle)
         self.metrics = MetricsCollector()
         self.vehicle_io = DisabledVehicleAdapter()
+        # Keep the idle/API snapshot aligned with the configured policy. A
+        # literal `policy_mode=off` made the feature appear disabled until the
+        # first inference frame, even when demo mode was enforced.
+        with self._state_lock:
+            self._status["traffic_context"] = self.traffic_context.snapshot()
 
     def reload_config(self) -> None:
         if self.is_running:
@@ -113,10 +141,15 @@ class RoadWatchService:
         self.kinematics.reset()
         self.risk.reset()
         self.governor.reset()
+        if not hasattr(self, "traffic_context"):
+            self.traffic_context = TrafficContextEngine(config)
+        else:
+            self.traffic_context.reset()
         self._recent_events.clear()
         self._active_events.clear()
         with self._frame_lock:
             self._latest_jpeg = None
+            self._latest_jpeg_sequence = 0
         with self._state_lock:
             self._status.update({
                 "running": True,
@@ -137,11 +170,16 @@ class RoadWatchService:
                 "tracks": [],
                 "signs": [],
                 "lane": {"quality": 0, "offset": 0},
+                "traffic_context": self.traffic_context.snapshot(),
                 "degraded_reasons": [],
                 "models": self.perception.status(),
                 "error": None,
             })
         self.metrics = MetricsCollector()
+        self._start_display_worker(
+            session_id,
+            config.get("app", {}),
+        )
         self.audio.start()
         self._thread = threading.Thread(
             target=self._run,
@@ -162,6 +200,11 @@ class RoadWatchService:
             self._status["playback"] = "stopped"
         with self._frame_lock:
             self._latest_jpeg = None
+            self._latest_jpeg_sequence = 0
+        self._stop_display_worker()
+        self.traffic_context.reset()
+        with self._state_lock:
+            self._status["traffic_context"] = self.traffic_context.snapshot()
 
     def pause(self) -> None:
         with self._state_lock:
@@ -197,6 +240,177 @@ class RoadWatchService:
         self.stop()
         self.audio.stop()
 
+    def _start_display_worker(
+        self, session_id: str, app_config: dict[str, Any]
+    ) -> None:
+        """Start a bounded latest-frame renderer for the browser/AAOS stream.
+
+        Rendering and JPEG compression are deliberately outside the inference
+        thread.  The queue has capacity one: when the encoder is busy, an old
+        display frame is discarded instead of creating unbounded latency.
+        """
+        self._stop_display_worker()
+        self._display_queue = queue.Queue(maxsize=1)
+        self._display_stop = threading.Event()
+        self._display_session_id = session_id
+        quality = int(app_config.get("stream_jpeg_quality", app_config.get("jpeg_quality", 80)))
+        self._display_jpeg_quality = max(35, min(95, quality))
+        self._display_max_width = max(320, int(app_config.get("stream_max_width", 1280)))
+        self._display_thread = threading.Thread(
+            target=self._display_loop,
+            args=(session_id,),
+            name="roadwatch-display-renderer",
+            daemon=True,
+        )
+        self._display_thread.start()
+
+    def _stop_display_worker(self) -> None:
+        stop = getattr(self, "_display_stop", None)
+        if stop is not None:
+            stop.set()
+        display_queue = getattr(self, "_display_queue", None)
+        if display_queue is not None:
+            try:
+                display_queue.put_nowait(None)
+            except queue.Full:
+                try:
+                    display_queue.get_nowait()
+                except queue.Empty:
+                    pass
+                try:
+                    display_queue.put_nowait(None)
+                except queue.Full:
+                    pass
+        display_thread = getattr(self, "_display_thread", None)
+        if (
+            display_thread is not None
+            and display_thread is not threading.current_thread()
+        ):
+            display_thread.join(timeout=2.0)
+        self._display_thread = None
+        self._display_queue = None
+        self._display_session_id = None
+
+    def _submit_display_frame(
+        self,
+        frame: np.ndarray,
+        session_id: str | None,
+        tracks: list[dict[str, Any]],
+        signs: list[dict[str, Any]],
+        lane_output: dict[str, Any] | None,
+        lane_state: dict[str, Any],
+        events: list[dict[str, Any]],
+        full_overlay: bool = True,
+    ) -> None:
+        """Publish a display-only frame without blocking inference."""
+        display_queue = getattr(self, "_display_queue", None)
+        if display_queue is None or session_id is None:
+            return
+        # The capture frame is not mutated after this call.  Keep copies of
+        # small metadata containers so the renderer cannot observe the next
+        # inference iteration mutating a track/event dictionary.
+        payload = (
+            session_id,
+            frame,
+            [dict(item) for item in tracks[:30]],
+            [dict(item) for item in signs[:12]],
+            lane_output,
+            dict(lane_state),
+            [dict(item) for item in events[:6]],
+            bool(full_overlay),
+        )
+        try:
+            display_queue.put_nowait(payload)
+            return
+        except queue.Full:
+            pass
+        # Latest-frame semantics: discard stale visual work and never wait for
+        # the encoder.  This is intentionally not an inference/drop metric.
+        try:
+            display_queue.get_nowait()
+            self.metrics.record_display_drop()
+        except queue.Empty:
+            pass
+        try:
+            display_queue.put_nowait(payload)
+        except queue.Full:
+            self.metrics.record_display_drop()
+
+    def _display_loop(self, session_id: str) -> None:
+        display_queue = self._display_queue
+        if display_queue is None:
+            return
+        while not self._display_stop.is_set():
+            try:
+                payload = display_queue.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            if payload is None:
+                return
+            (
+                payload_session,
+                frame,
+                tracks,
+                signs,
+                lane_output,
+                lane_state,
+                events,
+                full_overlay,
+            ) = payload
+            if payload_session != session_id or self._display_stop.is_set():
+                continue
+            try:
+                if full_overlay:
+                    annotated = self._annotate(
+                        frame,
+                        tracks,
+                        signs,
+                        lane_output,
+                        lane_state,
+                        events,
+                    )
+                else:
+                    # Skip-frame rendering is deliberately lightweight. Lane
+                    # masks are expensive to blend at source resolution and
+                    # are already present on the most recent inference frame;
+                    # the intermediate frame only needs motion + compact
+                    # object/event context to keep the video fluid.
+                    annotated = self._annotate_light(
+                        frame, tracks, signs, events
+                    )
+                if annotated.shape[1] > self._display_max_width:
+                    scale = self._display_max_width / float(annotated.shape[1])
+                    resized = cv2.resize(
+                        annotated,
+                        (
+                            self._display_max_width,
+                            max(1, int(round(annotated.shape[0] * scale))),
+                        ),
+                        interpolation=cv2.INTER_AREA,
+                    )
+                else:
+                    resized = annotated
+                encode_ok, jpeg = cv2.imencode(
+                    ".jpg",
+                    resized,
+                    [cv2.IMWRITE_JPEG_QUALITY, self._display_jpeg_quality],
+                )
+                if not encode_ok:
+                    continue
+                encoded = jpeg.tobytes()
+                with self._state_lock:
+                    current_session = self._status.get("session_id")
+                if current_session != session_id:
+                    continue
+                with self._frame_lock:
+                    self._latest_jpeg = encoded
+                    self._latest_jpeg_sequence = getattr(
+                        self, "_latest_jpeg_sequence", 0
+                    ) + 1
+                self.metrics.record_display_frame()
+            except Exception:  # pragma: no cover - display must not stop AI
+                LOGGER.exception("Không thể render frame RoadWatch")
+
     def _run(
         self,
         source: str | int,
@@ -211,6 +425,7 @@ class RoadWatchService:
         cap = cv2.VideoCapture(source)
         if not cap.isOpened():
             self._set_error(f"Không thể mở nguồn video: {Path(str(source)).name}")
+            self._stop_display_worker()
             return
         if isinstance(source, str) and start_seconds > 0:
             cap.set(cv2.CAP_PROP_POS_MSEC, start_seconds * 1000.0)
@@ -226,6 +441,9 @@ class RoadWatchService:
         objects: list[dict[str, Any]] = []
         signs: list[dict[str, Any]] = []
         lane_output: dict[str, Any] | None = None
+        tracks: list[dict[str, Any]] = []
+        lane_state: dict[str, Any] = {}
+        active_events: list[dict[str, Any]] = []
         optional_worker: OptionalPerceptionWorker | None = None
         optional_status: dict[str, Any] = {}
         consumed_sign_sequence = 0
@@ -253,7 +471,30 @@ class RoadWatchService:
             self.metrics.begin_warmup()
             self.perception.warmup()
             self.metrics.finish_warmup()
-            if bool(inf_config.get("async_optional_perception", False)):
+            async_optional_requested = bool(
+                inf_config.get("async_optional_perception", False)
+            )
+            providers = self.perception.status()
+            directml_active = any(
+                "DmlExecutionProvider" in str(item.get("provider", ""))
+                for item in providers.values()
+                if isinstance(item, dict)
+            )
+            # DirectML sessions are not reliably re-entrant on this Windows
+            # laptop/driver combination. Running lane/sign heads concurrently
+            # can return DmlFusedNode errors and poison the GPU session. Keep
+            # the safe sequential path automatically; CPU/CUDA cloud/edge
+            # profiles retain the bounded async worker.
+            async_optional_enabled = async_optional_requested and not directml_active
+            if async_optional_requested and directml_active:
+                optional_status = {
+                    "enabled": False,
+                    "disabled_reason": "directml_serial_fallback",
+                }
+                LOGGER.warning(
+                    "Async optional perception disabled for DirectML; using serial fallback"
+                )
+            if async_optional_enabled:
                 optional_worker = OptionalPerceptionWorker(
                     self.perception.signs,
                     self.perception.lane,
@@ -266,6 +507,7 @@ class RoadWatchService:
                 optional_worker.reset()
                 optional_worker.start()
             LOGGER.info("RoadWatch warmup completed: run_id=%s", run_id)
+            self.metrics.mark_processing_started()
             with self._state_lock:
                 self._status["stage"] = "inference"
             while not self._stop.is_set():
@@ -277,9 +519,12 @@ class RoadWatchService:
                 if seek_target is not None:
                     with self._frame_lock:
                         self._latest_jpeg = None
+                        self._latest_jpeg_sequence = 0
+                    self._clear_display_queue()
                     cap.set(cv2.CAP_PROP_POS_MSEC, seek_target * 1000.0)
                     captured_id = 0
                     objects, signs, lane_output = [], [], None
+                    tracks, lane_state, active_events = [], {}, []
                     consumed_sign_sequence = 0
                     if optional_worker is not None:
                         optional_worker.reset()
@@ -287,11 +532,16 @@ class RoadWatchService:
                     self.kinematics.reset()
                     self.risk.reset()
                     self.governor.reset()
+                    self.traffic_context.reset()
                     self._recent_events.clear()
                     self._active_events.clear()
                     next_frame_due = time.perf_counter()
                     with self._state_lock:
-                        self._status.update({"source_time": round(seek_target, 3), "events": []})
+                        self._status.update({
+                            "source_time": round(seek_target, 3),
+                            "events": [],
+                            "traffic_context": self.traffic_context.snapshot(),
+                        })
                 if self._pause.is_set():
                     next_frame_due = time.perf_counter()
                     time.sleep(0.05)
@@ -303,8 +553,10 @@ class RoadWatchService:
                         self.tracker.reset()
                         self.risk.reset()
                         self.governor.reset()
+                        self.traffic_context.reset()
                         self._active_events.clear()
                         objects, signs, lane_output = [], [], None
+                        tracks, lane_state, active_events = [], {}, []
                         consumed_sign_sequence = 0
                         if optional_worker is not None:
                             optional_worker.reset()
@@ -323,6 +575,21 @@ class RoadWatchService:
                 if (captured_id - 1) % stride:
                     self.metrics.dropped_frames += 1
                     self.metrics.scheduled_skipped_frames += 1
+                    # This frame is never sent to perception/risk. It is only
+                    # rendered with the latest known state so the browser can
+                    # retain source motion instead of freezing between two
+                    # inference results.
+                    if bool(app_config.get("publish_skipped_frames", True)):
+                        self._submit_display_frame(
+                            frame,
+                            session_id,
+                            tracks,
+                            signs,
+                            lane_output,
+                            lane_state,
+                            active_events,
+                            full_overlay=False,
+                        )
                     continue
                 frame_started = time.perf_counter()
                 processed_id += 1
@@ -382,12 +649,19 @@ class RoadWatchService:
                     float(lane_state.get("quality", 0.0)),
                     float(config["risk"]["lane_quality_min"]),
                 )
+                traffic_context = self.traffic_context.update(
+                    tracks,
+                    candidates,
+                    frame.shape[:2],
+                    source_time,
+                )
                 emitted, suppressed = self.governor.decide(
                     candidates,
                     now=time.time(),
                     clock=source_time,
                     frame_id=processed_id,
                     source_time=source_time,
+                    context=traffic_context,
                 )
                 self.metrics.alerts_suppressed += suppressed
                 for item in self.governor.last_suppressed:
@@ -445,17 +719,15 @@ class RoadWatchService:
                     key=lambda item: (item["severity"] == "critical", item["risk_score"]),
                     reverse=True,
                 )
-                annotated = self._annotate(
-                    frame, tracks, signs, lane_output, lane_state, active_events
+                self._submit_display_frame(
+                    frame,
+                    session_id,
+                    tracks,
+                    signs,
+                    lane_output,
+                    lane_state,
+                    active_events,
                 )
-                encode_ok, jpeg = cv2.imencode(
-                    ".jpg",
-                    annotated,
-                    [cv2.IMWRITE_JPEG_QUALITY, int(app_config["jpeg_quality"])],
-                )
-                if encode_ok:
-                    with self._frame_lock:
-                        self._latest_jpeg = jpeg.tobytes()
 
                 elapsed_ms = (time.perf_counter() - frame_started) * 1000
                 self.metrics.observe("end_to_end", elapsed_ms)
@@ -478,6 +750,7 @@ class RoadWatchService:
                                 for key, value in lane_state.items()
                                 if key not in {"left_poly", "right_poly"}
                             },
+                            "traffic_context": traffic_context,
                             "events": list(self._recent_events)[: int(app_config["retain_events"])],
                             "degraded_reasons": degraded,
                             "stage": "inference",
@@ -502,15 +775,65 @@ class RoadWatchService:
             if optional_worker is not None:
                 optional_worker.close()
             cap.release()
+            self.traffic_context.reset()
+            self._stop_display_worker()
             with self._state_lock:
                 if session_id is None or self._status.get("session_id") == session_id:
                     self._status["running"] = False
                     self._status["mode"] = "idle"
                     self._status["playback"] = "stopped"
+                    self._status["traffic_context"] = self.traffic_context.snapshot()
 
     def _set_error(self, message: str) -> None:
         with self._state_lock:
             self._status.update({"running": False, "mode": "error", "error": message})
+
+    def _clear_display_queue(self) -> None:
+        display_queue = getattr(self, "_display_queue", None)
+        if display_queue is None:
+            return
+        while True:
+            try:
+                display_queue.get_nowait()
+            except queue.Empty:
+                return
+
+    @staticmethod
+    def _annotate_light(
+        frame: np.ndarray,
+        tracks: list[dict[str, Any]],
+        signs: list[dict[str, Any]],
+        events: list[dict[str, Any]],
+    ) -> np.ndarray:
+        """Cheap overlay for non-inference frames between full renders."""
+        canvas = frame.copy()
+        for item in tracks:
+            x1, y1, x2, y2 = (int(v) for v in item["bbox"])
+            state = item.get("alert_state", "observed")
+            color = (25, 35, 230) if state == "active" else (235, 145, 40)
+            cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 2)
+        for sign in signs:
+            x1, y1, x2, y2 = (int(v) for v in sign["bbox"])
+            cv2.rectangle(canvas, (x1, y1), (x2, y2), (255, 120, 30), 2)
+        if events:
+            color = (0, 0, 220) if events[0]["severity"] == "critical" else (0, 150, 255)
+            cv2.rectangle(
+                canvas,
+                (0, canvas.shape[0] - 56),
+                (canvas.shape[1], canvas.shape[0]),
+                color,
+                -1,
+            )
+            cv2.putText(
+                canvas,
+                f"{events[0]['severity'].upper()}: {events[0]['event_type']}",
+                (20, canvas.shape[0] - 19),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.75,
+                (255, 255, 255),
+                2,
+            )
+        return canvas
 
     def status(self) -> dict[str, Any]:
         with self._state_lock:
@@ -529,7 +852,13 @@ class RoadWatchService:
     ) -> None:
         event_uuid = str(event.get("event_id", ""))
         if event_uuid:
-            self.storage.update_event_audio(event_uuid, status, reason)
+            self.storage.update_event_audio(
+                event_uuid,
+                status,
+                reason,
+                str(event.get("audio_claim_id")) if event.get("audio_claim_id") else None,
+                int(event.get("audio_play_count", 0) or 0),
+            )
         if status == "completed":
             self.metrics.audio_completed += 1
         elif status == "dropped_stale":
@@ -556,6 +885,16 @@ class RoadWatchService:
         }
 
     def mjpeg(self, session_id: str | None = None) -> Iterator[bytes]:
+        last_sequence = -1
+        config_manager = getattr(self, "config_manager", None)
+        if config_manager is not None:
+            stream_fps = float(
+                config_manager.snapshot().get("app", {}).get("stream_fps", 30.0)
+            )
+        else:
+            stream_fps = 30.0
+        frame_interval = 1.0 / max(1.0, min(stream_fps, 60.0))
+        next_emit = 0.0
         while True:
             if session_id is not None:
                 with self._state_lock:
@@ -563,12 +902,16 @@ class RoadWatchService:
                         return
             with self._frame_lock:
                 frame = self._latest_jpeg
-            if frame:
+                sequence = getattr(self, "_latest_jpeg_sequence", 0)
+            now = time.perf_counter()
+            if frame and sequence != last_sequence and now >= next_emit:
                 yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame + b"\r\n"
+                last_sequence = sequence
+                next_emit = time.perf_counter() + frame_interval
             else:
-                time.sleep(0.1)
-                continue
-            time.sleep(0.04)
+                # Wait for a new encoded frame rather than repeatedly sending
+                # the same JPEG. This reduces browser decode/repaint pressure.
+                time.sleep(min(0.02, frame_interval / 2))
 
     @staticmethod
     def _annotate(
@@ -580,12 +923,14 @@ class RoadWatchService:
         events: list[dict[str, Any]],
     ) -> np.ndarray:
         canvas = frame.copy()
-        lane_mask = lane_output["lane_mask"].astype(bool)
-        drive_mask = lane_output["drivable_mask"].astype(bool)
-        overlay = canvas.copy()
-        overlay[drive_mask] = (65, 125, 45)
-        overlay[lane_mask] = (245, 210, 35)
-        canvas = cv2.addWeighted(overlay, 0.20, canvas, 0.80, 0)
+        if lane_output is not None:
+            lane_mask = lane_output["lane_mask"].astype(bool)
+            drive_mask = lane_output["drivable_mask"].astype(bool)
+            if lane_mask.shape[:2] == canvas.shape[:2] and drive_mask.shape[:2] == canvas.shape[:2]:
+                overlay = canvas.copy()
+                overlay[drive_mask] = (65, 125, 45)
+                overlay[lane_mask] = (245, 210, 35)
+                canvas = cv2.addWeighted(overlay, 0.20, canvas, 0.80, 0)
 
         for item in tracks:
             x1, y1, x2, y2 = (int(v) for v in item["bbox"])

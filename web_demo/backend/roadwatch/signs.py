@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .alert_copy import (
     alert_copy_profile,
@@ -171,6 +171,36 @@ _POLICIES.update(
         "Even Days": SignPolicy("parking_restriction", "informational", "Hạn chế đỗ ngày chẵn.", 0.18, False),
     }
 )
+
+
+# These signs describe a road rule or a lane/maneuver option.  With no GPS,
+# steering intent or map context, speaking them as if RoadWatch were directing
+# the driver is unnecessarily intrusive.  Keep them visible for the driver
+# and auditable for the engineer, but route them to HUD-only.
+HUD_ONLY_DIRECTION_SIGN_LABELS = frozenset(
+    {
+        "Turn Left",
+        "Turn Right",
+        "Turn Left Only",
+        "Turn Right Only",
+        "Keep left",
+        "No Left Turn",
+        "No Right Turn",
+        "No U-Turn",
+        "No U-Turn and No Left Turn",
+        "No U-Turn and No Right Turn",
+        "No U-Turn for Cars",
+        "No left turn for cars",
+        "No Motobike Left Turn",
+        "No Straight and Right Turn",
+        "No Left or Right Turn",
+        "No U-Turn and Left Turn for Cars",
+    }
+)
+for _label in HUD_ONLY_DIRECTION_SIGN_LABELS:
+    _policy = _POLICIES.get(_label)
+    if _policy is not None:
+        _POLICIES[_label] = replace(_policy, audio_eligible=False)
 
 
 def policy_for_label(label: str) -> SignPolicy | None:

@@ -51,8 +51,14 @@ class Storage:
                     expires_at REAL,
                     lifecycle_status TEXT NOT NULL DEFAULT 'accepted',
                     audio_status TEXT NOT NULL DEFAULT 'not_requested',
-                    suppression_reason TEXT
-                    ,run_id TEXT
+                    suppression_reason TEXT,
+                    display_scope TEXT NOT NULL DEFAULT 'hazard_banner',
+                    audio_route TEXT NOT NULL DEFAULT 'normal',
+                    context_mode TEXT NOT NULL DEFAULT 'normal',
+                    run_id TEXT,
+                    canonical_audio_key TEXT,
+                    audio_claim_id TEXT,
+                    audio_play_count INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS audit_log (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,9 +86,15 @@ class Storage:
             "lifecycle_status": "TEXT NOT NULL DEFAULT 'accepted'",
             "audio_status": "TEXT NOT NULL DEFAULT 'not_requested'",
             "suppression_reason": "TEXT",
+            "display_scope": "TEXT NOT NULL DEFAULT 'hazard_banner'",
+            "audio_route": "TEXT NOT NULL DEFAULT 'normal'",
+            "context_mode": "TEXT NOT NULL DEFAULT 'normal'",
             "display_message": "TEXT",
             "spoken_message": "TEXT",
             "run_id": "TEXT",
+            "canonical_audio_key": "TEXT",
+            "audio_claim_id": "TEXT",
+            "audio_play_count": "INTEGER NOT NULL DEFAULT 0",
         }
         for name, sql_type in additions.items():
             if name not in existing:
@@ -120,9 +132,13 @@ class Storage:
                     created_at, event_type, severity, message, display_message, spoken_message,
                     confidence, risk_score,
                     object_id, location, evidence_json, audio_action, event_uuid, frame_id,
-                    source_time, expires_at, lifecycle_status, audio_status, suppression_reason
-                    ,run_id
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    source_time, expires_at, lifecycle_status, audio_status, suppression_reason,
+                    display_scope, audio_route, context_mode, run_id, canonical_audio_key,
+                    audio_claim_id, audio_play_count
+                ) VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
                 """,
                 (
                     event["created_at"],
@@ -144,18 +160,36 @@ class Storage:
                     event.get("lifecycle_status", "accepted"),
                     event.get("audio_status", "not_requested"),
                     event.get("suppression_reason"),
+                    event.get("display_scope", "hazard_banner"),
+                    event.get("audio_route", "normal"),
+                    event.get("context_mode", "normal"),
                     event.get("run_id"),
+                    event.get("canonical_audio_key"),
+                    event.get("audio_claim_id"),
+                    int(event.get("audio_play_count", 0) or 0),
                 ),
             )
             return int(cursor.lastrowid)
 
     def update_event_audio(
-        self, event_uuid: str, audio_status: str, reason: str | None = None
+        self,
+        event_uuid: str,
+        audio_status: str,
+        reason: str | None = None,
+        claim_id: str | None = None,
+        play_count: int | None = None,
     ) -> None:
         with self._lock, self._connection:
             self._connection.execute(
-                "UPDATE events SET audio_status = ?, suppression_reason = COALESCE(?, suppression_reason) WHERE event_uuid = ?",
-                (audio_status, reason, event_uuid),
+                """
+                UPDATE events
+                SET audio_status = ?,
+                    suppression_reason = COALESCE(?, suppression_reason),
+                    audio_claim_id = COALESCE(?, audio_claim_id),
+                    audio_play_count = COALESCE(?, audio_play_count)
+                WHERE event_uuid = ?
+                """,
+                (audio_status, reason, claim_id, play_count, event_uuid),
             )
 
     def list_events(self, limit: int = 100) -> list[dict[str, Any]]:

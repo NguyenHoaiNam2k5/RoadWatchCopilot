@@ -31,6 +31,10 @@ vi_VN-vais1000-medium.onnx
 vi_VN-vais1000-medium.onnx.json
 ```
 
+Voice release của RoadWatch được hiển thị với tên **Trúc Ly**. Đây là tên
+định danh của release trong sản phẩm; file Piper hiện có một speaker và không
+công bố `speaker_id_map` riêng.
+
 Sinh trước audio template để tránh latency TTS lần đầu:
 
 ```powershell
@@ -87,6 +91,11 @@ docker build -f Dockerfile.jetson \
 | `ROADWATCH_DEVICE` | Ultralytics device (`cpu`, `0`) | `cpu` |
 | `ROADWATCH_RUNTIME` | YOLOP (`auto`, `directml`, `cuda`, `cpu`) | `auto` |
 | `ROADWATCH_MAX_FPS` | trần FPS xử lý | `12` |
+| `ROADWATCH_STREAM_FPS` | trần FPS stream màn hình | `30` |
+| `ROADWATCH_STREAM_JPEG_QUALITY` | chất lượng JPEG của stream | `60` |
+| `ROADWATCH_STREAM_MAX_WIDTH` | chiều rộng tối đa ảnh stream; vẫn giữ tỷ lệ | `960` |
+| `ROADWATCH_PUBLISH_SKIPPED_FRAMES` | render frame sampling skip cho video mượt | `1` |
+| `ROADWATCH_ASYNC_OPTIONAL` | chạy lane/sign bất đồng bộ khi runtime an toàn | `0` local DirectML |
 | `ROADWATCH_DISABLE_AUDIO` | `1` để tắt audio | `0` |
 | `ROADWATCH_ALERT_COPY_PROFILE` | catalog câu cảnh báo: `vnext` hoặc `legacy` | `vnext` |
 | `ROADWATCH_SECRET` | khóa ký token local | demo default |
@@ -109,4 +118,11 @@ Kiểm tra profile thực tế tại `/api/health` hoặc `/api/status`, trườ
 - DirectML biến mất sau cài Piper: chạy `pip install --force-reinstall --no-deps onnxruntime-directml`.
 - UI không xuất hiện: chạy `npm.cmd run build` trong `frontend/` rồi restart backend.
 - Model error nhưng API còn chạy: xem `degraded_reasons` và `/api/health`; đây là graceful degradation có chủ đích.
-- Video chậm trên AMD: giảm `max_processed_fps`, tăng `lane_interval/sign_interval`, hoặc export YOLO `.pt` sang ONNX ở bản tối ưu tiếp theo.
+- Video chậm trên AMD: trước hết restart service để nạp display worker mới; theo dõi
+  `Display FPS` tách khỏi `Processed FPS`. Có thể giảm
+  `ROADWATCH_STREAM_MAX_WIDTH` xuống `960` hoặc `ROADWATCH_STREAM_JPEG_QUALITY`
+  xuống `60`. Không bật `ROADWATCH_ASYNC_OPTIONAL=1` trên DirectML nếu log
+  không xác nhận runtime hỗ trợ đồng thời; RoadWatch sẽ tự fallback serial để
+  tránh lỗi `DmlFusedNode`. Chỉ khi cần giảm tải perception mới giảm
+  `ROADWATCH_MAX_FPS` hoặc tăng `lane_interval/sign_interval`, vì các thay đổi
+  đó tác động đến tần suất cập nhật AI.
