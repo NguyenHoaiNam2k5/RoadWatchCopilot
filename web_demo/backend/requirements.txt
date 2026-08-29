@@ -1,6 +1,0 @@
-fastapi
-uvicorn
-httpx
-websockets
-python-multipart
-boto3

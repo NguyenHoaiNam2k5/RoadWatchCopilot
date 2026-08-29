@@ -1,32 +1,273 @@
-# React + TypeScript + Vite
+# RoadWatch Copilot
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+RoadWatch là ứng dụng cảnh báo hỗ trợ lái chạy offline trên edge: camera/video → perception → bằng chứng theo thời gian → risk engine → Alert Governor → HUD/TTS tiếng Việt. Giao diện web được phục vụ tại `localhost`; đường cảnh báo vẫn chạy khi trình duyệt đóng.
 
-Currently, two official plugins are available:
+> **Safety guardrail:** RoadWatch chỉ hỗ trợ cảnh báo. Project không có API điều khiển ga, phanh hoặc đánh lái; không được dùng như một hệ thống tự lái hay thiết bị an toàn đã chứng nhận.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Điểm khác biệt
 
-## React Compiler
+- Cảnh báo có `evidence packet`: track ID, số frame xác nhận, lane/drivable context, risk và confidence.
+- “Biết im lặng”: temporal confirmation, lane-quality gate, cooldown, hysteresis và audio budget giảm alert fatigue.
+- Giao thông hỗn hợp Việt Nam: ưu tiên xe máy, xe đạp và người đi bộ trong drivable/ego path.
+- Edge-first: model, rule engine, SQLite, Piper Vietnamese TTS và UI đều local.
+- Multi-runtime: AMD ưu tiên YOLO/YOLOP ONNX DirectML (fallback `.pt` CPU); NVIDIA/Jetson có profile CUDA/TensorRT.
+- Event lifecycle v0.2: HUD/TTS dùng cùng event UUID, có TTL, stale-event dropping và suppression reason.
+- Traffic Sign Phase 2 mặc định: generic sign detector + speed-value classifier,
+  confidence gate 0.95 và lớp `unknown` để chặn tuyên bố tốc độ không chắc chắn.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tài sản model local
 
-## Expanding the Oxlint configuration
+Đặt các file sau trong `models/` (đã bị `.gitignore` loại khỏi Git):
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```text
+models/
+├── yolo11n.pt
+├── yolo26n.pt / yolo26n.onnx         # pretrained public candidate, benchmark-only
+├── yolo26s.pt / yolo26s.onnx         # pretrained public candidate, benchmark-only
+├── roadwatch_objects_v1.pt          # candidate 7 lớp, chưa phải mặc định
+├── roadwatch_objects_v1.onnx        # candidate cho DirectML/CUDA
+├── roadwatch_objects_v1_1.pt        # Phase 2.1 cân bằng VRU
+├── roadwatch_objects_v1_1.onnx      # Phase 2.1 cho DirectML/CUDA
+├── yolo11s_vietnam_traffic.pt
+├── roadwatch_detector_v2.pt          # Sign Phase 2 candidate
+├── roadwatch_detector_v2.onnx        # Sign Phase 2 cho DirectML/CUDA
+├── yolo11n.onnx                     # tạo bằng scripts/export_models.py
+├── yolo11s_vietnam_traffic.onnx     # tạo bằng scripts/export_models.py
+├── yolop_lane_detection_640.onnx
+├── yolop_lane_detection.pth
+├── ufldv2_culane_res18_320x1600.onnx # lane candidate; optional
+├── roadwatch_speed_digits_v2.pt      # sinh bởi Sign Phase 2; optional
+└── roadwatch_speed_digits_v2.onnx    # classifier export; optional
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Video demo đặt trong `media/`. Voice Piper đặt trong `voices/`. Không commit các thư mục nặng này.
+
+## Catalog cảnh báo vNext và fallback
+
+Runtime hiện khởi động với catalog `vnext` theo tài liệu
+[`ALERT_COPY_EVIDENCE_BASED_RECOMMENDATIONS.md`](docs/ALERT_COPY_EVIDENCE_BASED_RECOMMENDATIONS.md).
+Catalog này ưu tiên câu theo mức nguy hiểm và vùng xung đột; không dùng lại câu
+TTS/ banner khác nhau. Profile `legacy` vẫn giữ catalog 7 từ trước đó để
+rollback nhanh khi chạy thử không phù hợp.
+
+```powershell
+# Chạy thử catalog mới
+.\scripts\start.ps1 -AlertCopyProfile vnext
+
+# Fallback về catalog trước đó; cần restart backend
+.\scripts\start.ps1 -AlertCopyProfile legacy
+```
+
+Profile đang chạy được trả về trong `GET /api/health` và `GET /api/status` ở
+trường `alert_copy_profile`. Việc đổi profile chỉ thay nội dung cảnh báo; không
+thay model, ngưỡng risk, tracking hoặc đường chạy inference.
+
+Piper là TTS release baseline. VieNeu-TTS v3 Turbo chỉ là candidate A/B và mặc định
+không được bật:
+
+```powershell
+# Cấu hình an toàn mặc định
+$env:ROADWATCH_TTS_PROVIDER = "piper"
+
+# Candidate local (chỉ bật sau khi đã cài dependency và muốn benchmark)
+pip install -r requirements-tts-vieneu.txt
+$env:ROADWATCH_TTS_PROVIDER = "vieneu"
+$env:ROADWATCH_TTS_BACKEND = "onnx"
+$env:ROADWATCH_TTS_PRECISION = "int8"
+$env:ROADWATCH_TTS_VOICE_NAME = "Minh Triết"
+```
+
+Chạy A/B trên toàn bộ corpus canonical của profile đang bật và lưu report local:
+
+```powershell
+.\.venv\Scripts\python.exe .\scripts\benchmark_tts_ab.py --provider all
+```
+
+Candidate chưa được promote nếu chưa đạt static/performance gate và human listening
+gate. Nếu VieNeu lỗi, gateway fallback về Piper và ghi nguyên nhân trong health/status.
+Chi tiết xem [TTS_PROVIDER_AB.md](docs/TTS_PROVIDER_AB.md).
+
+## Chạy nhanh trên Windows
+
+Yêu cầu Python 3.10–3.12, Node.js 20+, npm và PowerShell:
+
+```powershell
+cd roadwatch
+.venv\Scripts\activate
+.\scripts\setup.ps1 -PythonExe "C:\path\to\python.exe"
+.\scripts\start.ps1
+```
+
+Mở [http://localhost:8000](http://localhost:8000).
+
+Khi phân tích video local, thanh replay hiển thị thời gian hiện tại/tổng thời
+lượng và hỗ trợ pause/resume, tua ±10 giây, kéo timeline, phát lại từ đầu và
+tiếp tục từ vị trí đã dừng. Các API này nằm ở backend dùng chung nên Web,
+Docker/Jetson và AAOS WebView có cùng hành vi; camera live không cho phép seek.
+
+Tài khoản demo:
+
+| Vai trò | Username | Password | Quyền |
+|---|---|---|---|
+| Tài xế | `driver` | `driver123` | HUD, khởi động/dừng replay |
+| Kỹ sư ADAS | `engineer` | `engineer123` | Dashboard, metrics, config có audit |
+
+Đây là thông tin demo. Trước mọi triển khai ngoài phòng lab phải đổi `ROADWATCH_SECRET` và tài khoản mặc định.
+
+## Kiểm thử và bằng chứng
+
+```powershell
+.\scripts\test.ps1
+.\.venv\Scripts\python.exe .\scripts\benchmark.py --source test_video1.mp4 --seconds 30
+.\.venv\Scripts\python.exe .\scripts\evaluate.py --scenario test-video10-speed-lane
+.\.venv\Scripts\python.exe .\scripts\compare_object_models.py
+.\.venv\Scripts\python.exe .\scripts\edge_preflight.py
+```
+
+Object detector mặc định là profile `baseline_coco`. Candidate fine-tune được bật
+có chủ đích bằng biến `ROADWATCH_OBJECT_PROFILE=roadwatch_objects_v1` hoặc qua
+cấu hình kỹ sư. Không đổi mặc định trước khi promotion gate và kiểm tra false
+alert thủ công đạt. Xem [MODEL_PROMOTION.md](docs/MODEL_PROMOTION.md) và
+[PHASE2_1_RESULTS.md](docs/PHASE2_1_RESULTS.md).
+
+YOLO26n/YOLO26s là pretrained public candidates dùng cho benchmark nhanh, chưa
+được promote vào release. Có thể chạy thử profile tương ứng sau khi đặt weights
+vào `models/`:
+
+```powershell
+$env:ROADWATCH_RUNTIME = "directml"
+$env:ROADWATCH_OBJECT_PROFILE = "yolo26s_public"
+.\scripts\start.ps1
+```
+
+Rollback tức thì về baseline bằng cách mở terminal mới hoặc chạy:
+
+```powershell
+$env:ROADWATCH_OBJECT_PROFILE = "baseline_coco"
+.\scripts\start.ps1
+```
+
+Tải public weights bằng Hugging Face Hub:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from huggingface_hub import hf_hub_download; from pathlib import Path; root=Path('models'); [hf_hub_download('Ultralytics/YOLO26', f'yolo26{x}.pt', local_dir=str(root)) for x in ('n','s')]"
+```
+
+Sau đó export ONNX bằng Ultralytics hoặc dùng sẵn các file `.onnx` đã export.
+YOLO26 dùng license AGPL-3.0; cần review license/commercial terms trước khi
+đưa vào sản phẩm doanh nghiệp.
+
+Luồng hazard/TTS cho biển báo, chính sách chống alert fatigue và video trace tái
+lập được mô tả tại [TRAFFIC_SIGN_ALERTING.md](docs/TRAFFIC_SIGN_ALERTING.md).
+
+Nghiệm thu gồm:
+
+- test backend/rule engine/role đạt;
+- React production build đạt;
+- `/api/health` báo đủ model/provider;
+- benchmark JSON có FPS, frame-drop, P50/P95 từng model và end-to-end;
+- event SQLite lưu evidence và audio action;
+- mất Internet không ảnh hưởng replay, inference, login hoặc UI local.
+
+Chi tiết xem [INSTALL.md](docs/INSTALL.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [SAFETY.md](docs/SAFETY.md), [VALIDATION.md](docs/VALIDATION.md) và [VINFAST_PROFILES.md](docs/VINFAST_PROFILES.md).
+
+## Pipeline nâng cấp và safety gates
+
+```powershell
+# Xác minh timestamp Ground Truth
+.\.venv\Scripts\python.exe .\scripts\validate_ground_truth.py
+
+# So sánh lane model và sinh ảnh review
+.\.venv\Scripts\python.exe .\scripts\benchmark_lane_models.py
+
+# Xuất checkpoint UFLDv2 chính chủ sang ONNX (không huấn luyện local)
+.\.venv\Scripts\python.exe .\scripts\export_ufldv2_onnx.py
+
+# Camera calibration; cần tối thiểu 12 ảnh chessboard thật
+.\.venv\Scripts\python.exe .\scripts\calibrate_camera.py --images "calibration/*.jpg"
+```
+
+Profile lane mặc định vẫn là `yolop`. Profile thử nghiệm
+`ufldv2_fusion` dùng UFLDv2 cho hai biên ego-lane và YOLOP cho drivable-area.
+Có thể bật có chủ đích bằng `ROADWATCH_LANE_PROFILE=ufldv2_fusion`.
+Khi UFLDv2 không đủ tin cậy (đặc biệt video đêm), hệ thống bỏ lane geometry để
+không phát LDW sai nhưng vẫn giữ drivable-area cho hazard context.
+
+### Thử TwinLiteNet+ với YOLOP fallback
+
+TwinLiteNet+ Medium ONNX là candidate lane/drivable nhanh hơn trên máy AMD.
+Profile này không thay đổi mặc định production. Khi bật, RoadWatch load cả hai
+model: TwinLiteNet+ chạy chính; YOLOP tự động nhận xử lý nếu candidate không có
+file, không load được, inference lỗi hoặc trả lane mask rỗng. Kết quả có các cờ
+`source`, `fallback_used` và `fallback_reason` để audit.
+
+Mở một PowerShell tại thư mục `roadwatch` và chạy:
+
+```powershell
+$env:ROADWATCH_RUNTIME = "directml"
+$env:ROADWATCH_LANE_PROFILE = "twinlitenetplus"
+.\scripts\start.ps1
+```
+
+Sau đó mở [http://localhost:8000](http://localhost:8000), đăng nhập bằng
+`driver/driver123`, chọn video mẫu và bấm **Bắt đầu phân tích**. Để kiểm tra
+model/fallback bằng log hoặc API status, dùng Engineer Dashboard và tìm:
+
+```text
+lane.model = TwinLiteNet+ primary -> YOLOP fallback
+lane.active_model = twinlitenetplus
+lane.primary_loaded = true
+lane.fallback_loaded = true
+lane.primary.provider = DmlExecutionProvider
+lane.fallback.provider = DmlExecutionProvider
+lane.fallback_count = 0       # phiên bình thường dùng TwinLiteNet+
+lane.fallback_count > 0       # đã có frame quay về YOLOP
+```
+
+Smoke test ép fallback an toàn mà không đổi tên hoặc xóa model thật:
+
+```powershell
+$env:ROADWATCH_TWINLITENETPLUS_MODEL = "__missing_twinlitenetplus_test__.onnx"
+.\scripts\start.ps1
+```
+
+Sau khi bắt đầu phân tích một video, `lane.primary.available` sẽ là `false` và
+`lane.active_model` sẽ là `yolop_fallback`, `lane.fallback_loaded` là `true` và
+`lane.fallback_count` sẽ tăng; đó là bằng chứng YOLOP đã tiếp quản. Muốn quay
+lại TwinLiteNet+ hoặc quay lại YOLOP ngay lập tức, dừng server rồi chạy:
+
+```powershell
+Remove-Item Env:ROADWATCH_LANE_PROFILE -ErrorAction SilentlyContinue
+Remove-Item Env:ROADWATCH_TWINLITENETPLUS_MODEL -ErrorAction SilentlyContinue
+$env:ROADWATCH_LANE_PROFILE = "yolop"
+.\scripts\start.ps1
+```
+
+Khi đóng PowerShell, các biến môi trường phiên này cũng mất; `runtime.json`,
+release manifest và YOLOP production không bị sửa.
+
+Traffic Sign Phase 2 nằm trong `kaggle/train_sign_phase2`; fallen-rider Quality
+Gate nằm trong `kaggle/train_fallen_rider`. Hai pipeline đều dừng trước training
+cho tới khi Human Quality Gate được chấp thuận. Quy trình thử xe kín được khóa tại
+[CLOSED_COURSE_VALIDATION.md](docs/CLOSED_COURSE_VALIDATION.md). Báo cáo thực thi,
+metrics và các blocker hiện tại nằm tại
+[IMPROVEMENT_EXECUTION_2026-08-19.md](docs/IMPROVEMENT_EXECUTION_2026-08-19.md).
+
+## Docker CPU baseline
+
+```powershell
+docker compose build
+docker compose up -d
+```
+
+Container mount `models/`, `media/`, `data/` từ máy host. Audio được tắt trong Docker baseline do chuyển tiếp thiết bị âm thanh khác nhau giữa Windows/Linux; demo TTS nên chạy native bằng `scripts/start.ps1`.
+
+## API chính
+
+- `GET /api/health` — health không cần đăng nhập.
+- `POST /api/auth/login` — đăng nhập local.
+- `POST /api/session/start|stop` — điều khiển phiên video/camera.
+- `GET /api/status`, `WS /ws` — trạng thái realtime.
+- `GET /api/events` — timeline/evidence.
+- `GET|PATCH /api/config` — engineer only; patch tạo audit log.
+- `GET /api/stream.mjpg` — video overlay local.

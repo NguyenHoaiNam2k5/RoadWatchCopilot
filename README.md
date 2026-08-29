@@ -1,4 +1,4 @@
-# 🚗 RoadWatch Copilot.
+# 🚗 RoadWatch Copilot
 
 Trợ lý cảnh báo ADAS đa phương thức hoạt động 100% offline trên thiết bị biên (Jetson Orin Nano). Hệ thống phân tích luồng video thời gian thực, tổng hợp ngữ cảnh rủi ro (va chạm, lệch làn, tốc độ) và phát cảnh báo giọng nói tiếng Việt tự nhiên, chính xác vị trí.
 
@@ -27,6 +27,54 @@ cd team-p-162
 make run-demo
 ```
 *Truy cập Web Dashboard tại: http://localhost:3000*
+
+## 🛣️ Chạy RoadWatch local để kiểm thử
+
+Thư mục `web_demo/` là bản chạy local của RoadWatch. Cách này phù hợp để kiểm
+tra video, hazard banner, lane/sign detection và TTS mà không cần deploy cloud.
+
+Yêu cầu tối thiểu trên Windows:
+
+- Python 3.10–3.12.
+- Node.js 20+ và npm.
+- PowerShell.
+- Các model/video demo được tải riêng theo hướng dẫn trong
+  [`web_demo/README.md`](web_demo/README.md); file nặng không được commit vào
+  GitHub.
+
+```powershell
+# Sau khi clone repo
+cd P-162\web_demo
+
+# Nếu Python đã có trong PATH
+.\scripts\setup.ps1
+
+# Hoặc chỉ rõ Python trên máy
+.\scripts\setup.ps1 -PythonExe "C:\path\to\python.exe"
+
+# Khởi chạy backend FastAPI và frontend local
+.\scripts\start.ps1
+```
+
+Mở [http://localhost:8000](http://localhost:8000). Script setup sẽ tạo virtual
+environment, cài dependency, build frontend và tải Piper Vietnamese voice. Hãy
+đặt model vào `web_demo/models/` và video vào `web_demo/media/` trước khi test
+đầy đủ. Kiểm tra nhanh hệ thống bằng:
+
+```powershell
+.\scripts\test.ps1
+```
+
+Tài khoản demo:
+
+| Vai trò | Username | Password | Quyền chính |
+|---|---|---|---|
+| Tài xế | `driver` | `driver123` | Driver HUD, chọn và chạy video |
+| Kỹ sư ADAS | `engineer` | `engineer123` | Engineer Dashboard, metrics và cấu hình có audit |
+
+Đây là tài khoản dành cho demo local. RoadWatch chỉ đưa ra cảnh báo hỗ trợ,
+không tự lái, không phanh và không đánh lái. Nếu thiếu model/video, API health sẽ
+báo trạng thái degraded thay vì coi hệ thống đã sẵn sàng.
 
 ---
 
