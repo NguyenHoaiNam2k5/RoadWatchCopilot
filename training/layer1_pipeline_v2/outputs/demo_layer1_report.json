@@ -1,0 +1,159 @@
+{
+  "source": "/home/t9/code/P-162/data/test/test_video3.mp4",
+  "frames": 120,
+  "start_frame": 2600,
+  "video_fps": 30.0,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "device": "NVIDIA GeForce RTX 3060",
+  "precision": "fp16",
+  "depth_source": "model",
+  "schedule_hz": {
+    "detection": 30.0,
+    "signs": 6.0,
+    "semantic": 10.0,
+    "depth": 10.0
+  },
+  "strides": {
+    "detection": 1,
+    "signs": 5,
+    "semantic": 3,
+    "depth": 3
+  },
+  "conf": {
+    "detection": 0.1,
+    "signs": 0.6
+  },
+  "imgsz": {
+    "detection": 960,
+    "signs": 960,
+    "semantic": 480,
+    "depth": 640
+  },
+  "latency_per_model": {
+    "detection": {
+      "frames_run": 120,
+      "duty_cycle_pct": 100.0,
+      "gpu_mean_ms": 7.57,
+      "gpu_p50_ms": 7.42,
+      "gpu_p95_ms": 8.63,
+      "amortised_ms_per_frame": 7.57
+    },
+    "signs": {
+      "frames_run": 24,
+      "duty_cycle_pct": 20.0,
+      "gpu_mean_ms": 7.11,
+      "gpu_p50_ms": 7.03,
+      "gpu_p95_ms": 7.4,
+      "amortised_ms_per_frame": 1.42
+    },
+    "semantic": {
+      "frames_run": 40,
+      "duty_cycle_pct": 33.3,
+      "gpu_mean_ms": 10.24,
+      "gpu_p50_ms": 10.27,
+      "gpu_p95_ms": 10.7,
+      "amortised_ms_per_frame": 3.41
+    },
+    "depth": {
+      "frames_run": 40,
+      "duty_cycle_pct": 33.3,
+      "gpu_mean_ms": 5.8,
+      "gpu_p50_ms": 5.68,
+      "gpu_p95_ms": 6.27,
+      "amortised_ms_per_frame": 1.93
+    }
+  },
+  "pipeline": {
+    "gpu_mean_ms_per_frame": 15.2,
+    "gpu_p95_ms_per_frame": 32.23,
+    "end_to_end_fps": 16.5,
+    "note": "end_to_end gồm decode + vẽ + encode; trên Jetson không có các chi phí này"
+  },
+  "jetson_orin_nx_estimate": {
+    "factor_from_3060": 2.06,
+    "layer1_ms_per_frame": 29.52,
+    "layer23_cpu_ms": 3.0,
+    "total_ms_per_frame": 32.52,
+    "budget_30fps_ms": 33.3,
+    "headroom_pct": 2.3,
+    "warning": "hệ số 2.06x là ngoại suy từ spec, CHƯA đo trên Orin thật (trtexec)"
+  },
+  "tracking": {
+    "enabled": true,
+    "conf_det": 0.1,
+    "high_thresh": 0.45,
+    "low_thresh": 0.1,
+    "min_hits": 3,
+    "max_age_frames": 15,
+    "tracks_emitted": 589,
+    "coasted_pct": 15.4,
+    "cpu_mean_ms": 0.306,
+    "cpu_p95_ms": 0.399,
+    "note": "coasted = khung đó không có detection khớp, hộp là dự đoán Kalman"
+  },
+  "detections": {
+    "total": 589,
+    "per_class": {
+      "car": 510,
+      "large_vehicle": 46,
+      "person": 33
+    }
+  },
+  "lanes": {
+    "frames_with_both_lanes": 66,
+    "coverage_pct": 55.0,
+    "measured_pct": 32.5,
+    "held_pct": 22.5,
+    "band_source_counts": {
+      "marking/edge": 271,
+      "marking/marking": 50,
+      "edge/edge": 4
+    },
+    "semantic_frames": 40,
+    "rejected_per_semantic_frame": {
+      "chi bat duoc 3 dai (can >= 6)": 8,
+      "chi bat duoc 0 dai (can >= 6)": 8,
+      "chi bat duoc 2 dai (can >= 6)": 4,
+      "chi bat duoc 4 dai (can >= 6)": 2,
+      "lan hep 1.9m — qua hep cho mot lan xe": 1,
+      "lan hep 2.0m — qua hep cho mot lan xe": 1,
+      "lan hep 2.1m — qua hep cho mot lan xe": 1,
+      "chi bat duoc 5 dai (can >= 6)": 1,
+      "chi bat duoc 1 dai (can >= 6)": 1
+    },
+    "lane_width_m": {
+      "median": 3.71,
+      "p05": 2.25,
+      "p95": 4.28
+    },
+    "note": "marking = biên lấy từ class lane_marking; edge = lấy từ mép drivable_direct. measured = đo được ở khung đó; held = giữ lại kết quả tốt gần nhất (tối đa 12 khung ~0.4s) vì làn không thể biến mất trong 0.4 giây."
+  },
+  "horizon": {
+    "source": "điểm tụ hai biên làn, trung vị cửa sổ 60 frame",
+    "median_y_px": 540.0,
+    "p05_p95_y_px": [
+      441.3,
+      551.1
+    ],
+    "frame_height_px": 1080
+  },
+  "depth_cross_check": {
+    "samples": 589,
+    "geom_minus_model_mean_m": -0.73,
+    "geom_minus_model_p95_m": 6.84,
+    "note": "intrinsics CHƯA hiệu chuẩn -> chênh lệch này chưa kết luận được model nào đúng"
+  },
+  "contract_validation": {
+    "model": null,
+    "validated_frames": 0,
+    "errors": [],
+    "note": "pydantic không có trong python3.14 -> bỏ qua kiểm tra"
+  },
+  "outputs": {
+    "jsonl": "/home/t9/code/P-162/training/layer1_pipeline_v2/outputs/demo_layer1.jsonl",
+    "video": "/home/t9/code/P-162/training/layer1_pipeline_v2/outputs/demo_layer1.mp4"
+  }
+}

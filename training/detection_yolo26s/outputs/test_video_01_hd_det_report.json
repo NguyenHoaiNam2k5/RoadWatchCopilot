@@ -1,0 +1,22 @@
+{
+  "weights": "runs/phase2/weights/best.pt",
+  "source": "../../data/test/test_video_01_hd.mp4",
+  "imgsz": 640,
+  "conf": 0.25,
+  "frames": 200,
+  "latency": {
+    "gpu_mean_ms": 5.28,
+    "gpu_p50_ms": 5.13,
+    "gpu_p95_ms": 5.91,
+    "theoretical_fps": 189.2,
+    "pipeline_fps": 92.18
+  },
+  "frames_with_detections": 198,
+  "detections_by_class": {
+    "car": 372,
+    "person": 210,
+    "tl_red": 13,
+    "large_vehicle": 7,
+    "two_wheeler": 1
+  }
+}

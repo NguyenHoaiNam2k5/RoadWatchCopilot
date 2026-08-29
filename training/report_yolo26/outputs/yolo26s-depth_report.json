@@ -1,0 +1,47 @@
+{
+  "model": {
+    "file": "/home/t9/code/P-162/training/report_yolo26/weights/yolo26s-depth.pt",
+    "name": "yolo26s-depth",
+    "task": "depth",
+    "params_m": 13.21,
+    "class_count": 1
+  },
+  "config": {
+    "imgsz": 640,
+    "precision": "fp16",
+    "device": "NVIDIA GeForce RTX 3060",
+    "conf": null
+  },
+  "source_video": {
+    "file": "/home/t9/code/P-162/data/test/test_video3.mp4",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total_frames": 5402
+  },
+  "latency": {
+    "frames": 900,
+    "start_frame": 900,
+    "gpu_infer_mean_ms": 6.58,
+    "gpu_infer_p50_ms": 6.52,
+    "gpu_infer_p95_ms": 7.4,
+    "gpu_infer_max_ms": 11.95,
+    "theoretical_fps": 152.0,
+    "ultralytics_infer_mean_ms": 4.98,
+    "pipeline_seconds": 43.92,
+    "pipeline_fps": 20.49
+  },
+  "content": {
+    "frames_with_content": 900,
+    "class_totals": {},
+    "ego_lane_depth_m": {
+      "mean": 5.44,
+      "p05": 4.33,
+      "p95": 6.63
+    }
+  },
+  "outputs": {
+    "video": "/home/t9/code/P-162/training/report_yolo26/outputs/yolo26s-depth_annotated.mp4",
+    "jsonl": "/home/t9/code/P-162/training/report_yolo26/outputs/yolo26s-depth_results.jsonl"
+  }
+}

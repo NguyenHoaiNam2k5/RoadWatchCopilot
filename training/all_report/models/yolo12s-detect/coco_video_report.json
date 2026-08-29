@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "display_name": "YOLOv12s baseline",
+  "task": "object_detection",
+  "model": {
+    "file": "model.pt",
+    "source": "yolo12s.pt",
+    "sha256": "e915c2c4286e3f6f8610ef106fa3f94a7b8c19b30eccede5887e22c33ef75f58",
+    "class_count": 80
+  },
+  "source_video": {
+    "file": "data/test/test_video3.mp4",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 5402,
+    "duration_seconds": 180.066667
+  },
+  "current_result": {
+    "video": "outputs/test_video3_detected_partial_70s.mp4",
+    "detections": "outputs/test_video3_detections_partial_70s.jsonl",
+    "video_sha256": "e871d0b2db5a72aca8f411092362cca34e3e313c263acf4973074fa8413da2f6",
+    "detections_sha256": "b8a078163ee2a6df9ce213f3872fe114f2b1ad76fb847ea5ef25d0e30aaae313",
+    "complete": false,
+    "processed_frames": 2100,
+    "duration_seconds": 70.0,
+    "frames_with_detections": 2100,
+    "total_detections": 12843,
+    "detections_by_class": {
+      "bench": 1,
+      "bicycle": 8,
+      "bus": 265,
+      "car": 10294,
+      "chair": 2,
+      "dog": 2,
+      "fire hydrant": 2,
+      "giraffe": 4,
+      "kite": 1,
+      "motorcycle": 392,
+      "person": 587,
+      "stop sign": 28,
+      "traffic light": 395,
+      "truck": 862
+    },
+    "note": "Partial result: inference was stopped manually before the source video ended."
+  }
+}

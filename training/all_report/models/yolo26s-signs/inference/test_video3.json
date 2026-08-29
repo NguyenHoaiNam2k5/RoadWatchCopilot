@@ -1,0 +1,36 @@
+{
+  "weights": "weights/signs_t4_best_ep24.pt",
+  "source": "../../data/test/test_video3.mp4",
+  "imgsz": 1280,
+  "conf": 0.25,
+  "frames": 1650,
+  "latency": {
+    "gpu_mean_ms": 11.62,
+    "gpu_p50_ms": 11.46,
+    "gpu_p95_ms": 12.88,
+    "theoretical_fps": 86.1,
+    "pipeline_fps": 51.23
+  },
+  "frames_with_detections": 480,
+  "detections_by_class": {
+    "no_entry": 291,
+    "direction_mandatory": 158,
+    "height_limit": 67,
+    "no_stopping_parking": 56,
+    "no_overtaking": 47,
+    "end_speed_limit": 39,
+    "w_roadworks": 31,
+    "speed_limit": 26,
+    "no_truck": 24,
+    "w_other_danger": 9,
+    "lane_bicycle": 7,
+    "no_horn": 5,
+    "no_right_turn": 4,
+    "no_uturn": 4,
+    "w_children": 2,
+    "lane_motor": 1,
+    "no_passenger_car": 1,
+    "no_left_turn": 1,
+    "w_pedestrian": 1
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "model": {
+    "file": "/home/t9/code/P-162/training/report_yolo26/weights/yolo26s.pt",
+    "name": "yolo26s_imgsz1280",
+    "task": "detect",
+    "params_m": 9.5,
+    "class_count": 80
+  },
+  "config": {
+    "imgsz": 1280,
+    "precision": "fp16",
+    "device": "NVIDIA GeForce RTX 3060",
+    "conf": 0.25
+  },
+  "source_video": {
+    "file": "/home/t9/code/P-162/data/test/test_video3.mp4",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total_frames": 5402
+  },
+  "latency": {
+    "frames": 300,
+    "start_frame": 900,
+    "gpu_infer_mean_ms": 12.07,
+    "gpu_infer_p50_ms": 11.7,
+    "gpu_infer_p95_ms": 14.24,
+    "gpu_infer_max_ms": 14.84,
+    "theoretical_fps": 82.9,
+    "ultralytics_infer_mean_ms": 8.14,
+    "pipeline_seconds": 6.49,
+    "pipeline_fps": 46.23
+  },
+  "content": {
+    "frames_with_content": 300,
+    "class_totals": {
+      "car": 1464,
+      "traffic light": 480,
+      "person": 288,
+      "bus": 237,
+      "motorcycle": 147,
+      "truck": 128,
+      "stop sign": 31,
+      "bicycle": 1
+    }
+  },
+  "outputs": {
+    "video": "/home/t9/code/P-162/training/report_yolo26/outputs/yolo26s_imgsz1280_annotated.mp4",
+    "jsonl": "/home/t9/code/P-162/training/report_yolo26/outputs/yolo26s_imgsz1280_results.jsonl"
+  }
+}

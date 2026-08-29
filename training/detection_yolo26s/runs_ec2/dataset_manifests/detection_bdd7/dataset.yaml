@@ -1,0 +1,15 @@
+# BDD100k gộp 7 class, lấy mẫu theo chất lượng (ưu tiên class hiếm).
+# KHONG co traffic_sign — sign_traffic_yolo26s dam nhiem viec do.
+# Sinh bởi tools/dataset_processor/prepare_bdd100k_det.py
+path: /opt/dlami/nvme/data/detection_bdd7
+train: images/train
+val: images/val
+
+names:
+  0: person
+  1: two_wheeler
+  2: car
+  3: large_vehicle
+  4: tl_red
+  5: tl_yellow
+  6: tl_green

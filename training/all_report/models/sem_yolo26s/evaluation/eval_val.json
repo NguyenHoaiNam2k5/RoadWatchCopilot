@@ -1,0 +1,28 @@
+{
+  "weights": "runs/phase2/weights/best.pt",
+  "split": "val",
+  "imgsz": 640,
+  "overall": {
+    "metrics/mIoU": 0.6411604881286621,
+    "metrics/pixel_acc": 0.9383360743522644,
+    "fitness": 0.6411604881286621
+  },
+  "per_class": [
+    {
+      "class": "lane_marking",
+      "iou": 0.2867978513240814
+    },
+    {
+      "class": "drivable_alternative",
+      "iou": 0.5899964570999146
+    },
+    {
+      "class": "drivable_direct",
+      "iou": 0.7311934232711792
+    },
+    {
+      "class": "background",
+      "iou": 0.9566543102264404
+    }
+  ]
+}

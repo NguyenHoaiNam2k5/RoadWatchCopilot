@@ -1,0 +1,14 @@
+# BDD100k 7 class, 20.000 anh (tu 7.000), val GIU NGUYEN de so sanh cong bang.
+# train tro toi train_list.txt: co nhan ban tl_yellow x4 (oversample_list.py)
+path: /opt/dlami/nvme/data/detection_bdd20k
+train: train_list.txt
+val: images/val
+
+names:
+  0: person
+  1: two_wheeler
+  2: car
+  3: large_vehicle
+  4: tl_red
+  5: tl_yellow
+  6: tl_green
