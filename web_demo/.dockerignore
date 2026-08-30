@@ -12,7 +12,8 @@ voices
 reports
 evaluation
 kaggle
-scripts
+scripts/*
+!scripts/arm64_preflight.py
 artifacts
 __pycache__
 *.tsbuildinfo

@@ -38,7 +38,7 @@ def _is_inside(path: Path, root: Path) -> bool:
 class ConfigManager:
     """Thread-safe configuration with a checked, local runtime override."""
 
-    MUTABLE_SECTIONS = {"app", "inference", "tracking", "risk", "alerts", "audio", "vehicle", "traffic_context"}
+    MUTABLE_SECTIONS = {"app", "inference", "tracking", "risk", "alerts", "audio", "vehicle", "traffic_context", "slm"}
 
     def __init__(self, runtime_path: Path | None = None) -> None:
         self.runtime_path = runtime_path or RUNTIME_CONFIG_PATH
@@ -80,6 +80,16 @@ class ConfigManager:
             base["inference"]["twinlitenetplus_model"] = os.environ[
                 "ROADWATCH_TWINLITENETPLUS_MODEL"
             ]
+        if os.getenv("ROADWATCH_SLM_ENABLED") is not None:
+            base.setdefault("slm", {})["enabled"] = os.getenv("ROADWATCH_SLM_ENABLED", "0") == "1"
+        if os.getenv("ROADWATCH_SLM_MODEL_DIR"):
+            base.setdefault("slm", {})["model_dir"] = os.environ["ROADWATCH_SLM_MODEL_DIR"]
+        if os.getenv("ROADWATCH_SLM_DEVICE"):
+            base.setdefault("slm", {})["device"] = os.environ["ROADWATCH_SLM_DEVICE"]
+        if os.getenv("ROADWATCH_SLM_MAX_NEW_TOKENS"):
+            base.setdefault("slm", {})["max_new_tokens"] = int(os.environ["ROADWATCH_SLM_MAX_NEW_TOKENS"])
+        if os.getenv("ROADWATCH_SLM_QUEUE_SIZE"):
+            base.setdefault("slm", {})["queue_size"] = int(os.environ["ROADWATCH_SLM_QUEUE_SIZE"])
         if os.getenv("ROADWATCH_MAX_FPS"):
             base["app"]["max_processed_fps"] = float(os.environ["ROADWATCH_MAX_FPS"])
         if os.getenv("ROADWATCH_STREAM_FPS"):
@@ -100,6 +110,10 @@ class ConfigManager:
             base["inference"]["async_optional_perception"] = os.environ[
                 "ROADWATCH_ASYNC_OPTIONAL"
             ].lower() in {"1", "true", "yes", "on"}
+        if os.getenv("ROADWATCH_ASYNC_OPTIONAL_PERCEPTION") is not None:
+            base["inference"]["async_optional_perception"] = os.getenv("ROADWATCH_ASYNC_OPTIONAL_PERCEPTION", "0") == "1"
+        if os.getenv("ROADWATCH_OPTIONAL_MAX_STALENESS_SECONDS"):
+            base["inference"]["optional_max_staleness_seconds"] = float(os.environ["ROADWATCH_OPTIONAL_MAX_STALENESS_SECONDS"])
         if os.getenv("ROADWATCH_TRAFFIC_CONTEXT_MODE"):
             requested_context_mode = os.environ["ROADWATCH_TRAFFIC_CONTEXT_MODE"].strip().lower()
             if requested_context_mode in {"off", "shadow", "enforce"}:
@@ -209,6 +223,11 @@ class ConfigManager:
         risk = config["risk"]
         if float(risk["fcw_warning"]) >= float(risk["fcw_critical"]):
             raise ValueError("Ngưỡng FCW warning phải nhỏ hơn critical")
+        slm = config.get("slm", {})
+        if not 16 <= int(slm.get("max_new_tokens", 96)) <= 192:
+            raise ValueError("slm.max_new_tokens phải nằm trong [16, 192]")
+        if not 1 <= int(slm.get("queue_size", 8)) <= 64:
+            raise ValueError("slm.queue_size phải nằm trong [1, 64]")
         if config["vehicle"]["profile"] not in config["vehicle"]["profiles"]:
             raise ValueError("Vehicle profile không tồn tại")
         context_mode = str(config.get("traffic_context", {}).get("mode", "off")).lower()

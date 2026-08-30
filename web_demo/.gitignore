@@ -22,6 +22,7 @@ media/*
 !media/.gitkeep
 voices/*
 !voices/.gitkeep
+vendor/*.whl
 datasets/*
 !datasets/README.md
 !datasets/.gitkeep

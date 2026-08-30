@@ -291,6 +291,16 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260830-023 — Fresh-main EC2 and gateway release
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30. Trạng thái: `IN_PROGRESS`. Task RW-13/Driver 1: lấy `origin/main` mới nhất làm base, port thủ công đúng thay đổi SLM/runtime đã kiểm chứng rồi release EC2 và Cloud Run gateway end-to-end.
+- Baseline: branch/worktree này bắt đầu từ `origin/main` `797468c`; source/runtime đang chạy trên EC2 được giữ làm rollback. Models/media/data/voices/reports persistent không được thay hoặc xóa.
+- Phạm vi: extension SLM tối thiểu cho API/UI/pipeline/storage, ARM64 CUDA Compose, gateway/runbook/deploy config. Không đổi model, threshold, deterministic alert decision hoặc commit credential/IP/model/video.
+- DoD: branch clean trên main mới; EC2 health/replay/CUDA/SLM pass; Cloud Run chỉ serve UI/proxy same-origin; có evidence và rollback revision/image. Build dài chạy nền kèm PID/log/lệnh theo dõi.
+- Guardrail/rollback: không cherry-pick nguyên branch SLM, không reset/rebase worktree dirty gốc, không dùng rsync delete; giữ image/container/release cũ để rollback.
+
 ### WORK-20260828-022 — RW-04 browser-assisted artifact recovery and promotion gate
 
 **PRE-WORK**

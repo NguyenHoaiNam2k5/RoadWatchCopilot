@@ -4,15 +4,29 @@ services:
       context: .
       dockerfile: Dockerfile.arm64-cloud
     platform: linux/arm64
-    gpus: all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     ports:
       - "8000:8000"
     volumes:
       - ./models:/app/models:ro
-      - ./media:/app/media:ro
+      - ./media:/app/media
       - ./data:/app/data
+      - ./voices:/app/voices:ro
       - ./reports:/app/reports
     environment:
       ROADWATCH_RUNTIME: cuda
-      ROADWATCH_DISABLE_AUDIO: "1"
+      ROADWATCH_DEVICE: cuda
+      ROADWATCH_DISABLE_AUDIO: "0"
+      ROADWATCH_SLM_ENABLED: "1"
+      ROADWATCH_SLM_DEVICE: cuda
+      ROADWATCH_SLM_MODEL_DIR: qwen2.5-0.5b
+      ROADWATCH_ASYNC_OPTIONAL_PERCEPTION: "1"
+      ROADWATCH_OPTIONAL_MAX_STALENESS_SECONDS: "1.5"
+      ROADWATCH_MAX_UPLOAD_MB: "512"
     restart: unless-stopped

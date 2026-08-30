@@ -55,6 +55,10 @@ export type AlertEvent = {
   canonical_audio_key?: string;
   lifecycle_status?: string;
   suppression_reason?: string;
+  slm_explanation?: string | null;
+  slm_status?: "pending" | "ready" | "fallback" | "disabled" | string;
+  slm_latency_ms?: number | null;
+  slm_failure_reason?: string | null;
   evidence: Record<string, unknown>;
 };
 
@@ -99,6 +103,17 @@ export type Status = {
   error?: string;
   guardrail: string;
   models?: Record<string, { loaded: boolean; provider: string; error?: string }>;
+  slm?: {
+    enabled: boolean;
+    state: string;
+    model: string;
+    provider: string;
+    queue_size: number;
+    generated: number;
+    failed: number;
+    last_latency_ms?: number | null;
+    error?: string | null;
+  };
   audio: {
     enabled: boolean;
     provider: string;
