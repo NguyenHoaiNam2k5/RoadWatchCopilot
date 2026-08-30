@@ -301,6 +301,15 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 - DoD: branch clean trên main mới; EC2 health/replay/CUDA/SLM pass; Cloud Run chỉ serve UI/proxy same-origin; có evidence và rollback revision/image. Build dài chạy nền kèm PID/log/lệnh theo dõi.
 - Guardrail/rollback: không cherry-pick nguyên branch SLM, không reset/rebase worktree dirty gốc, không dùng rsync delete; giữ image/container/release cũ để rollback.
 
+**POST-WORK — 2026-08-30**
+
+- Trạng thái cuối: `PARTIAL` — Driver 1 EC2 end-to-end pass; Cloud Run gateway chủ động deferred theo yêu cầu mới nhất của chủ dự án.
+- Thay đổi thực tế: port SLM async ONNX CUDA vào `backend/roadwatch/{slm,config,pipeline,storage}.py`, event/API/frontend status, SQLite lifecycle, ARM64 Docker/Compose và dependency `tokenizers`; sửa payload cut-in theo đúng rule path (risk/merge/proximity override) để không diễn giải ngưỡng chưa đạt; profile ARM64 EC2 override speed crop classifier sang `roadwatch_speed_digits_v2.onnx` mà không đổi default local của `main`.
+- Git/evidence: main base `797468c`; commits `2a0bf28`, `191e022`, `2143e1b`, `bd1aefd`. Targeted tests `10 passed` (`test_slm.py`, `test_api.py`), `compileall` pass và Docker frontend build pass trong image. Release EC2 `/home/ubuntu/roadwatch/releases/2a0bf28`, image cuối `sha256:2fef4b185b9ca9505bfe47dce664076bdab39a438ca3ce934ab9df1540b38cc9`; public `/api/health` trả HTTP 200/release 17/17 pass.
+- Final replay: `test_video1.mp4`, run `fresh-main-e2e-bd1aefd`, 35 s; 438 processed frames/876 captured, 6 cảnh báo (FCW 2, cut-in 2, lead-braking 2), toàn bộ 6/6 SLM `ready`, queue 0, failed 0. Object/sign/speed/lane lần lượt `ONNX/CUDAExecutionProvider`, `ONNX/CUDAExecutionProvider`, `CUDAExecutionProvider`, `CUDAExecutionProvider`; SLM Qwen2.5-0.5B cũng `CUDAExecutionProvider`. E2E p50/p95 `18.93/31.07 ms`; SLM p50/p95 `2306.65/3041.53 ms` (n=6).
+- Runtime snapshot: container healthy; T4G 2,987/15,360 MiB VRAM tại snapshot, RAM available 4.7 GiB, swap 11 GiB unused, disk 73% (27 GiB free), không có OOM/CUDA runtime failure. TTS WAV endpoint trả HTTP 200 Piper; server-side `aplay` fail là expected trên EC2 không có audio device, không ảnh hưởng browser endpoint.
+- Decision: không promotion model/safety claim; SLM nằm ngoài deterministic alert path. Rollback dùng image `roadwatch:rollback-2a0bf28`/release cũ đã giữ lại. Bước tiếp theo: chỉ khi được yêu cầu, triển khai Cloud Run React/gateway proxy và kiểm thử HTTPS same-origin; không đụng model/video persistent.
+
 ### WORK-20260828-022 — RW-04 browser-assisted artifact recovery and promotion gate
 
 **PRE-WORK**
