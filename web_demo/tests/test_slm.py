@@ -3,6 +3,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+from roadwatch.config import ConfigManager
 from roadwatch.slm import (
     SHOT_OUTPUTS,
     SlmExplanationWorker,
@@ -217,3 +218,9 @@ def test_disabled_worker_is_non_blocking() -> None:
     assert worker.submit(_fcw_event()) == "disabled"
     assert results == []
     worker.close()
+
+
+def test_speed_classifier_onnx_can_be_selected_by_deployment_env(monkeypatch) -> None:
+    monkeypatch.setenv("ROADWATCH_SPEED_CLASSIFIER_MODEL", "roadwatch_speed_digits_v2.onnx")
+    config = ConfigManager().snapshot()
+    assert config["inference"]["speed_classifier_model"] == "roadwatch_speed_digits_v2.onnx"

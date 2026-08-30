@@ -169,6 +169,12 @@ class ConfigManager:
                 base["app"]["max_processed_fps"] = min(
                     float(base["app"].get("max_processed_fps", 6.0)), 4.0
                 )
+        # A deployment profile may select an existing crop-classifier ONNX
+        # export without changing the repository default for local development.
+        if os.getenv("ROADWATCH_SPEED_CLASSIFIER_MODEL"):
+            base["inference"]["speed_classifier_model"] = os.environ[
+                "ROADWATCH_SPEED_CLASSIFIER_MODEL"
+            ]
         return base
 
     def snapshot(self) -> dict[str, Any]:
