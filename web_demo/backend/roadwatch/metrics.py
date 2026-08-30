@@ -35,6 +35,10 @@ class MetricsCollector:
         self.display_dropped_frames = 0
         self.display_started_at: float | None = None
         self.processing_started_at: float | None = None
+        # A completed analysis is an evidence snapshot.  Keep its rate and
+        # duration stable while the UI remains open instead of dividing the
+        # same frame count by wall time that continues after stop.
+        self.finished_at: float | None = None
 
     def begin_warmup(self) -> None:
         with self._lock:
@@ -52,6 +56,12 @@ class MetricsCollector:
         """Start the FPS clock after model warmup, not at session creation."""
         with self._lock:
             self.processing_started_at = time.time()
+
+    def finish(self) -> None:
+        """Freeze time-derived telemetry at the end of an analysis session."""
+        with self._lock:
+            if self.finished_at is None:
+                self.finished_at = time.time()
 
     def record_display_frame(self) -> None:
         with self._lock:
@@ -94,12 +104,13 @@ class MetricsCollector:
 
     def snapshot(self) -> dict[str, Any]:
         with self._lock:
-            elapsed = max(time.time() - self.started_at, 0.001)
+            snapshot_at = self.finished_at if self.finished_at is not None else time.time()
+            elapsed = max(snapshot_at - self.started_at, 0.001)
             processing_elapsed = max(
-                time.time() - self.processing_started_at, 0.001
+                snapshot_at - self.processing_started_at, 0.001
             ) if self.processing_started_at is not None else elapsed
             display_elapsed = max(
-                time.time() - self.display_started_at, 0.001
+                snapshot_at - self.display_started_at, 0.001
             ) if self.display_started_at is not None else 0.0
             latencies = {}
             for name, samples in self._latencies.items():

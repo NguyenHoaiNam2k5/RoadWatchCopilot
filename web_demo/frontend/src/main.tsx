@@ -592,7 +592,7 @@ const HudPanel = React.memo(function HudPanel({ status, role }: { status: Status
   const context = status.traffic_context;
   const active = status.active_events?.find((event) => event.display_scope !== "hud_context");
   const hudOnlyEvents = status.active_events?.filter((event) => event.display_scope === "hud_context" && event.event_type !== "traffic_context_attention").slice(0, 3) ?? [];
-  const actors = useMemo<HudActor[]>(() => status.running ? spreadHudActors(status.tracks.map((track, index) => {
+  const actors = useMemo<HudActor[]>(() => spreadHudActors(status.tracks.map((track, index) => {
     const label = String(track.class_name ?? track.label ?? track.name ?? "Đối tượng").replaceAll("_", " ");
     const asset = hudAssetFor(label);
     if (!asset) return undefined;
@@ -610,14 +610,14 @@ const HudPanel = React.memo(function HudPanel({ status, role }: { status: Status
     } satisfies HudActor;
   }).filter((actor): actor is HudActor => Boolean(actor))
     .sort((first, second) => (second.risk - first.risk) || (second.y - first.y))
-    .slice(0, 5)) : [], [status.running, status.tracks]);
-  const simulatedSpeed = status.running ? Math.min(60, 28 + (Math.floor(status.source_time) % 15)) : 0;
+    .slice(0, 5)), [status.tracks]);
+  const simulatedSpeed = status.frame_id > 0 ? Math.min(60, 28 + (Math.floor(status.source_time) % 15)) : 0;
   return <aside className={`hud-panel ${role}`} aria-label="Driver HUD mô phỏng">
     <div className="hud-mode"><i />DEMO · TELEMETRY MÔ PHỎNG</div>
     <div className="hud-speed"><strong>{simulatedSpeed}</strong><span>km/h</span><small>TỐC ĐỘ MÔ PHỎNG</small></div>
     {context.mode === "dense" && <div className="hud-context-card"><strong>GIAO THÔNG ĐÔNG</strong><span>CẢNH BÁO CHỌN LỌC</span></div>}
     {context.mode === "dense" && hudOnlyEvents.length > 0 && <div className="hud-context-events">{hudOnlyEvents.map((event) => <span key={event.event_id ?? event.id}>{event.display_message ?? event.message}</span>)}</div>}
-    <div className={`hud-connection ${status.running ? "active" : ""}`}><i />{status.running ? "EDGE OFFLINE" : "SẴN SÀNG"}<small>Chỉ hỗ trợ cảnh báo</small></div>
+    <div className={`hud-connection ${status.running ? "active" : ""}`}><i />{status.running ? "EDGE OFFLINE" : status.frame_id > 0 ? "PHIÊN ĐÃ DỪNG" : "SẴN SÀNG"}<small>Chỉ hỗ trợ cảnh báo</small></div>
     <div className="hud-road" aria-label="Mô phỏng vùng quan sát phía trước">
       <div className="hud-lane-line left" /><div className="hud-lane-line right" />
       <img className="hud-ego-vehicle" src="/hud/ego-car.png" alt="Xe RoadWatch mô phỏng" decoding="async" />
@@ -632,8 +632,8 @@ const HudPanel = React.memo(function HudPanel({ status, role }: { status: Status
       </div>)}
     </div>
     <div className="hud-summary">
-      <span><b>{status.running ? status.tracks.length : 0}</b> đối tượng</span>
-      <span><b>{status.running ? Math.round((status.lane?.quality ?? 0) * 100) : 0}%</b> lane quality</span>
+      <span><b>{status.tracks.length}</b> đối tượng</span>
+      <span><b>{Math.round((status.lane?.quality ?? 0) * 100)}%</b> lane quality</span>
     </div>
     <div className={`hud-focus ${active?.severity ?? "idle"}`}><i />{active ? active.event_type : "NO ACTIVE ALERT"}<small>{active ? "Đang ưu tiên cảnh báo" : "RoadWatch đang biết im lặng"}</small></div>
   </aside>;
@@ -644,14 +644,14 @@ function VideoStage({ token, status, compact = false }: { token: string; status:
   const topEvent = status.active_events?.find((event) => event.display_scope !== "hud_context");
   const source = status.source_key ?? "";
   const previewUrl = source && !source.match(/^\d+$/)
-    ? `/api/media/file?source=${encodeURIComponent(source)}&token=${encodeURIComponent(token)}`
+    ? `/api/media/file?source=${encodeURIComponent(source)}&token=${encodeURIComponent(token)}&${api.driverQuery()}`
     : "";
   useEffect(() => {
     setStreamFailed(false);
   }, [status.session_id, source]);
   const showPreview = Boolean(previewUrl) && (!status.running || status.frame_id === 0 || streamFailed);
   return <section className={`video-stage ${compact ? "compact" : ""}`} data-aspect-ratio="16:9" aria-label="RoadWatch video viewport">
-    {showPreview ? <><video key={`${status.session_id ?? source}-${streamFailed ? "stream-fallback" : "preview"}`} className="source-preview" src={previewUrl} controls muted playsInline autoPlay preload="metadata" /><div className="preview-status">{streamFailed ? "Đang hiển thị video gốc · perception vẫn tiếp tục" : status.running ? `Đang nạp perception · ${status.stage ?? "loading"}` : "Video mẫu sẵn sàng"}</div></> : status.running ? <img key={status.session_id} src={`/api/stream.mjpg?token=${encodeURIComponent(token)}&session_id=${encodeURIComponent(status.session_id ?? "")}`} alt="Luồng camera RoadWatch" onError={() => setStreamFailed(true)} /> : <div className="video-placeholder"><div className="road-perspective"><i /><i /></div><strong>Sẵn sàng phân tích</strong><span>Chọn video và bắt đầu phiên RoadWatch</span></div>}
+    {showPreview ? <><video key={`${status.session_id ?? source}-${streamFailed ? "stream-fallback" : "preview"}`} className="source-preview" src={previewUrl} controls muted playsInline autoPlay preload="metadata" /><div className="preview-status">{streamFailed ? "Đang hiển thị video gốc · perception vẫn tiếp tục" : status.running ? `Đang nạp perception · ${status.stage ?? "loading"}` : "Video mẫu sẵn sàng"}</div></> : status.running ? <img key={status.session_id} src={`/api/stream.mjpg?token=${encodeURIComponent(token)}&session_id=${encodeURIComponent(status.session_id ?? "")}&${api.driverQuery()}`} alt="Luồng camera RoadWatch" onError={() => setStreamFailed(true)} /> : <div className="video-placeholder"><div className="road-perspective"><i /><i /></div><strong>Sẵn sàng phân tích</strong><span>Chọn video và bắt đầu phiên RoadWatch</span></div>}
     <div className="camera-badge">CAM 01 · {status.source ?? "NO SOURCE"}</div>
     <div className="offline-badge">● OFFLINE EDGE</div>
     {topEvent && status.running && <div className={`hazard-banner ${topEvent.severity}`}><span>{topEvent.severity === "critical" ? "!" : "i"}</span><div><small>{topEvent.event_type.toUpperCase()}</small><strong>{topEvent.display_message ?? topEvent.message}</strong></div><b>{Math.round(topEvent.risk_score * 100)}</b></div>}
@@ -682,10 +682,15 @@ function SessionControls({ token, status, onActivateAudio }: { token: string; st
     catch (reason) { setError(reason instanceof Error ? reason.message : "Không thể đổi trạng thái"); }
     finally { setBusy(false); }
   }
-  const startAt = status.source === source && status.source_time < status.duration_seconds ? status.source_time : 0;
   const selectedSession = (status.source_key ?? status.source) === source || status.source === source.split("/").pop();
   async function upload(file: File | undefined) {
     if (!file) return;
+    // Keep multipart framing below the gateway's 25 MB HTTP request cap.
+    if (file.size > 24 * 1_048_576) {
+      setSelectedFile(undefined);
+      setError("Video vượt giới hạn upload 24 MB của demo Cloud Run");
+      return;
+    }
     setSelectedFile(file); setUploading(true); setError("");
     try {
       const item = await api.uploadVideo(token, file);
@@ -704,20 +709,20 @@ function SessionControls({ token, status, onActivateAudio }: { token: string; st
     <select aria-label="Video demo" value={source} onChange={(event) => setSource(event.target.value)} disabled={status.running}>
       {media.map((item) => <option key={item.source ?? item.name} value={item.source ?? item.name}>{item.name} · {item.condition ?? "mixed"} · {item.size_mb} MB</option>)}
     </select>
-    <label className={`upload-control ${uploading ? "uploading" : ""}`} htmlFor="roadwatch-upload"><span className="upload-icon">↑</span><span><strong>{uploading ? "Đang tải lên…" : selectedFile ? selectedFile.name : "Thêm video"}</strong><small>{uploading ? "Đang lưu vào kho replay" : selectedFile ? `${(selectedFile.size / 1048576).toFixed(1)} MB · đã chọn` : "MP4 / MOV / MKV · tối đa 25 MB"}</small></span><input id="roadwatch-upload" aria-label="Tải video tùy chỉnh" type="file" accept="video/*" disabled={status.running || uploading} onChange={(event) => { void upload(event.target.files?.[0]); event.currentTarget.value = ""; }} /></label>
-    {!status.running && <button className="primary-button" onClick={() => run(async () => { await onActivateAudio?.(); await api.start(token, source, startAt); })} disabled={busy}>{busy ? "Đang xử lý…" : startAt > 0 ? `Tiếp tục từ ${formatTime(startAt)}` : "Bắt đầu phân tích"}</button>}
+    <label className={`upload-control ${uploading ? "uploading" : ""}`} htmlFor="roadwatch-upload"><span className="upload-icon">↑</span><span><strong>{uploading ? "Đang tải lên…" : selectedFile ? selectedFile.name : "Thêm video"}</strong><small>{uploading ? "Đang lưu vào kho replay" : selectedFile ? `${(selectedFile.size / 1048576).toFixed(1)} MB · đã chọn` : "MP4 / MOV / MKV · tối đa 24 MB"}</small></span><input id="roadwatch-upload" aria-label="Tải video tùy chỉnh" type="file" accept="video/*" disabled={status.running || uploading} onChange={(event) => { void upload(event.target.files?.[0]); event.currentTarget.value = ""; }} /></label>
+    {!status.running && <button className="primary-button" onClick={() => run(async () => { await onActivateAudio?.(); await api.start(token, source, 0); })} disabled={busy}>{busy ? "Đang xử lý…" : status.frame_id > 0 ? "Bắt đầu phân tích từ đầu" : "Bắt đầu phân tích"}</button>}
     {status.running && <>
-      <button className="transport-button" onClick={() => run(async () => { if (status.playback === "paused") { await onActivateAudio?.(); await api.resume(token); } else { await api.pause(token); } })} disabled={busy}>{status.playback === "paused" ? "▶ Tiếp tục" : "Ⅱ Tạm dừng"}</button>
+      <button className="transport-button" onClick={() => run(async () => { if (status.playback === "paused") { await onActivateAudio?.(); await api.resume(token); } else { await api.pause(token); } })} disabled={busy}>{status.playback === "paused" ? "▶ Tiếp tục" : "Ⅱ Dừng lại"}</button>
       <button className="transport-button" onClick={() => run(() => api.seek(token, -10, true))} disabled={busy}>↶ 10s</button>
       <button className="transport-button" onClick={() => run(() => api.seek(token, 10, true))} disabled={busy}>10s ↷</button>
       <button className="transport-button" onClick={() => run(async () => { await api.seek(token, 0); if (status.playback === "paused") await api.resume(token); })} disabled={busy}>↺ Phát lại</button>
-      <button className="stop-button" onClick={() => run(() => api.stop(token))} disabled={busy}>■ Dừng</button>
+      <button className="stop-button" onClick={() => run(() => api.stop(token))} disabled={busy}>■ Dừng phân tích</button>
     </>}
     {selectedSession && (status.running || status.duration_seconds > 0) && <div className="replay-timeline">
       <span>{formatTime(dragging ? seekDraft : status.source_time)}</span>
       <input aria-label="Vị trí video" type="range" min="0" max={Math.max(status.duration_seconds, 0.1)} step="0.1" value={Math.min(seekDraft, Math.max(status.duration_seconds, 0.1))} disabled={!status.running || !status.seekable || busy} onPointerDown={() => setDragging(true)} onChange={(event) => setSeekDraft(Number(event.target.value))} onPointerUp={() => void commitSeek()} onKeyUp={() => void commitSeek()} />
       <span>{formatTime(status.duration_seconds)}</span>
-      <b>{status.playback === "paused" ? "ĐÃ TẠM DỪNG" : status.running ? "ĐANG PHÁT" : "ĐÃ DỪNG"}</b>
+      <b>{status.playback === "paused" ? "ĐÃ DỪNG LẠI · CÓ THỂ TIẾP TỤC" : status.running ? "ĐANG PHÁT" : "ĐÃ DỪNG PHÂN TÍCH · GIỮ SNAPSHOT"}</b>
     </div>}
     {error && <span className="inline-error">{error}</span>}
   </div>;
@@ -850,7 +855,7 @@ function App() {
   const status = token ? realtime.status : EMPTY_STATUS;
   const browserAudio = useBrowserAudio(token, status);
   const effectiveView = useMemo(() => user?.role === "driver" ? "driver" : view, [user, view]);
-  function loggedIn(nextToken: string, nextUser: User) { localStorage.setItem("roadwatch_token", nextToken); localStorage.setItem("roadwatch_user", JSON.stringify(nextUser)); setToken(nextToken); setUser(nextUser); setView(nextUser.role === "engineer" ? "engineer" : "driver"); }
+  function loggedIn(nextToken: string, nextUser: User) { api.setActiveDriver("driver-1"); localStorage.setItem("roadwatch_token", nextToken); localStorage.setItem("roadwatch_user", JSON.stringify(nextUser)); setToken(nextToken); setUser(nextUser); setView(nextUser.role === "engineer" ? "engineer" : "driver"); }
   function logout() { localStorage.removeItem("roadwatch_token"); localStorage.removeItem("roadwatch_user"); setToken(""); setUser(null); }
   if (!startup.status.ready) return <StartupGate status={startup.status} retry={startup.retry} />;
   if (!token || !user) return <Login onLogin={loggedIn} />;

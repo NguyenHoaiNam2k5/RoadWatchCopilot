@@ -2,6 +2,9 @@
 
 RoadWatch là ứng dụng cảnh báo hỗ trợ lái chạy offline trên edge: camera/video → perception → bằng chứng theo thời gian → risk engine → Alert Governor → HUD/TTS tiếng Việt. Giao diện web được phục vụ tại `localhost`; đường cảnh báo vẫn chạy khi trình duyệt đóng.
 
+> Hướng dẫn dựng demo cá nhân bằng EC2 GPU và Cloud Run gateway:
+> [`individual/DEPLOY_PERSONAL_EC2_GCP.md`](individual/DEPLOY_PERSONAL_EC2_GCP.md).
+
 > **Safety guardrail:** RoadWatch chỉ hỗ trợ cảnh báo. Project không có API điều khiển ga, phanh hoặc đánh lái; không được dùng như một hệ thống tự lái hay thiết bị an toàn đã chứng nhận.
 
 ## Điểm khác biệt

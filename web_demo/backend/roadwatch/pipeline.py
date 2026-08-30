@@ -207,9 +207,7 @@ class RoadWatchService:
             self._latest_jpeg = None
             self._latest_jpeg_sequence = 0
         self._stop_display_worker()
-        self.traffic_context.reset()
-        with self._state_lock:
-            self._status["traffic_context"] = self.traffic_context.snapshot()
+        self.metrics.finish()
 
     def pause(self) -> None:
         with self._state_lock:
@@ -788,14 +786,13 @@ class RoadWatchService:
             if optional_worker is not None:
                 optional_worker.close()
             cap.release()
-            self.traffic_context.reset()
             self._stop_display_worker()
+            self.metrics.finish()
             with self._state_lock:
                 if session_id is None or self._status.get("session_id") == session_id:
                     self._status["running"] = False
                     self._status["mode"] = "idle"
                     self._status["playback"] = "stopped"
-                    self._status["traffic_context"] = self.traffic_context.snapshot()
 
     def _set_error(self, message: str) -> None:
         with self._state_lock:

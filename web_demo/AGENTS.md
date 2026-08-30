@@ -291,6 +291,93 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260830-029 — Thử processing FPS cap 30 trên Driver 1 EC2
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30.
+- Task liên quan: RW-13 runtime benchmark; chủ dự án yêu cầu thử đổi cap processing từ 20 FPS sang 30 FPS.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline đã xác minh: compose Driver 1 đang đặt `ROADWATCH_MAX_FPS=20`; replay gateway trước đó có CUDA perception/SLM pass và E2E p50/p95 khoảng 17.65/21.74 ms trong một run, nhưng không thay thế benchmark chính thức.
+- Phạm vi: chỉ biến `ROADWATCH_MAX_FPS` compose release B và recreate service EC2, sau đó replay ngắn đo FPS/latency/provider. Không đổi model, risk threshold, SLM policy, driver gateway, asset hoặc audio owner browser vừa sửa.
+- Kế hoạch: đặt 30, sync compose với backup remote, recreate `web_demo-roadwatch-1`, chờ health/warm CUDA, chạy cùng `test_video1.mp4` 10 giây, ghi captured/processed/FPS/p50/p95/provider; giữ 30 chỉ khi không error/degraded bất thường.
+- Definition of Done: config runtime xác nhận 30; EC2 health/release/CUDA pass; có số liệu candidate. Nếu health/CUDA/error xấu, rollback 20 bằng compose backup và recreate.
+- Guardrail/rollback: persistent mount giữ nguyên; không rebuild model/download; rollback chỉ env cap và recreate service.
+
+**POST-WORK — 2026-08-30**
+
+- Trạng thái cuối: `PASS` cho candidate cap 30; giữ cấu hình 30 theo yêu cầu owner.
+- Thay đổi thực tế: `docker-compose.arm64-cloud.yml` đặt `ROADWATCH_MAX_FPS=30`; backup compose EC2 hiện tại thành `docker-compose.arm64-cloud.yml.before-fps30`, sync và recreate đúng `web_demo-roadwatch-1`. Container xác nhận `ROADWATCH_MAX_FPS=30` và `ROADWATCH_AUDIO_OUTPUT=browser`.
+- Verification: sau warmup, object/sign/speed/lane/SLM đều CUDA; browser audio owner giữ đúng. Stopwatch replay `test_video1.mp4` source 10 giây: wall `10.57 s`, 251 captured/250 processed, effective `23.66 FPS`, end-to-end mean/p50/p95 `19.42/18.86/24.14 ms`, `frame_error=null`, scheduler skipped `0`.
+- Diễn giải: source chỉ 25 FPS, nên cap 30 không thể cho 30 processed FPS. Code đặt `target_fps=min(cap, source_fps)`, vì vậy candidate đạt gần giới hạn source. Không dùng `metrics.processed_fps` uptime aggregate (`10.5`/`3.73` ở sample trước) làm benchmark session.
+- Rollback: nếu cần quay 20, restore compose backup hoặc đặt `ROADWATCH_MAX_FPS=20` và `docker compose -p web_demo -f docker-compose.arm64-cloud.yml up -d roadwatch`; asset/model/data không thay đổi.
+
+### WORK-20260830-028 — Tải video MP4 Drive vào media persistent EC2
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30.
+- Task liên quan: Driver 1 demo asset preparation; chủ dự án yêu cầu tải toàn bộ MP4 từ Google Drive folder `1UCGEaSL_ZNqAZ5X_VIAgTle1fSUA291g` lên AWS, trừ `dashcam_vietnam.mp4`.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline: EC2 Driver 1 đang healthy với media bind mount persistent; danh sách Drive/tên file và free disk chưa xác minh trong work này.
+- Phạm vi: chỉ file `.mp4` được chọn trong folder Drive và thư mục media persistent của Driver 1. Không tải file bị loại, model, voice hoặc report; không xóa video có sẵn.
+- Kế hoạch: xác minh exact mount/free disk/tool download; liệt kê public Drive file IDs/names; lọc case-insensitive extension MP4 và exact excluded basename; tải từng file vào temporary `.part`, kiểm tra size/probe video, atomic rename; ghi manifest path/size/hash và báo file skip/fail.
+- Definition of Done: mọi MP4 hợp lệ trừ `dashcam_vietnam.mp4` nằm ở persistent media, không có file partial, disk còn đủ và có evidence danh sách/hash; nếu Drive không public hoặc thiếu disk thì dừng trước download còn lại.
+- Guardrail/rollback: không dùng sync/delete; duplicate có hash trùng được skip; lỗi download xóa riêng temporary `.part`, không chạm file có sẵn.
+
+**CHECKPOINT — 2026-08-30, download running**
+
+- Drive listing xác nhận 15 MP4 được chọn; excluded đúng `dashcam_vietnam.mp4`, không chọn `OIP.webp`/`test.png`. Media persistent là `/home/ubuntu/roadwatch/web_demo/media`, disk trước tải còn 27 GiB.
+- Job đầu PID `6417` gặp thiếu host `ffprobe`: download vẫn hoàn tất các `.part` nhưng không rename. Đã dừng an toàn, giữ `.part` để resume; không xóa file nào. Job thay thế PID `6684` dùng `gdown --continue` và atomic rename sau gdown success, log `/home/ubuntu/roadwatch/web_demo/logs/drive-mp4-download-20260830.log`.
+- Checkpoint log: `dashcam_vietnam_night.mp4` 78,388,869 bytes, `dashcam_vietnam_rain+night.mp4` 79,478,541 bytes, `dashcam_vietnam_traffic_multi.mp4` 378,103,251 bytes đã được rename; `test_video1.mp4` existing 15,252,756 bytes được skip. Job đang tiếp tục `test_video10.mp4`; không poll liên tục theo yêu cầu owner.
+
+### WORK-20260830-027 — Chuyển audio owner EC2 demo sang browser
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30.
+- Task liên quan: RW-13/Driver 1 public demo; sửa TTS nghe được trên browser sau evidence gateway replay.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline đã xác minh: Piper endpoint qua Cloud Run trả WAV HTTP 200, nhưng EC2 status là `audio.output_owner=server`, `browser_playback=false`, `server_playback=true`; server có lỗi `Đã tạo WAV nhưng không tìm thấy thiết bị phát aplay`. Vì vậy event TTS hợp lệ không phát tới browser.
+- Phạm vi: biến environment audio owner của ARM64 Compose/release EC2, recreate riêng RoadWatch container và kiểm tra API. Không đổi Piper asset, event/risk/SLM/model, message, threshold hoặc Cloud Run gateway.
+- Kế hoạch: đặt owner browser rõ ràng; sync đúng compose vào release đang chạy; recreate service; login/status qua gateway xác nhận browser true/server false, WAV endpoint vẫn 200; chạy replay ngắn chỉ nếu cần health.
+- Definition of Done: browser là single audio owner, server không cố `aplay`, Piper/WAV vẫn available và EC2 CUDA/release health không degraded.
+- Guardrail/rollback: backup compose trước sync; rollback bằng đặt `ROADWATCH_AUDIO_OWNER=server` và recreate, không xóa asset/data/image.
+
+**POST-WORK — 2026-08-30**
+
+- Trạng thái cuối: `PASS`.
+- Thay đổi thực tế: thêm `ROADWATCH_AUDIO_OUTPUT=browser` vào ARM64 Compose release B. Sync compose tới `/home/ubuntu/roadwatch/releases/2a0bf28` sau khi backup file cũ `docker-compose.arm64-cloud.yml.before-audio-browser`; recreate đúng service `web_demo-roadwatch-1` bằng Compose project `web_demo`.
+- Sự cố thao tác: lần compose đầu thiếu `-p web_demo`, tạo container mới `2a0bf28-roadwatch-1` rồi fail bind port 8000; container cũ không bị gián đoạn. Đã xóa đúng container fail này, sau đó recreate service đúng. Không xóa model/media/data/voice/report.
+- Verification: gateway status sau recreate là `audio_owner=browser`, `browser_playback=true`, `server_playback=false`, `audio_error=null`; Piper WAV endpoint vẫn HTTP 200. Replay ngắn `test_video1.mp4` đạt 47 processed frames, `frame_error=null`; object/sign/speed/lane và SLM đều `CUDAExecutionProvider`, SLM `ready`. Release health pass sau warmup.
+- Rollback: khôi phục compose backup hoặc đặt `ROADWATCH_AUDIO_OUTPUT=server`, sau đó `docker compose -p web_demo -f docker-compose.arm64-cloud.yml up -d roadwatch`. Browser phải được người dùng tương tác trước khi event audio phát theo autoplay policy; không dùng server `aplay` làm fallback trên EC2 không có thiết bị âm thanh.
+
+### WORK-20260830-026 — Redeploy Cloud Run gateway từ frontend release B đúng source
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30.
+- Task liên quan: RW-13/Driver 1 demo; sửa deployment `c3-app-162` vì revision public trước đã build nhầm từ branch `refactor/aws-adaptation` thay vì source release B của EC2.
+- Trạng thái: `IN_PROGRESS`.
+- Baseline đã xác minh: worktree này là `feature/roadwatch-ec2-gcp-e2e` tại `34fe41f`, clean và là source release B. Cloud Run revision `c3-app-162-00004-g9c` đang public nhưng frontend được build từ commit `442562d` branch khác, có ít hơn 415 dòng `main.tsx`, ít hơn 152 dòng CSS và thiếu asset HUD/logo so với release B. Gateway hiện cũng cache `index.html` một giờ.
+- Phạm vi: chỉ thêm Docker/gateway/Cloud Build deployment scaffold vào chính worktree B, bổ sung driver allow-list, giới hạn upload public, no-store HTML và cập nhật runbook tối thiểu. Không copy frontend source cũ, không sửa EC2 model/risk/SLM/runtime asset hoặc xóa revision/image.
+- Kế hoạch: build React từ B; static asset cache immutable nhưng `index.html` no-store; proxy same-origin API/stream/WebSocket đến Driver 1 origin allow-list; deploy revision Cloud Run `c3-app-162`; xác minh public URL phản ánh B bundle/UI, login/media/range/replay controls/upload cap. Driver 2/3 chỉ prepare config, không đặt origin.
+- Definition of Done: revision mới có source B, browser nhận index mới không cần cache clear, gateway không inference/state, Driver 1 CUDA health/replay qua public URL pass và revision cũ còn rollback được.
+- Guardrail/rollback: không đổi EC2 instance/container/asset; nếu build or acceptance fail, chuyển traffic về revision `00004` hoặc revision ready trước qua Cloud Run traffic command, không xóa artifact.
+
+**POST-WORK — 2026-08-30**
+
+- Trạng thái cuối: `PASS` cho corrective frontend deployment; full replay gateway acceptance tiếp tục là gate riêng sau khi owner kiểm tra UI.
+- Thay đổi thực tế: thêm `Dockerfile.gateway`, `gateway/package.json`, `gateway/server.mjs`, `deploy/gcp/cloudbuild-gateway.yaml`; Docker build React trực tiếp từ worktree release B. Gateway map allow-list Driver 1/2/3 qua environment origin, giữ API/byte-range/MJPEG/WebSocket proxy, no-store cho `index.html`, cache static asset một giờ, cap gateway request upload 25 MB và thêm zero-length framing cho POST control. UI B giữ toàn bộ HUD/context/TTS hiện hữu, chỉ thêm selector Driver 1/2/3 và propagate ID qua API/media stream; UI cap file 24 MB. ARM64 Compose cap actual upload byte limit 25 MB. `.gcloudignore` loại root `node_modules`.
+- Deployment/evidence: submit đầu `6c43f0dc-a833-49c5-9872-95e2e30077eb` fail parser do YAML flow list gặp substitution `${...}`; sửa sang YAML list và resubmit cùng build ID thành `SUCCESS`. Cloud Run revision `c3-app-162-00005-kzm` Ready, 100% traffic, URL giữ `https://c3-app-162-ivo7erh2oq-as.a.run.app`. Public `index.html` trả `Cache-Control: no-store`; `/hud/ego-car.png` HTTP 200 `image/png`, 139369 bytes; `/logo.png` HTTP 200 `image/png`, 703999 bytes. Đây là asset chỉ có release B, xác nhận không còn frontend rút gọn của branch cũ.
+- Rollback/limitation: revision `00004-g9c` vẫn tồn tại để rollback traffic nhưng là frontend sai source, chỉ dùng để khôi phục availability khẩn cấp. Driver 2/3 chưa có origin nên gateway chỉ expose Driver 1. Không đổi EC2/replay/model/SLM trong corrective deploy. Browser đang mở trước deploy cần reload thường để lấy HTML no-store; service worker/browser asset cache cũ có thể cần hard reload một lần nếu tab cũ đã cài SW.
+
+**CHECKPOINT — 2026-08-30, public gateway replay after EC2 restart**
+
+- Qua URL `run.app`, login Driver 1, library, byte-range preview và replay `test_video1.mp4` đã chạy qua Cloud Run → EC2. Một control smoke 16 giây đạt 329 captured/processed frame, 20.03 FPS, end-to-end p50/p95 17.80/20.41 ms; pause/resume/stop pass.
+- Full replay 40 giây dừng sạch, `frame_error=null`, 1001 captured/1000 processed; status end-to-end p50/p95 17.65/21.74 ms. Recent stored events gồm `ldw:3`, `lead_vehicle_braking:17`; 14 event có `slm_status=ready`, 0 `slm_status=error`. SLM runtime `ready`, `CUDAExecutionProvider`, `error=null`; counter failed còn 2 từ history runtime trước replay, không phải failure của event full replay này.
+- EC2 release health tiếp tục 17/17 pass; object/sign/speed/lane đều CUDA. Không gọi đây là safety/event-quality promotion vì không đối chiếu locked ground truth; đây là evidence deployment/runtime end-to-end.
+
 ### WORK-20260830-024 — EC2 processed-FPS cap adjustment
 
 **PRE-WORK**
@@ -3897,3 +3984,59 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 - Fallback: giữ các bundle UI cũ, `-FrontendDist`, owner `server` cho native và
   Piper release baseline; không xóa cache/model cũ và không bật lại browser
   Web Speech/pyttsx3.
+
+## 12.x PRE-WORK — Chốt bản deploy cá nhân và semantics điều khiển replay
+
+- Ngày: 2026-08-30.
+- Work ID: `RW-EC2-GCP-CHECKPOINT-UX-20260830`.
+- Mục tiêu: hoàn thiện một checkpoint có thể deploy độc lập cho EC2 GPU + Cloud
+  Run gateway, đồng thời làm rõ UI replay: tạm dừng/tiếp tục giữ nguyên session,
+  dừng phân tích giữ snapshot cuối, và chỉ bắt đầu phân tích từ đầu mới reset.
+- Baseline đã xác minh: gateway/compose ARM64/SLM đã có thay đổi chưa commit;
+  UI vẫn hiện selector Driver 1/2/3 và HUD ép track/lane/tốc độ về 0 khi
+  `running=false`. Backend `stop()` đã giữ metrics/tracks/events nhưng reset
+  traffic context và xóa MJPEG; `start()` là reset deterministic đúng phạm vi.
+- Phạm vi: `frontend/src/main.tsx`, `frontend/src/api.ts`, test playback,
+  tài liệu `individual/` cho deploy cá nhân, gateway/compose/GCP config đã có
+  trong worktree và nhật ký này. Không đổi model, risk threshold, credentials,
+  asset nặng hoặc hạ tầng đang chạy.
+- Kế hoạch: bỏ selector driver khỏi UI nhưng giữ route nội bộ mặc định
+  `driver-1`; giữ snapshot UI sau stop, đổi label/action, thêm test backend;
+  viết runbook từ clone đến EC2 Docker và Cloud Run; lint/build/test; sau đó
+  kiểm tra staged diff, commit và push branch feature.
+- Definition of Done: source checkout mới có thể theo runbook để dựng edge
+  service và gateway; UI không còn selector driver, `Tạm dừng/Tiếp tục` không
+  reset, `Dừng phân tích` không làm số liệu về 0, `Bắt đầu phân tích từ đầu`
+  gọi start ở giây 0; test liên quan và production build pass.
+- Guardrail/rollback: không deploy hoặc thay IP/secret trong work này; không
+  commit model/video/voice/credential. Rollback bằng commit trước đó hoặc dùng
+  bundle image/revision Cloud Run cũ; logic risk/event không thay đổi.
+
+## 12.x POST-WORK — Chốt bản deploy cá nhân và semantics điều khiển replay
+
+- Ngày hoàn thành: 2026-08-31.
+- Trạng thái: `PASS` cho source/build/test; chưa redeploy EC2 hoặc Cloud Run
+  trong work này.
+- Đã sửa `backend/roadwatch/metrics.py` và `pipeline.py`: metric có mốc
+  `finished_at`; `stop()` và kết thúc tự nhiên chốt snapshot. Vì vậy processed
+  FPS/display FPS/uptime không giảm dần sau dừng; context/tracks/events cuối
+  cũng không bị reset khi stop. `start()` vẫn tạo `MetricsCollector` và state
+  risk/tracker mới nên chỉ run từ đầu mới reset số liệu.
+- Đã sửa `frontend/src/main.tsx`/`api.ts`: không còn selector Driver 1/2/3;
+  public UI route mặc định Driver 1. Nút là `Dừng lại` → `Tiếp tục` (pause),
+  `Dừng phân tích` (kết thúc giữ snapshot), và `Bắt đầu phân tích từ đầu`.
+  HUD giữ actor/lane/tốc độ mô phỏng cuối thay vì ép về 0.
+- Đã thêm `individual/DEPLOY_PERSONAL_EC2_GCP.md` và link từ `README.md`:
+  clone, asset layout, ARM64 ORT wheel ngoại Git, EC2 compose/GPU health, E2E
+  gate, Cloud Build/Run, mở rộng driver và rollback. Không thêm IP/key/token.
+- Đã bổ sung regression `test_finished_metrics_keep_processed_fps_stable` và
+  SLM stub cần thiết trong playback fixture. Lệnh pass:
+  `Python313\\python.exe -m pytest tests/test_playback_controls.py
+  tests/test_performance_telemetry.py --basetemp .pytest-tmp -q` → `9 passed`;
+  `npm ci && npm run build` → TypeScript/Vite PASS; `docker compose -f
+  docker-compose.arm64-cloud.yml config` → PASS. Docker Desktop local cảnh báo
+  không đọc được `C:\\Users\\DELL\\.docker\\config.json`, nhưng compose parse
+  vẫn thành công và không ảnh hưởng source/EC2 Linux.
+- Rollback: dùng commit/revision Cloud Run trước; trên EC2 giữ bind mounts và
+  image known-good, không dùng `down -v`/prune. E2E GPU thật phải chạy lại sau
+  khi owner đặt model/voice/video và wheel ORT ARM64 known-good theo runbook.
