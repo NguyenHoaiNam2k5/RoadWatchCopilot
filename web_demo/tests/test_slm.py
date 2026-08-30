@@ -164,6 +164,33 @@ def test_variant_shots_only_require_evidence_present_in_payload() -> None:
             assert "approach_min" not in payload
 
 
+def test_cut_in_override_omits_unmet_numeric_gates() -> None:
+    event = {
+        "event_type": "cut_in",
+        "severity": "warning",
+        "risk_score": 0.36,
+        "object_id": 7,
+        "location": "phía trước bên phải",
+        "evidence": {
+            "object_label": "car",
+            "path_conflict": True,
+            "origin_side": "right",
+            "trajectory_lateral": 0.0235,
+            "approaching_score": 0.0235,
+            "risk_gate": False,
+            "vehicle_merge_override": True,
+            "proximity_override": False,
+        },
+    }
+    prompt, payload = build_chat(event, _config())
+    assert payload["gate"] == "merge_or_proximity_override"
+    assert "risk" not in payload
+    assert "risk_min" not in payload
+    assert "approach" not in payload
+    assert "approach_min" not in payload
+    assert SHOT_OUTPUTS["cut_in_merge_override"] in prompt
+
+
 def test_storage_persists_async_slm_lifecycle(tmp_path: Path) -> None:
     storage = Storage(tmp_path / "events.db")
     event = {
@@ -190,4 +217,3 @@ def test_disabled_worker_is_non_blocking() -> None:
     assert worker.submit(_fcw_event()) == "disabled"
     assert results == []
     worker.close()
-

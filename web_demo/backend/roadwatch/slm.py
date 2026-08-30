@@ -361,16 +361,23 @@ def build_payload(event: dict[str, Any], config: dict[str, Any]) -> dict[str, An
         _put(payload, "origin", origin)
         _put(payload, "trajectory_lateral", abs(float(evidence.get("trajectory_lateral", 0.0))))
         _put(payload, "trajectory_lateral_min", 0.018)
-        approach = _rounded(evidence.get("approaching_score"))
-        if approach is not None:
-            _put(payload, "approach", approach)
-            _put(payload, "approach_min", _event_threshold(config, "cut_in_approach_min", 0.02))
-        _put(payload, "risk", _rounded(risk))
-        if evidence.get("risk_gate") or not (
+        risk_min = _event_threshold(config, "cut_in_warning", 0.60)
+        approach_min = _event_threshold(config, "cut_in_approach_min", 0.02)
+        risk_gate = bool(evidence.get("risk_gate", (risk or 0.0) >= risk_min))
+        override_gate = bool(
             evidence.get("vehicle_merge_override") or evidence.get("proximity_override")
-        ):
+        )
+        approach = _rounded(evidence.get("approaching_score"))
+        # A cut-in can be confirmed through longitudinal motion or an override. Do
+        # not put a lower approach value in the SLM JSON: it invites the model to
+        # falsely describe that value as clearing the configured threshold.
+        if approach is not None and approach >= approach_min and not override_gate:
+            _put(payload, "approach", approach)
+            _put(payload, "approach_min", approach_min)
+        if risk_gate and not override_gate:
+            _put(payload, "risk", _rounded(risk))
             _put(payload, "risk_min", _event_threshold(config, "cut_in_warning", 0.60))
-        else:
+        if override_gate:
             payload["gate"] = "merge_or_proximity_override"
         _put(payload, "frames", _event_threshold(config, "trajectory_confirmation_frames", 2))
     elif event_type == "cross_traffic":
@@ -886,4 +893,3 @@ class SlmExplanationWorker:
             thread.join(timeout=1.0)
         with self._lock:
             self._state = "closed" if self.enabled else "disabled"
-

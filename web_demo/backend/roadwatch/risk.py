@@ -629,7 +629,21 @@ class RiskEngine:
                         "warning",
                         cut_in_message(label_vi, origin_location),
                         {**item, "location": origin_location},
-                        evidence,
+                        {
+                            **evidence,
+                            # These flags describe the already-selected rule path for
+                            # the asynchronous SLM.  They do not participate in the
+                            # cut-in decision above; without them an explanation can
+                            # wrongly present an unmet risk/approach threshold as the
+                            # reason for an override-path warning.
+                            "risk_gate": risk
+                            >= float(self.config["cut_in_warning"]),
+                            "vehicle_merge_override": vehicle_merge_override,
+                            "proximity_override": proximity
+                            >= float(
+                                self.config.get("cut_in_proximity_override", 0.30)
+                            ),
+                        },
                     )
                 )
 
