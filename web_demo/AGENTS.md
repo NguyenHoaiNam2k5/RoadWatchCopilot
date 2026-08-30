@@ -291,6 +291,237 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260830-LANDING-003 — Tạo nhánh và commit landing Docker standalone
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30.
+- Task liên quan: source-control handoff cho landing; trạng thái `IN_PROGRESS`.
+- Yêu cầu: tạo một nhánh Git mới và commit toàn bộ phần landing standalone đã
+  hoàn thiện để chủ dự án tiếp tục review/chia sẻ.
+- Baseline đã xác minh: đang ở `feature/layer1-traffic-lights`; worktree có
+  nhiều thay đổi frontend, architecture, model image/log và artifact training
+  không thuộc landing. Phạm vi landing hiện gồm `training/landing/`, thay đổi
+  hướng dẫn trong `training/README.md` và ledger landing trong file này.
+- Phạm vi/kế hoạch: tạo nhánh `feat/standalone-landing-docker` tại HEAD hiện
+  tại; chạy verify/diff check; stage bằng pathspec tường minh chỉ ba phạm vi nêu
+  trên; audit staged diff rồi tạo một commit Conventional Commit.
+- Definition of Done: branch mới active; staged set không chứa file ngoài phạm
+  vi; test/build pass; commit có hash và worktree giữ nguyên mọi thay đổi không
+  liên quan. Không push remote vì chủ dự án chỉ yêu cầu tạo nhánh và commit.
+- Guardrail/rollback: không reset/clean/stash hoặc sửa lịch sử; nếu stage nhầm
+  thì chỉ restore khỏi index trước commit, không xóa working-tree data. Rollback
+  commit bằng revert sau khi chủ dự án yêu cầu, không dùng reset destructive.
+
+**POST-WORK — 2026-08-30**
+
+- Trạng thái cuối: `PASS`; nhánh `feat/standalone-landing-docker` được tạo từ
+  HEAD của `feature/layer1-traffic-lights` và commit với subject
+  `feat(landing): add standalone Docker showcase`.
+- Phạm vi commit: đúng `27` file thuộc `training/landing/`,
+  `training/README.md` và ledger `web_demo/AGENTS.md`; không stage
+  `docs/ARCHITECTURE.md`, `web_demo/frontend/package*.json`, `tools/claude/`,
+  model image/log hoặc artifact training khác.
+- Verification trước commit: `npm run verify` pass, Vite build `25 modules`,
+  `docker compose config --quiet`, `git diff --cached --check` và xác nhận
+  `web_demo/landing` không còn đều pass.
+- Decision: chỉ tạo local branch/commit theo yêu cầu; không push remote, mở PR,
+  deploy hay thay model/runtime. Final commit hash được báo trong handoff sau
+  amend ledger này.
+- Rollback: dùng `git revert <commit>` nếu cần hoàn tác có lịch sử; các thay đổi
+  chưa commit ngoài phạm vi vẫn được giữ nguyên trong working tree.
+
+### WORK-20260830-LANDING-002 — Chuyển landing sang training và đóng gói Docker độc lập
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30.
+- Task liên quan: packaging/distribution landing RoadWatch; trạng thái
+  `IN_PROGRESS`.
+- Yêu cầu: chuyển toàn bộ `web_demo/landing` sang `training/landing` và tạo
+  container độc lập để chủ dự án gửi cho người khác chạy thử.
+- Baseline đã xác minh: landing là dự án React/Vite untracked, build local bằng
+  npm; chưa có Dockerfile/nginx/healthcheck. Ba CTA `/app/` chỉ hoạt động khi
+  deploy chung web demo nên sẽ thành liên kết không hợp lệ trong gói standalone.
+- Phạm vi dự kiến: di chuyển nguyên trạng thư mục landing; thêm Dockerfile
+  multi-stage, nginx config, Docker Compose, dockerignore; cập nhật README,
+  package metadata/test và tài liệu `training/README.md`. Không sửa backend,
+  model, pipeline cảnh báo, credential hay các artifact training đang có.
+- Kế hoạch: (1) chuyển source sang `training/landing`; (2) cấu hình build Node và
+  runtime Nginx non-root; (3) thêm SPA fallback, healthcheck và security headers;
+  (4) làm CTA standalone không trỏ vào `/app/` hỏng, nhưng cho phép cấu hình URL
+  dashboard lúc build; (5) chạy contract/build, validate Compose, build image,
+  chạy container và kiểm tra HTTP/healthcheck nếu Docker khả dụng.
+- Definition of Done: không còn `web_demo/landing`; `training/landing` build và
+  test pass; image phục vụ landing tại port 8080 với `/healthz=200`; tài liệu có
+  lệnh build/run/compose và cách cấu hình dashboard URL; không copy
+  `node_modules`, `dist` hoặc file build tạm vào image context.
+- Guardrail/rủi ro/rollback: landing chỉ là mô phỏng truyền thông warning-only,
+  không biến thành runtime TTS/ADAS. Rollback bằng cách chuyển thư mục về
+  `web_demo/landing` và bỏ riêng file Docker; giữ nguyên mọi thay đổi bẩn ngoài
+  phạm vi.
+
+**POST-WORK — 2026-08-30**
+
+- Trạng thái cuối: `PASS` cho chuyển source, frontend build, Docker/Compose
+  packaging và HTTP static smoke; `PARTIAL` riêng bước chạy image vì Docker
+  daemon của môi trường từ chối quyền trên `/var/run/docker.sock`.
+- Thay đổi thực tế: chuyển toàn bộ landing từ `web_demo/landing` sang
+  `training/landing`; thêm Dockerfile multi-stage Node 22/Nginx unprivileged,
+  `nginx.conf`, `docker-compose.yml`, `.dockerignore` và Docker contract tests.
+  Cập nhật `training/README.md` và README riêng với luồng build/run/save/load.
+- Gói runtime phục vụ port 8080, có `/healthz`, SPA fallback, gzip/cache,
+  CSP/security headers, filesystem read-only, `no-new-privileges` và drop toàn
+  bộ Linux capabilities. Build context loại dependency, dist, env và file tạm.
+- Standalone behavior: bỏ ba link cứng `/app/` không tồn tại; CTA mặc định dẫn
+  tới bằng chứng trong trang. `VITE_DEMO_URL` build arg bật URL dashboard và
+  credentials demo khi có deployment thật. Loại Google Fonts CDN để static
+  bundle không phát sinh request third-party.
+- Verification: `npm run verify` pass với `2` test file/`6` contract case; Vite build
+  `25 modules`, JS gzip `119.42 kB`, CSS gzip `5.97 kB`; build lần hai với
+  `VITE_DEMO_URL=https://demo.example.com/app/` chứa đúng URL cấu hình.
+  `docker compose config --quiet`, `git diff --check` và whitespace check pass;
+  source cũ không còn. Vite production preview HTTP pass cho HTML và JS asset,
+  không còn Google Fonts hoặc `/app/` trong document.
+- Docker evidence/limitation: Docker CLI `29.7.1`, Compose `v5.3.1` và Compose
+  render pass. `docker build` không chạy được vì daemon trả
+  `permission denied while trying to connect to the docker API`; do đó chưa có
+  container-level `/healthz=200` trên máy này. Dockerfile/nginx/Compose được
+  khóa bằng static contract test nhưng cần chạy lệnh README trên host có Docker
+  daemon để hoàn tất runtime smoke.
+- Bảo toàn workspace: không sửa model/backend/runtime cảnh báo hay artifact
+  training hiện có. Đã dừng tiến trình Vite preview cũ còn sót trên port 4273
+  và xóa riêng cache `.vite` sinh lại ở đường dẫn cũ; không tác động tiến trình
+  hoặc file ngoài landing.
+- Decision/rollback: không deploy/push image và không promote model. Rollback
+  bằng chuyển `training/landing` về `web_demo/landing`, bỏ file Docker mới và
+  revert riêng hai README/ledger; bước tiếp theo là `docker compose up --build`
+  trên host được quyền daemon rồi xác nhận `docker compose ps` healthy và
+  `curl http://localhost:8080/healthz` trả `ok`.
+
+**CORRECTION CHECKPOINT — PRE-WORK — 2026-08-30**
+
+- Trạng thái: `IN_PROGRESS`; tiếp tục cùng Work ID sau lần build Docker đầu
+  tiên trên host của chủ dự án.
+- Bằng chứng lỗi mới: build đi tới `RUN npm run verify` nhưng hai Docker
+  contract case lỗi `ENOENT` cho `/app/Dockerfile` và
+  `/app/docker-compose.yml`. Bốn contract case còn lại pass.
+- Root cause: `.dockerignore` loại `Dockerfile*` và `docker-compose*.yml`, trong
+  khi `tests/docker-contract.test.mjs` cố ý đọc chính hai file packaging sau
+  lệnh `COPY . .` của build stage.
+- Phạm vi/kế hoạch: bỏ đúng hai ignore rule mâu thuẫn, giữ nguyên các rule loại
+  dependency/dist/env/tar; chạy lại `npm run verify`, build Compose, kiểm tra
+  container healthy và HTTP `/healthz`. Không sửa nội dung landing/runtime ADAS.
+- Definition of Done: Docker build đủ 17/17 bước, container running/healthy,
+  landing HTTP 200 và `/healthz` trả `ok`. Rollback bằng phục hồi hai ignore
+  rule nếu đồng thời chuyển Docker packaging tests ra ngoài image build.
+
+**CORRECTION CHECKPOINT — POST-WORK — 2026-08-30**
+
+- Trạng thái: `PARTIAL`; root cause trong source đã sửa và local verification
+  pass, còn container smoke chờ chủ dự án nhập sudo password trên terminal.
+- Thay đổi: bỏ hai rule `Dockerfile*` và `docker-compose*.yml` khỏi
+  `training/landing/.dockerignore`. Build context vẫn loại `node_modules`,
+  `dist`, env, tar, log và TypeScript build-info.
+- Verification: `npm run verify` pass (`2` test file bao phủ `6` contract case),
+  Vite build `25 modules`; `docker compose config --quiet` và
+  `git diff --check` pass. Lần chạy `sudo -n docker compose up --build -d`
+  không được thực thi vì sudo yêu cầu xác thực tương tác, không phải lỗi source.
+- Bước còn lại: chủ dự án chạy lại `sudo docker compose up --build -d`, sau đó
+  `sudo docker compose ps` và `curl http://localhost:8080/healthz`. Nếu có lỗi
+  mới, giữ nguyên full output để tiếp tục audit trail.
+
+### WORK-20260830-LANDING-001 — Hoàn thiện landing page và hero cảnh báo giọng nói
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30.
+- Task liên quan: landing/product communication cho RoadWatch; trạng thái
+  `IN_PROGRESS`.
+- Yêu cầu: tiếp tục phần `web_demo/landing` đang dở, làm rõ chấm
+  đỏ trong hero, thể hiện rõ cảnh báo giọng nói trong các tình huống
+  nguy hiểm và bổ sung nội dung chuyên nghiệp của một landing page.
+- Baseline đã xác minh: landing React/GSAP hiện là thư mục untracked có
+  hero canvas 14 giây. Chấm đỏ là actor `cone` nhìn từ trên xuống nên
+  không nhận ra được; voice overlay mới chỉ hiện câu đang phát và
+  không nói rõ lý do im lặng; hero/copy còn hiển thị mét và TTC
+  tuyệt đối dù chưa có calibration/CAN. Landing chưa có navigation,
+  product-status summary, FAQ và metadata chia sẻ đầy đủ.
+- Nguồn sự thật: `README.md`, `web_demo/README.md`, `docs/PRD.md`,
+  `web_demo/docs/MASTER_ACTION_PLAN.md`, `TECHNOLOGY_STACK_AND_DIFFERENTIATORS.md`
+  và guardrail trong file này. Active object/lane baseline vẫn là
+  YOLO11n/YOLOP; Piper là TTS release baseline; cloud/AAOS là mặt demo,
+  không phải critical safety path.
+- Phạm vi dự kiến: `web_demo/landing/src/`, metadata/index, package scripts,
+  README/test nhẹ của landing và ledger này. Không sửa backend risk/TTS,
+  model, threshold, registry, GCP/AAOS runtime, credential hoặc artifact nặng.
+- Kế hoạch: (1) thay biểu tượng cọc tiêu bằng hình dễ nhận biết và
+  nhãn tiếng Việt; (2) chuyển hero sang proximity/image-space có nhãn
+  `estimated`, bỏ tuyên bố mét/TTC chưa calibration; (3) hiển thị trạng
+  thái kênh loa cho mọi cảnh và canonical sentence cho mọi hazard; (4)
+  hoàn thiện navigation, hero/value proposition, proof/status, use case, FAQ,
+  CTA/demo credentials và SEO/accessibility; (5) thêm static contract test,
+  build và smoke responsive/console khi công cụ cho phép.
+- Definition of Done: build TypeScript/Vite pass; static content test khóa tối
+  thiểu 3 hazard có voice, 0 label khoảng cách mét/TTC tuyệt đối trong
+  hero, đủ safety/canonical/offline/demo-status claim; cọc tiêu không còn
+  là chấm đỏ mơ hồ; desktop/mobile không overflow ngang và không có
+  console error trong smoke có thể chạy.
+- Guardrail/rủi ro/rollback: không phát Web Speech vì có thể fallback sai
+  giọng Việt; landing chỉ mô phỏng kênh Piper và dẫn sang app thật.
+  Không claim production-ready, Jetson benchmark hoặc VinFast integration.
+  Rollback bằng cách bỏ riêng các file landing/entry này; không đụng các
+  thay đổi bẩn của người dùng ngoài phạm vi.
+
+**POST-WORK — 2026-08-30**
+
+- Trạng thái cuối: `PASS` cho implementation/build/responsive smoke của
+  landing; không deploy hoặc thay đổi runtime RoadWatch.
+- Root cause đã giải quyết: chấm đỏ là actor `cone` được vẽ như
+  một vòng tròn nhìn từ trên, không có silhouette/nhãn đủ rõ và dùng
+  màu dễ bị đọc thành hazard. Đã thay bằng cọc tiêu tam giác màu
+  cam có vạch trắng, nhãn `CỌC TIÊU · LỀ PHẢI`; object color tách
+  khỏi khung risk xanh/đỏ.
+- Hero GSAP đã đổi thành timeline 16 giây, giữ câu VRU đủ lâu;
+  FCW/cut-in/VRU đều hiện waveform, nhãn `ĐANG PHÁT QUA LOA` và
+  canonical vNext sentence. Lane/detection/người còn trên lề hiển lý do
+  kênh loa im lặng. Không dùng browser Web Speech hoặc giả mạo audio Piper.
+- Guardrail calibration: bỏ label `m` và `TTC x.xs` khỏi hero; thay bằng
+  proximity `ĐÃ BÁM/ĐANG TỚI GẦN/GẦN/RẤT GẦN` cùng
+  `NGUY CƠ CAO · ƯỚC TÍNH THEO ẢNH`. Copy không còn nói RoadWatch
+  đo khoảng cách vật lý khi chưa calibration/CAN.
+- Landing đã có navigation, hero/value proposition/CTA, status R0,
+  active baseline, problem/capability, ba persona, catalog voice/HUD policy,
+  pipeline, evidence, deployment planes, safety boundaries, FAQ, demo
+  credentials, GitHub link, SEO/Open Graph metadata và focus/reduced-motion
+  accessibility. Repo/footer sửa về Cohort 3 hiện tại.
+- Claim/metric đã đối chiếu nguồn sự thật: active baseline là
+  YOLO11n/YOLOP, Sign Phase 2/Piper; Object V3 Full hiển thị event recall
+  `0.600` so với baseline `0.800` và quyết định giữ baseline. Không
+  trình bày YOLO26s candidate như model active.
+- File: cập nhật `landing/src/App.tsx`, `components/AdasHero.tsx`,
+  `lib/heroScene.ts`, `index.css`, `index.html`, `package.json`; thêm
+  `landing/README.md`, `.gitignore` và `tests/landing-contract.test.mjs`.
+  `node_modules`, `dist` và `*.tsbuildinfo` được loại khỏi Git.
+- Verification: `npm run verify` pass; Node static contract pass và
+  TypeScript/Vite build `25 modules`, JS gzip `119.40 kB`, CSS gzip `5.92 kB`.
+  Chrome screenshot smoke pass ở `1440×900` và `390×844`. CDP đo
+  mobile `scrollWidth=clientWidth=390`, desktop
+  `scrollWidth=clientWidth=1425`, một H1, 13 section, 5 FAQ, canvas/voice
+  label có mặt và `issues=[]`.
+- Timeline evidence: `3.8s` detection có `voiceAlpha=0/status=1`; `6.8s`
+  FCW `voiceAlpha=1/index=0/tone=1/risk=1`; `10.2s` cut-in
+  `voiceAlpha=1/index=1`; `12.4s` cọc tiêu `alpha=0.857/tone=0` trong khi
+  loa chờ VRU; `13.2s` VRU `voiceAlpha=1/index=2/tone=2`, cọc tiêu vẫn
+  `tone=0`. Trang không có console warning/error trong hai viewport.
+- Decision: landing candidate đủ điều kiện bàn giao local; không
+  promote model, không build/deploy GCP và không thay backend/TTS critical
+  path. `/app/` chỉ hoạt động khi landing được phục vụ cùng dashboard.
+- Limitation/rollback: hero mô phỏng trạng thái loa chứ không nhúng WAV;
+  audio thật phải nghe trong RoadWatch app sau user gesture. Chưa có deploy
+  public/thiết bị thật. Rollback bằng cách bỏ riêng thư mục landing
+  và entry này; các thay đổi user khác được giữ nguyên.
+
 ### WORK-20260828-022 — RW-04 browser-assisted artifact recovery and promotion gate
 
 **PRE-WORK**
