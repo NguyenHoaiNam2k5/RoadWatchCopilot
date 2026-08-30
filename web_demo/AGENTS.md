@@ -291,6 +291,25 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260830-024 — EC2 processed-FPS cap adjustment
+
+**PRE-WORK**
+
+- Ngày: 2026-08-30. Trạng thái: `IN_PROGRESS`. Task RW-13 demo EC2: đặt cap xử lý của release B hiện chạy từ default 12 lên 20 FPS; giữ nguyên video nguồn 25 FPS, model, risk logic và asset persistent.
+- Baseline: release B container healthy với `ROADWATCH_MAX_FPS` chưa cấu hình, nên dùng `max_processed_fps=12` từ default config.
+- Phạm vi: `docker-compose.arm64-cloud.yml`, EC2 Compose recreate; không rebuild image, không sửa source video hay ghi đè data/model.
+- DoD: container dùng environment `ROADWATCH_MAX_FPS=20`, health HTTP 200; ghi rõ source 25 FPS vẫn khác cap và không claim benchmark 20 FPS nếu chưa replay.
+- Guardrail/rollback: rollback chỉ cần bỏ environment variable/recreate image hiện có; không stop instance, không xóa container image/model/media/data.
+
+**POST-WORK — 2026-08-30**
+
+- Trạng thái cuối: `PASS`.
+- Thay đổi thực tế: thêm `ROADWATCH_MAX_FPS: "20"` vào ARM64 Compose của release B; không đổi FPS/video nguồn, model, risk logic hay persistent asset.
+- Khác kế hoạch: health phát hiện release manifest cũ kỳ vọng speed classifier `.pt` trong khi release B đã chạy ONNX CUDA từ Work 023; đồng bộ `configs/release_manifest.json` sang `roadwatch_speed_digits_v2.onnx`. Đây là sửa release-contract metadata, không đổi model/runtime selection.
+- Bằng chứng: container recreate, environment xác nhận `ROADWATCH_MAX_FPS=20`; cached rebuild image `sha256:5dcb2eabe30d50806a982944f0a4da8e3cfb4d272b03a27ec43cc803d26988de`; `/api/health` trả `ready`, release checks failed `0`.
+- Limitation: chưa chạy replay mới ở cap 20 theo yêu cầu chỉ đổi cap; source `test_video1.mp4` vẫn 25 FPS. Do stride hiện tại dùng `round`, cap 20 với source 25 không tạo sampler 20 FPS chính xác; cần replay/telemetry riêng nếu cần benchmark 20 FPS.
+- Rollback: bỏ biến `ROADWATCH_MAX_FPS` khỏi Compose và recreate; image trước vẫn tồn tại.
+
 ### WORK-20260830-023 — Fresh-main EC2 and gateway release
 
 **PRE-WORK**

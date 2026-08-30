@@ -22,6 +22,7 @@ services:
     environment:
       ROADWATCH_RUNTIME: cuda
       ROADWATCH_DEVICE: cuda
+      ROADWATCH_MAX_FPS: "20"
       ROADWATCH_SPEED_CLASSIFIER_MODEL: roadwatch_speed_digits_v2.onnx
       ROADWATCH_DISABLE_AUDIO: "0"
       ROADWATCH_SLM_ENABLED: "1"
