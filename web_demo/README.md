@@ -128,7 +128,11 @@ cd roadwatch
 .\scripts\start.ps1
 ```
 
-Mở [http://localhost:8000](http://localhost:8000).
+Mở [http://localhost:8000](http://localhost:8000) để xem landing page. Dashboard
+kỹ thuật hiện được phục vụ tại [http://localhost:8000/app/](http://localhost:8000/app/);
+CTA trên landing sẽ dẫn tới đúng URL này. Hai giao diện dùng chung một production
+build nhưng được lazy-load thành bundle/CSS riêng, nên landing không làm thay đổi
+logic Driver HUD, Engineer Console hoặc API.
 
 Khi phân tích video local, thanh replay hiển thị thời gian hiện tại/tổng thời
 lượng và hỗ trợ pause/resume, tua ±10 giây, kéo timeline, phát lại từ đầu và

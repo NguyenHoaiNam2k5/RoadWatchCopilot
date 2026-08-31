@@ -58,7 +58,7 @@ test("landing content follows the active baseline and warning-only boundary", ()
   // còn ở ô trạng thái và eyebrow của hero, nên khoá đúng hai chỗ đó.
   assert.match(app, /Không gửi lệnh phanh, ga, vô lăng hay ghi dữ liệu lên ECU/);
   assert.match(app, /HUD · KHÔNG ĐỌC SỐ/);
-  assert.match(app, /AI20K Build Cohort 3/);
+  assert.match(app, /Team P-162 NewbieS · AI20K Build Cohort 3/);
   assert.match(app, /VITE_DEMO_URL/);
   assert.doesNotMatch(app, /href="\/app\/"/);
   assert.doesNotMatch(app, /title: "Nhận vật thể và đo khoảng cách"/);
@@ -166,15 +166,22 @@ test("quality-gate ledger matches the snapshot shipped with this folder", () => 
 
   // Độ trễ ứng viên phải cao hơn bản đang chạy ở cả ba nhánh — đó là lý do
   // baseline ở lại, nên nếu số đảo chiều thì lập luận trên trang sai.
-  const rows = [...fig.matchAll(/running: (true|false), name: "(.*?)", p50: ([\d.]+), p95: ([\d.]+)/g)]
-    .map(([, running, name, p50, p95]) => ({ running: running === "true", name, p50: +p50, p95: +p95 }));
-  assert.equal(rows.length, 6);
-  for (let i = 0; i < rows.length; i += 2) {
-    assert.equal(rows[i].running, true);
-    assert.equal(rows[i + 1].running, false);
-    assert.ok(rows[i + 1].p50 > rows[i].p50, `${rows[i + 1].name} phải chậm hơn ${rows[i].name}`);
-    assert.ok(rows[i + 1].p95 > rows[i].p95);
+  const rows = [...fig.matchAll(
+    /branch: "(.*?)",\s*\n\s*run: "(.*?)", cand: "(.*?)",\s*\n\s*runP50: ([\d.]+), candP50: ([\d.]+), runP95: ([\d.]+), candP95: ([\d.]+)/g,
+  )].map(([, branch, run, cand, a1, a2, b1, b2]) => ({
+    branch, run, cand, runP50: +a1, candP50: +a2, runP95: +b1, candP95: +b2,
+  }));
+  assert.equal(rows.length, 3);
+  for (const r of rows) {
+    assert.ok(r.candP50 > r.runP50, `${r.branch}: ứng viên phải chậm hơn ở p50`);
+    assert.ok(r.candP95 > r.runP95, `${r.branch}: ứng viên phải chậm hơn ở p95`);
+    // Bội số in trên hình được tính tại chỗ từ hai số này, nên không thể lệch.
+    assert.ok(r.candP50 / r.runP50 >= 1.5);
+    // Tên model phải in ra thật, không được thay bằng nhãn vai trò.
+    assert.ok(r.run.length > 3 && r.cand.length > 3, r.branch);
   }
+  assert.match(fig, /yolo11n/);
+  assert.match(fig, /yolop_lane_detection_640/);
 });
 
 test("snapshot still matches web_demo when the full repo is present", (t) => {
@@ -192,4 +199,95 @@ test("snapshot still matches web_demo when the full repo is present", (t) => {
     assert.equal(sha, entry.sha256,
       `${file} đã đổi — chạy lại tools/snapshot_gates.py rồi cập nhật trang`);
   }
+});
+
+test("the 3D block ships self-hosted and runs under a strict CSP", () => {
+  const app = read("src/App.tsx");
+  const page = read("public/3d/corridor.html");
+  const entry = read("public/3d/corridor.js");
+  const parts = read("public/3d/roadwatch-parts.js");
+  const stage = read("public/3d/three-d-stage.js");
+
+  // Nhúng bằng iframe: three.js không được vào bundle chính, và khối này hỏng
+  // thì trang vẫn chạy.
+  assert.match(app, /src="\/3d\/corridor\.html"/);
+  assert.match(app, /loading="lazy"/);
+  assert.match(app, /MÔ HÌNH KHÁI NIỆM · KHÔNG PHẢI ĐẦU RA RUNTIME/);
+
+  // CSP của trang là `script-src 'self'`, không có 'unsafe-inline'. Mọi script
+  // inline đều bị chặn — kể cả <script type="importmap">, và import map thì
+  // KHÔNG thể để ngoài file. Nên trang không được có script inline nào, và
+  // không được còn bare specifier 'three' để phải phân giải.
+  assert.doesNotMatch(page, /<script type="importmap"/);
+  assert.doesNotMatch(page, /<script(?![^>]*\ssrc=)[^>]*>\s*\S/);
+  for (const [name, src] of [["corridor.js", entry], ["roadwatch-parts.js", parts]]) {
+    assert.doesNotMatch(src, /from ['"]three['"]/, name);
+    assert.match(src, /from ['"]\.\/vendor\/three\/three\.module\.js['"]/, name);
+  }
+  assert.doesNotMatch(stage.replace(/\/\*[\s\S]*?\*\//g, ""), /import\(['"]three/);
+
+  // Các addon của three (OrbitControls, exporter) TỰ import 'three' bên trong.
+  // Không có import map thì chính chúng là chỗ hỏng cuối cùng, và lỗi hiện ra
+  // y hệt lỗi ở lớp trên nên rất dễ tưởng đã sửa xong.
+  for (const f of ["OrbitControls.js", "OBJExporter.js", "GLTFExporter.js"]) {
+    const src = read(`public/3d/vendor/three/addons/${f}`);
+    assert.doesNotMatch(src, /from ['"]three['"]/, f);
+    assert.match(src, /from ['"]\.\.\/three\.module\.js['"]/, f);
+  }
+
+  // Chạy được offline trong Docker và trong bản zip: không đường tải nào ra CDN.
+  for (const [name, src] of [["corridor.html", page], ["corridor.js", entry], ["parts", parts]]) {
+    assert.doesNotMatch(src, /https?:\/\/(unpkg|cdn|esm|jsdelivr)/i, name);
+  }
+
+  for (const f of [
+    "public/3d/vendor/three/three.module.js",
+    "public/3d/vendor/three/three.core.js",
+    "public/3d/vendor/three/LICENSE",
+    "public/3d/vendor/three/addons/OrbitControls.js",
+    "public/3d/corridor.js",
+    "public/3d/roadwatch-parts.js",
+    "public/3d/three-d-stage.js",
+  ]) {
+    assert.ok(existsSync(join(process.cwd(), f)), f);
+  }
+});
+
+
+test("nginx allows the same-origin 3D iframe without opening framing to others", () => {
+  const conf = read("nginx.conf");
+
+  // frame-ancestors 'none' chặn cả chính mình -> khối 3D thành khung trắng.
+  // 'self' vẫn chặn site khác nhúng trang này, đó mới là thứ cần chặn.
+  assert.match(conf, /frame-ancestors 'self'/);
+  assert.doesNotMatch(conf, /frame-ancestors 'none'/);
+  assert.match(conf, /X-Frame-Options "SAMEORIGIN"/);
+  assert.doesNotMatch(conf, /X-Frame-Options "DENY"/);
+  // Không được nới script-src: ba lỗi eval trong console đến từ tiện ích mở
+  // rộng của trình duyệt, không phải từ trang.
+  assert.match(conf, /script-src 'self'/);
+  assert.doesNotMatch(conf, /unsafe-eval/);
+});
+
+test("footer carries the safety boundary and only verifiable facts", () => {
+  const app = read("src/App.tsx");
+  const footer = app.slice(app.indexOf("<footer"), app.indexOf("</footer>"));
+
+  // Ranh giới cảnh báo-only phải nằm trong chân trang, ở mọi bản build.
+  assert.match(footer, /không tự lái, không phanh, không đánh lái/);
+  assert.match(footer, /chưa được chứng nhận an toàn/);
+
+  // Repo trong chân trang phải khớp remote thật; PROJECT_BRIEF.md còn trỏ tới
+  // org Cohort-2 cũ nên không dùng nó làm nguồn.
+  assert.match(app, /AI20K-Build-Phase-Cohort-3\/P-162/);
+
+  // Mọi liên kết trong chân trang phải trỏ tới mục có thật trên trang.
+  const navBlock = app.slice(app.indexOf("const FOOTER_NAV"), app.indexOf("const STATUS"));
+  for (const [, href] of [...navBlock.matchAll(/"(#[a-z0-9]+)"/g)]) {
+    assert.match(app, new RegExp(`id="${href.slice(1)}"`), href);
+  }
+
+  // Ngày dựng đến từ vite.config, không phải chuỗi gõ tay rồi để mốc.
+  assert.match(footer, /\{__BUILD_DATE__\}/);
+  assert.match(read("vite.config.ts"), /__BUILD_DATE__/);
 });
