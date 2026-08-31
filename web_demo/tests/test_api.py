@@ -14,6 +14,14 @@ def test_health_and_local_roles(tmp_path: Path) -> None:
         assert index.status_code == 200
         assert "RoadWatch" in index.text
 
+        dashboard = client.get("/app/")
+        assert dashboard.status_code == 200
+        assert "RoadWatch" in dashboard.text
+
+        landing_asset = client.get("/landing/favicon.svg")
+        assert landing_asset.status_code == 200
+        assert landing_asset.headers["content-type"].startswith("image/svg+xml")
+
         health = client.get("/api/health")
         assert health.status_code == 200
         assert health.json()["status"] in {"ready", "degraded"}

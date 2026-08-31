@@ -291,6 +291,129 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260831-LANDING-FONT-007 — Chuẩn hóa font tiếng Việt trên landing
+
+**PRE-WORK**
+
+- Ngày: 2026-08-31. Yêu cầu: kiểm tra lỗi hiển thị dấu tiếng Việt, đặc biệt
+  heading/CTA weight nhẹ như “Mở bảng điều khiển trực tiếp”.
+- Baseline: CSS khai báo `Inter` nhưng không bundle; Chrome thực tế fallback
+  sang Noto Sans hệ thống và không có custom weight 300, nên glyph/metrics phụ
+  thuộc máy người xem.
+- DoD: font có Vietnamese glyph được self-host, đủ weight đang dùng, không CDN;
+  không mojibake/NFD, production build và browser font audit pass.
+
+**POST-WORK**
+
+- Trạng thái: `COMPLETED`. Đã thêm `@fontsource/be-vietnam-pro@5.3.0`
+  (OFL-1.1), bundle local weight 300/400/500/700 và đổi sans stack landing sang
+  `Be Vietnam Pro` với Noto/system fallback.
+- Bằng chứng: `npm run verify` PASS; DevTools xác nhận hero, statement và CTA
+  dùng `Be Vietnam Pro` custom font (`isCustomFont=true`), kể cả Light/Bold;
+  DOM 8.052 ký tự có `0` replacement character, toàn bộ source text là NFC.
+  Visual CTA xác nhận các dấu `ở`, `ề`, `ể`, `ự`, `ế` không lệch hoặc bị cắt.
+
+### WORK-20260831-LANDING-BACK-006 — Nút quay lại landing từ Web Demo
+
+**PRE-WORK**
+
+- Ngày: 2026-08-31. Yêu cầu: thêm nút trong `/app/` để người dùng quay lại
+  landing `/`; giữ nguyên auth, startup polling, HUD và Engineer Console.
+- DoD: nút phải có ở startup, login và dashboard sau đăng nhập; keyboard focus
+  rõ, responsive, không va chạm nội dung và build/test pass.
+
+**POST-WORK**
+
+- Trạng thái: `COMPLETED`. Đã thêm component `LandingLink` dùng chung: dạng
+  floating trên startup/login và nằm trong header sau đăng nhập; link trực tiếp
+  về `/` với accessible label.
+- Bằng chứng: `npm run verify` PASS; Chrome headless `/app/` desktop `1440x900`
+  và mobile `390x844` xác nhận nút hiển thị đúng, không che startup card.
+
+### WORK-20260831-LANDING-LOGO-005 — Thêm logo RoadWatch vào landing
+
+**PRE-WORK**
+
+- Ngày: 2026-08-31. Yêu cầu: dùng logo RoadWatch hiện có trong Web Demo cho
+  brand lockup góc trái landing; không thay đổi dashboard hay logic ADAS.
+- Phạm vi/DoD: `frontend/src/landing/App.tsx` và contract test; logo phải rõ ở
+  desktop/mobile, không đè menu, không gây overflow và production build pass.
+
+**POST-WORK**
+
+- Trạng thái: `COMPLETED`. Đã dùng `frontend/public/logo.png`, giữ chữ
+  `RoadWatch Copilot`, bổ sung kích thước responsive, intrinsic dimensions và
+  accessible label cho liên kết về đầu trang.
+- Bằng chứng: `npm run verify` PASS; Chrome headless desktop `1440x900` và
+  mobile `390x844` render logo đúng, header không va chạm hoặc overflow.
+
+### WORK-20260831-LANDING-004 — Tích hợp landing_v2 vào Web Demo
+
+**PRE-WORK**
+
+- Ngày: 2026-08-31.
+- Task liên quan: frontend/product entry point cho RoadWatch; trạng thái
+  `IN_PROGRESS`.
+- Yêu cầu: đưa toàn bộ landing hiện tại từ `training/landing_v2` vào
+  `web_demo`, giữ dashboard kỹ thuật hoạt động, tự chạy test/build và sửa lỗi
+  tích hợp đến khi đạt.
+- Baseline đã xác minh: `web_demo/frontend` hiện là một React SPA duy nhất phục
+  vụ dashboard ở `/`; FastAPI dùng SPA fallback cho mọi đường dẫn không phải
+  API. `training/landing_v2` là Vite/React/Tailwind/GSAP standalone, có asset
+  evidence, voice và mô hình Three.js 3D; source landing đang có thay đổi chưa
+  commit của chủ dự án và phải được bảo toàn/lấy làm đầu vào.
+- Phạm vi dự kiến: `web_demo/frontend` (entry routing, source landing, CSS,
+  Vite/package metadata, public assets, service worker), test contract frontend,
+  README hướng dẫn URL và ledger này. Không sửa backend perception/risk/TTS,
+  model, threshold, ground truth, deployment cloud hoặc source
+  `training/landing_v2`.
+- Kế hoạch: (1) giữ landing ở `/`, chuyển dashboard sang `/app/`; (2) lazy-load
+  hai frontend để cô lập CSS/lifecycle; (3) namespace asset landing dưới
+  `/landing/`; (4) cấu hình Tailwind/build date; (5) bổ sung contract test cho
+  routing/asset/guardrail; (6) chạy landing test, frontend test/build, backend
+  API test và HTTP/browser smoke; sửa mọi lỗi trong phạm vi.
+- Definition of Done: `/` render landing, CTA vào `/app/`; `/app/` render
+  startup/login/HUD hiện hữu; production build pass; asset evidence/voice/3D
+  đều được đóng gói và HTTP 200; không có CSS cross-contamination rõ ràng,
+  console error hoặc broken asset trong desktop/mobile smoke; API contract và
+  safety copy không regression.
+- Guardrail/rủi ro/rollback: landing chỉ mô tả R0 warning-only, không đổi
+  critical path hay claim production-ready. Không reset/stash/xóa thay đổi của
+  chủ dự án. Rollback bằng bỏ route/source/assets landing mới và khôi phục entry
+  dashboard ở `/`; dashboard/API cũ vẫn là fallback.
+
+**POST-WORK**
+
+- Ngày hoàn tất: 2026-08-31. Trạng thái: `COMPLETED`.
+- Kết quả: landing tích hợp phục vụ tại `/`; dashboard hiện hữu chuyển sang
+  `/app/`; CTA landing mặc định mở `/app/`. Hai ứng dụng được dynamic-import
+  cùng CSS riêng nên dashboard không nhận Tailwind/design tokens của landing.
+  FastAPI perception/risk/TTS và API contract không bị sửa.
+- Asset: toàn bộ evidence, voice và Three.js viewer được đóng gói dưới
+  `frontend/public/landing/`; 3D dùng vendor local, không cần CDN/font ngoài.
+  Browser smoke xác nhận 10/10 ảnh lazy-load có kích thước tự nhiên hợp lệ,
+  voice MP3/JPEG/3D HTML trả HTTP 200 và iframe 3D render được.
+- Lỗi đã sửa trong bản tích hợp: GSAP caption không còn tween numeric property;
+  `matchMedia` cleanup dùng `revert`; canvas đổi OKLCH token sang sRGB và vẽ
+  đồng bộ frame đầu để tránh flash đen; Three.js bỏ shadow-map constant đã
+  deprecated. Safety copy warning-only được giữ nguyên.
+- Bằng chứng frontend: `npm run verify` PASS (`6` contract tests, TypeScript và
+  Vite production build; 31 modules); source `training/landing_v2` cũng PASS
+  test/build riêng. Chrome headless desktop `1440x900` và mobile `390x844`
+  render PASS, mobile `scrollWidth=clientWidth=390`, không console error hay
+  broken image; WebGL chỉ ghi performance warning của SwiftShader test runtime.
+- Bằng chứng serving: Uvicorn/FastAPI chạy ở deferred cloud startup và trả 200
+  cho `/`, `/app/`, `/landing/favicon.svg`, `/landing/3d/corridor.html`,
+  `/api/health`, `/api/startup`. Đã thêm regression assertion tương ứng vào
+  `tests/test_api.py`.
+- Ghi chú môi trường: `pytest tests/test_api.py` không đi qua
+  `Starlette TestClient.__enter__` trên Python 3.14/AnyIO hiện tại và bị timeout;
+  full dependency install tạm cũng chạm quota vì kéo CUDA/PyTorch. Đây là lỗi
+  test-runtime baseline; route production đã được thay thế xác minh bằng HTTP
+  thật qua Uvicorn. Các virtualenv/server/browser tạm đã được dừng và dọn.
+- Rollback: bỏ bootstrap route/source/assets landing mới, đưa
+  `RoadWatchApp.tsx` trở lại entry `/`, rồi bump service-worker cache key.
+
 ### WORK-20260830-LANDING-003 — Tạo nhánh và commit landing Docker standalone
 
 **PRE-WORK**
