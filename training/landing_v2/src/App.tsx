@@ -17,6 +17,7 @@ const HAS_TECHNICAL_DEMO = Boolean(CONFIGURED_DEMO_URL);
 const NAV_ITEMS = [
   ["Kiến trúc", "#architecture"],
   ["Nhận thức", "#perception"],
+  ["Mô hình 3D", "#model3d"],
   ["Bằng chứng", "#evidence"],
 ];
 
@@ -137,6 +138,15 @@ const RW05 = [
   { time: "16:11", recall: 0.4444, fp: 1.5464, dir: 1.0, dup: 0.0367 },
   { time: "16:28", recall: 0.4444, fp: 0.0, dir: 1.0, dup: 0.0326 },
   { time: "17:07", recall: 0.4444, fp: 0.0, dir: 1.0, dup: 0.0345 },
+];
+
+/** Điều hướng trong chân trang — cùng nguồn với thanh nav, thêm mục an toàn. */
+const FOOTER_NAV = [
+  ["Kiến trúc", "#architecture"],
+  ["Nhận thức", "#perception"],
+  ["Mô hình 3D", "#model3d"],
+  ["Bằng chứng", "#evidence"],
+  ["Cảnh báo giọng nói", "#voice"],
 ];
 
 const STATUS = [
@@ -469,6 +479,44 @@ export default function App() {
 
       </section>
 
+      {/* ==================== DẢI: MÔ HÌNH 3D ==================== */}
+      {/* Đặt ngay sau Nhận thức và trước Bằng chứng: mục trên vừa nói Tầng 1
+          xuất ra cái gì, mục dưới sẽ đưa số đo. Ở giữa là chỗ duy nhất hợp lý
+          để cho xem HÌNH DẠNG của những thứ đó trong không gian.
+
+          Nhúng bằng iframe chứ không import three.js vào bundle: three chỉ tải
+          khi người xem cuộn tới, ngữ cảnh WebGL nằm riêng nên không tranh chấp
+          với vòng vẽ canvas của hero, và trang chính vẫn chạy nguyên vẹn nếu
+          khối này hỏng. */}
+      <section id="model3d" className="relative isolate" style={{ background: "var(--band-black)" }}>
+        <div className={`${PAD} pt-[clamp(3.5rem,5.5vw,7rem)]`}>
+          <div data-reveal className={`font-mono ${MICRO} tracking-[0.18em] text-on-dark-mid`}>
+            MÔ HÌNH KHÁI NIỆM · KHÔNG PHẢI ĐẦU RA RUNTIME
+          </div>
+          <h2 data-reveal className={`mt-3 max-w-[22ch] ${H2} text-on-dark`}>
+            Hình học của vùng nguy hiểm
+          </h2>
+          <p data-reveal className="mt-6 max-w-[46ch] text-[clamp(1rem,1.22vw,1.85rem)] font-light leading-relaxed text-on-dark-mid">
+            Khối đặc là thế giới. Trong suốt là suy luận của máy.
+          </p>
+        </div>
+
+        <div className="mt-[clamp(2rem,3vw,3.5rem)]">
+          <iframe
+            src="/3d/corridor.html"
+            title="Mô hình 3D hành lang xe chủ — bật tắt từng lớp suy luận"
+            loading="lazy"
+            className="block h-[clamp(24rem,62vh,44rem)] w-full border-0"
+          />
+        </div>
+
+        <div className={`${PAD} pb-[clamp(3.5rem,5.5vw,7rem)] pt-[clamp(1.5rem,2.4vw,2.5rem)]`}>
+          <p data-reveal className={`font-mono ${MICRO} leading-relaxed text-on-dark-mid`}>
+            Dựng theo <code>training/Roadwatch 3D Models</code> · spec v1.0
+          </p>
+        </div>
+      </section>
+
       {/* ==================== DẢI: PHẦN CỨNG ==================== */}
       <MediaBand
         src="/evidence/jetson-orin.jpg"
@@ -565,11 +613,8 @@ export default function App() {
         <h3 data-reveal className={`mt-[clamp(3rem,5vw,6rem)] font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
           VÌ SAO BASELINE VẪN Ở LẠI
         </h3>
-        <p data-reveal className={`mt-4 max-w-[54ch] ${BODY}`}>
-          Cùng 72 khung, cùng ngưỡng, cùng CPU.
-        </p>
         <div data-reveal className="mt-6 overflow-x-auto">
-          <div className="min-w-[560px]">
+          <div className="min-w-[38rem]">
             <LatencyChart />
           </div>
         </div>
@@ -672,15 +717,69 @@ export default function App() {
         )}
       </section>
 
-      <footer className={`border-t border-border ${PAD} py-[clamp(2rem,2.6vw,3.5rem)]`}>
-        <div
-          className={`flex flex-col gap-3 font-mono ${MICRO} leading-relaxed text-text-low md:flex-row md:justify-between`}
-        >
+      <footer className={`border-t border-border ${PAD} pb-[clamp(2rem,2.6vw,3.5rem)] pt-[clamp(3rem,4vw,5rem)]`}>
+        {/* Câu ranh giới đứng riêng và đứng trước mọi thứ khác: đây là thông
+            tin duy nhất trong chân trang mà người đọc bắt buộc phải thấy. */}
+        <p className="max-w-[64ch] text-[clamp(0.95rem,1.05vw,1.3rem)] font-light leading-relaxed">
+          Chỉ hỗ trợ cảnh báo — không tự lái, không phanh, không đánh lái.{" "}
+          <span className="text-text-mid">
+            Bản thử nghiệm kỹ thuật, chưa được chứng nhận an toàn, không dùng
+            thay cho quan sát của người lái.
+          </span>
+        </p>
+
+        <div className={`mt-[clamp(2.5rem,4vw,4rem)] grid gap-x-[clamp(2rem,3.5vw,5rem)] gap-y-8 border-t border-border pt-8 font-mono ${MICRO} leading-relaxed sm:grid-cols-2 lg:grid-cols-4`}>
+          <div>
+            <div className="tracking-[0.14em] text-text-low">DỰ ÁN</div>
+            <div className="mt-3 text-foreground">RoadWatch Copilot</div>
+            <div className="mt-1 text-text-mid">Team P-162 NewbieS · AI20K Build Cohort 3</div>
+            <div className="mt-1 text-text-low">R0 · Technical PoC</div>
+          </div>
+
+          <div>
+            <div className="tracking-[0.14em] text-text-low">BỘ MODEL ĐANG CHẠY</div>
+            <ul className="mt-3 space-y-1 text-text-mid">
+              <li>yolo11n · vật thể</li>
+              <li>yolop_lane_detection_640 · làn</li>
+              <li>roadwatch_detector_v2 · biển báo</li>
+              <li>vi_VN-vais1000-medium · giọng nói</li>
+            </ul>
+          </div>
+
+          <div>
+            <div className="tracking-[0.14em] text-text-low">TRÊN TRANG NÀY</div>
+            <ul className="mt-3 space-y-1">
+              {FOOTER_NAV.map(([label, href]) => (
+                <li key={href}>
+                  <a href={href} className="text-text-mid no-underline transition-colors hover:text-signal">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <div className="tracking-[0.14em] text-text-low">NGUỒN</div>
+            <ul className="mt-3 space-y-1 text-text-mid">
+              <li>
+                <a href={REPO} target="_blank" rel="noreferrer"
+                  className="text-text-mid no-underline transition-colors hover:text-signal">
+                  Mã nguồn trên GitHub →
+                </a>
+              </li>
+              <li className="text-text-low">web_demo/configs · evaluation · reports</li>
+              <li className="text-text-low">training/layer1_pipeline_v2</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className={`mt-8 flex flex-col gap-2 border-t border-border pt-6 font-mono ${MICRO} text-text-low md:flex-row md:justify-between`}>
           <p>
-            Chỉ hỗ trợ cảnh báo — không tự lái, phanh hoặc đánh lái. Bản thử
-            nghiệm kỹ thuật, chưa được chứng nhận an toàn.
+            Số liệu trên trang lấy nguyên từ artifact trong repo, không làm tròn
+            cho đẹp. Bản dựng {__BUILD_DATE__}.
           </p>
-          <p className="shrink-0">RoadWatch Copilot · Team P-162 · AI20K Build Cohort 3</p>
+          <p className="shrink-0">Trang tĩnh, chạy được ngoại tuyến.</p>
         </div>
       </footer>
     </main>

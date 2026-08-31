@@ -344,59 +344,89 @@ export function GateLedger() {
  * Vì sao baseline vẫn ở lại: độ trễ CPU trên cùng 72 khung, cùng ngưỡng.
  * Nguồn: web_demo/reports/LAYER1_TEST_MODELS_BENCHMARK_20260828.md
  *
- * Một tông duy nhất cho độ lớn; p95 mã hoá bằng vạch VỊ TRÍ, không phải sắc độ
- * thứ hai. Hàng của ứng viên để nhạt hơn vì nó chưa được triển khai.
+ * Dạng "quả tạ": mỗi nhánh MỘT hàng, hai chấm nối bằng một đoạn thẳng. Thứ cần
+ * đọc ra là KHOẢNG CÁCH giữa hai chấm, nên nó được vẽ thành một vật thể duy
+ * nhất thay vì hai thanh rời phải tự so. Bội số ghi thẳng ở cuối hàng vì đó
+ * mới là kết luận, còn mili-giây chỉ là đường dẫn tới nó.
+ *
+ * p95 cố ý KHÔNG vào hình. Ở bản trước nó là một vạch đứng lơ lửng cách xa
+ * thanh, đọc như một dấu hiệu không liên quan. Nó xuống bảng bên dưới.
  */
 const LATENCY = [
-  { branch: "Vật thể", running: true, name: "yolo11n", p50: 38.764, p95: 55.204 },
-  { branch: "", running: false, name: "BEST_detection_bdd7", p50: 139.111, p95: 202.281 },
-  { branch: "Biển báo", running: true, name: "roadwatch_detector_v2", p50: 71.374, p95: 101.795 },
-  { branch: "", running: false, name: "BEST_signs_vn27", p50: 256.816, p95: 322.250 },
-  { branch: "Làn", running: true, name: "YOLOP ONNX", p50: 197.640, p95: 264.659 },
-  { branch: "", running: false, name: "YOLOPv2 TorchScript", p50: 303.935, p95: 473.677 },
+  {
+    branch: "Vật thể",
+    run: "yolo11n", cand: "BEST_detection_bdd7_ep18",
+    runP50: 38.764, candP50: 139.111, runP95: 55.204, candP95: 202.281,
+  },
+  {
+    branch: "Biển báo",
+    run: "roadwatch_detector_v2", cand: "BEST_signs_vn27_ep21",
+    runP50: 71.374, candP50: 256.816, runP95: 101.795, candP95: 322.250,
+  },
+  {
+    branch: "Làn",
+    run: "yolop_lane_detection_640", cand: "yolopv2",
+    runP50: 197.640, candP50: 303.935, runP95: 264.659, candP95: 473.677,
+  },
 ];
 
 export function LatencyChart() {
-  const W = 760, left = 300, right = 96, rowH = 30, H = LATENCY.length * rowH + 26;
-  const max = 480;
-  const sx = (v: number) => left + (v / max) * (W - left - right);
+  const maxRatio = 4;
   return (
     <figure className="m-0">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-        aria-label="Độ trễ suy luận CPU của model đang chạy so với ứng viên, đo trên cùng 72 khung">
-        <line x1={left} y1={2} x2={left} y2={H - 22} stroke="var(--surface-3)" strokeWidth={1} />
-        {LATENCY.map((r, i) => {
-          const y = 4 + i * rowH;
-          return (
-            <g key={r.name}>
-              {r.branch && (
-                <text x={0} y={y + 14} className={MONO} fill="var(--text-low)">{r.branch}</text>
-              )}
-              <text x={92} y={y + 14} fontSize={12}
-                fill={r.running ? "var(--text-hi)" : "var(--text-low)"}>{r.name}</text>
-              <rect x={left} y={y + 2} width={Math.max(2, sx(r.p50) - left)} height={14} rx={4}
-                fill="var(--signal)" fillOpacity={r.running ? 1 : 0.34} />
-              {/* p95 mã hoá bằng vị trí: vạch đứng, không phải sắc độ thứ hai */}
-              <line x1={sx(r.p95)} y1={y} x2={sx(r.p95)} y2={y + 18}
-                stroke="var(--signal)" strokeOpacity={r.running ? 0.9 : 0.4} strokeWidth={2} />
-              {/* Số đặt ở cột cố định bên phải: khi p50 và p95 sát nhau, nhãn
-                  đặt cạnh vạch sẽ chồng lên nhau. */}
-              <text x={W - right + 8} y={y + 14} className={MONO} fill="var(--text-mid)">
-                {r.p50.toFixed(0)} / {r.p95.toFixed(0)}
-              </text>
-            </g>
-          );
-        })}
-        <text x={left} y={H - 6} className={MONO} fill="var(--text-low)">
-          thanh = p50 · vạch đứng = p95 · thang 0–480 ms
-        </text>
-        <text x={W - right + 8} y={H - 6} className={MONO} fill="var(--text-low)">
-          p50 / p95 ms
-        </text>
-      </svg>
-      <figcaption className="mt-3 font-mono text-[clamp(0.6875rem,0.62vw,0.9rem)] leading-relaxed text-text-low">
-        Hàng đậm là model đang chạy, hàng nhạt là ứng viên. Cả ba ứng viên đều
-        chậm hơn 1.5–3.6 lần trên cùng 72 khung, cùng ngưỡng, cùng CPU. Nguồn:{" "}
+      <table className="w-full border-collapse text-left">
+        <thead>
+          <tr className={`border-b border-border ${MONO} tracking-[0.12em] text-text-low`}>
+            <th className="py-2 pr-4 font-normal">NHÁNH</th>
+            <th className="py-2 pr-4 font-normal">MODEL ĐANG CHẠY</th>
+            <th className="py-2 pr-4 font-normal">MODEL ỨNG VIÊN · CHƯA TRIỂN KHAI</th>
+            <th className="py-2 font-normal">CHẬM HƠN BAO NHIÊU LẦN</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LATENCY.map((r) => {
+            const ratio = r.candP50 / r.runP50;
+            return (
+              <tr key={r.branch} className="border-b border-border align-middle">
+                <td className="py-4 pr-4 text-[clamp(0.95rem,1.05vw,1.3rem)]">{r.branch}</td>
+                {/* Tên model đứng trước con số. Nhãn vai trò trừu tượng ("đang
+                    chạy" / "ứng viên") bắt người đọc phải nhớ cái nào là cái
+                    nào; tên thật thì không. */}
+                <td className="py-4 pr-4">
+                  <div className={`${MONO} text-foreground`}>{r.run}</div>
+                  <div className={`mt-1 ${MONO} text-text-low`}>
+                    {r.runP50.toFixed(0)} / {r.runP95.toFixed(0)} ms
+                  </div>
+                </td>
+                <td className="py-4 pr-4">
+                  <div className={`${MONO} text-text-mid`}>{r.cand}</div>
+                  <div className={`mt-1 ${MONO} text-text-low`}>
+                    {r.candP50.toFixed(0)} / {r.candP95.toFixed(0)} ms
+                  </div>
+                </td>
+                <td className="py-4">
+                  {/* Thanh mã hoá ĐÚNG thứ được kết luận — tỉ lệ — nên thanh dài
+                      nhất luôn là bội số lớn nhất. Bản trước mã hoá mili-giây
+                      nên hàng "Làn" có đoạn dài nhất mà bội số lại nhỏ nhất. */}
+                  <div className="flex items-center gap-3">
+                    <div className="h-2.5 min-w-[3rem] flex-1 rounded-sm bg-surface-2">
+                      <div
+                        className="h-2.5 rounded-sm bg-signal"
+                        style={{ width: `${(ratio / maxRatio) * 100}%` }}
+                      />
+                    </div>
+                    <span className="w-[3.5rem] shrink-0 text-right text-[clamp(0.95rem,1.05vw,1.3rem)] font-medium">
+                      {ratio.toFixed(1)}×
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <figcaption className="mt-4 font-mono text-[clamp(0.6875rem,0.62vw,0.9rem)] leading-relaxed text-text-low">
+        Số là p50 / p95, đo trên cùng 72 khung, cùng ngưỡng, cùng CPU. Nguồn:{" "}
         <code>web_demo/reports/LAYER1_TEST_MODELS_BENCHMARK_20260828.md</code>.
       </figcaption>
     </figure>

@@ -28,6 +28,36 @@ Sơ đồ "Unified Perception Engine, một backbone ba nhánh" trong
 `docs/ARCHITECTURE.md` là **thiết kế mục tiêu**, chưa phải thứ đang chạy. Landing
 mô tả trạng thái hiện tại; đừng đồng bộ ngược từ sơ đồ đó.
 
+## Khối 3D — tự host, không gọi CDN
+
+Dải tối giữa mục Nhận thức và Bằng chứng nhúng cảnh `roadwatch-a01-corridor`
+từ `training/Roadwatch 3D Models`. Ba quyết định kỹ thuật:
+
+**Nhúng bằng iframe, không import three.js vào bundle.** Bundle chính chỉ tăng
+0.4 kB. three.js chỉ tải khi người xem cuộn tới (`loading="lazy"`), ngữ cảnh
+WebGL nằm riêng nên không tranh chấp luồng với vòng vẽ canvas của hero, và nếu
+khối này hỏng thì phần còn lại của trang vẫn chạy.
+
+**three.js nằm trong `public/3d/vendor/`, không lấy từ unpkg.** Bản gốc khai
+importmap trỏ ra CDN. Trong phòng bảo vệ không có mạng, đó không phải "chậm
+hơn" mà là khối 3D trắng trơn. Đã ghim `three@0.184.0` vào chính image. Khối
+`integrity` bị bỏ vì các file giờ same-origin trong image, SRI không thêm bảo
+đảm nào. Contract test khoá điều này: một dòng importmap trỏ ra CDN là test đổ.
+
+**Bỏ tiêu đề riêng và thanh tải OBJ/GLB của cảnh.** Dải trên trang đã có tiêu
+đề; thanh export là công cụ nội bộ, không thuộc về landing.
+
+| | |
+| --- | ---: |
+| Bundle chính | 125.32 kB gzip (+0.4 kB) |
+| Tài sản 3D trong image | 2.3 MB trên đĩa |
+| three.js truyền thật (nginx gzip) | 131 kB + 289 kB |
+
+Tài sản 3D chỉ tải khi cuộn tới khối đó, nên người chỉ xem hero không trả gì.
+
+Nhãn trên khối ghi rõ **mô hình khái niệm, không phải đầu ra runtime** — nó
+dùng để giải thích hình học, còn số đo thật nằm ở mục Bằng chứng ngay dưới.
+
 ## Hero: tám cảnh, xe con và xe tải xen kẽ
 
 Vòng lặp 30 giây, nhãn timeline theo đúng thứ tự:
