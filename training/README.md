@@ -11,6 +11,11 @@ Thư mục này chứa toàn bộ quy trình xử lý dữ liệu và huấn luy
 - Mỗi bài toán hoặc kiến trúc mô hình phải được đặt trong một thư mục con riêng biệt.
 - **Mỗi thư mục con PHẢI CÓ `Dockerfile` và `requirements.txt` riêng**, chỉ chứa đúng những thư viện cần thiết cho môi trường đó.
 
+Ngoại lệ cho artifact không dùng Python: `training/landing/` là frontend tĩnh
+được đặt tại đây theo yêu cầu phân phối của dự án. Module này có `Dockerfile`
+riêng và khóa dependency bằng `package-lock.json`; không tạo `requirements.txt`
+rỗng vì không có Python runtime.
+
 **Ví dụ cấu trúc chuẩn:**
 ```text
 training/
@@ -23,6 +28,19 @@ training/
 │   ├── requirements.txt       <-- (opencv, dlib...)
 │   └── train.py
 ```
+
+## 🌐 Landing độc lập
+
+Landing RoadWatch có thể build và gửi riêng, không cần khởi động backend hay
+các module training:
+
+```bash
+cd training/landing
+docker compose up --build -d
+```
+
+Mở <http://localhost:8080>. Hướng dẫn đóng image thành file `.tar`, đổi port và
+cấu hình URL dashboard nằm trong [`landing/README.md`](landing/README.md).
 
 ## 🗄️ Quản lý Dữ liệu (Dataset)
 Vì dataset chứa hàng ngàn hình ảnh có dung lượng rất lớn, chúng ta **tuyệt đối không push** lên GitHub.

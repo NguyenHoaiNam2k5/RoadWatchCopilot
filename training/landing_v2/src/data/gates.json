@@ -1,0 +1,56 @@
+{
+  "source": "web_demo/evaluation",
+  "gates": {
+    "rw05_quality_gate_current.json": {
+      "sha256": "f1b76094cd965887e1f6ab862895ff74d096e645759ef39e4f3c4a4b5e5a3623",
+      "task_id": "RW-05",
+      "status": "fail",
+      "generated_at": "2026-08-21T17:07:23.905804+00:00",
+      "maneuver_recall": 0.4444,
+      "maneuver_ground_truth_events": 18,
+      "maneuver_matched_events": 8,
+      "direction_accuracy": 1.0,
+      "duplicate_event_rate": 0.0345,
+      "false_critical_per_minute": 0.0,
+      "measured_seconds": 388.0
+    },
+    "rw06_quality_gate_v2.json": {
+      "sha256": "2773b9949b7d0856e946d3d0492b11296eecf9ea34313616c34d95cde453cbb6",
+      "task_id": "RW-06",
+      "status": "pass",
+      "generated_at": "2026-08-21T17:07:23.667527+00:00",
+      "relative_event_recall": 1.0,
+      "false_events_per_minute": 0.9278,
+      "measured_seconds": 388.0
+    },
+    "rw07_calibration_gate.json": {
+      "sha256": "54fc8cfc550ad16ca9b51cb5dfda760a4b0733c9f76f2164f63697f38ad02c7e",
+      "task_id": "RW-07",
+      "status": "blocked",
+      "generated_at": "2026-08-21T16:33:27.907492+00:00",
+      "metric_ttc_alerting_allowed": false
+    },
+    "rw10_lane_review_gate_v2.json": {
+      "sha256": "b683e5fbbab95f063d0b711b223b6d56ff2b466ce30bf9fee45de27b2c8ae61f",
+      "task_id": "RW-10",
+      "status": "in_progress_pending_verification",
+      "generated_at": "2026-08-27T13:08:57.336109+00:00",
+      "training_blocked": true
+    },
+    "rw11_quality_gate.json": {
+      "sha256": "7db8c19938d1a2bca4bc2ad617cac16161b13412e2030d4c562c5720091e6a38",
+      "task_id": "RW-11",
+      "status": "pass",
+      "generated_at": "2026-08-22T08:28:23.414862+00:00",
+      "permutations_evaluated": 120,
+      "unique_output_signatures": 1
+    },
+    "rw12_quality_gate.json": {
+      "sha256": "7a4ca7673b8ff2957e42ffe3daceac185409bf0ebdddb0c3c7f4277301e1dcf8",
+      "task_id": "RW-12",
+      "status": "software_pass_human_cabin_gate_pending",
+      "generated_at": "2026-08-22T09:00:21.711371+00:00",
+      "human_gate": "Vietnamese intelligibility and cabin volume remain pending"
+    }
+  }
+}
