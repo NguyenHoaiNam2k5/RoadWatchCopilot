@@ -1,0 +1,900 @@
+{"frame": 0, "pixel_pct": {"background": 85.75, "drivable_direct": 4.31, "drivable_alternative": 7.16, "lane_marking": 2.78}}
+{"frame": 1, "pixel_pct": {"background": 85.66, "drivable_direct": 4.32, "drivable_alternative": 7.05, "lane_marking": 2.96}}
+{"frame": 2, "pixel_pct": {"background": 85.62, "drivable_direct": 4.58, "drivable_alternative": 6.72, "lane_marking": 3.07}}
+{"frame": 3, "pixel_pct": {"background": 85.8, "drivable_direct": 4.44, "drivable_alternative": 6.86, "lane_marking": 2.91}}
+{"frame": 4, "pixel_pct": {"background": 85.41, "drivable_direct": 4.36, "drivable_alternative": 7.11, "lane_marking": 3.12}}
+{"frame": 5, "pixel_pct": {"background": 85.57, "drivable_direct": 4.38, "drivable_alternative": 7.11, "lane_marking": 2.94}}
+{"frame": 6, "pixel_pct": {"background": 85.7, "drivable_direct": 4.49, "drivable_alternative": 6.97, "lane_marking": 2.84}}
+{"frame": 7, "pixel_pct": {"background": 85.51, "drivable_direct": 4.63, "drivable_alternative": 7.02, "lane_marking": 2.84}}
+{"frame": 8, "pixel_pct": {"background": 85.34, "drivable_direct": 4.55, "drivable_alternative": 7.26, "lane_marking": 2.85}}
+{"frame": 9, "pixel_pct": {"background": 85.41, "drivable_direct": 4.69, "drivable_alternative": 7.17, "lane_marking": 2.72}}
+{"frame": 10, "pixel_pct": {"background": 85.35, "drivable_direct": 4.33, "drivable_alternative": 7.35, "lane_marking": 2.97}}
+{"frame": 11, "pixel_pct": {"background": 85.37, "drivable_direct": 4.35, "drivable_alternative": 7.43, "lane_marking": 2.84}}
+{"frame": 12, "pixel_pct": {"background": 85.34, "drivable_direct": 4.32, "drivable_alternative": 7.37, "lane_marking": 2.96}}
+{"frame": 13, "pixel_pct": {"background": 85.34, "drivable_direct": 4.44, "drivable_alternative": 7.41, "lane_marking": 2.8}}
+{"frame": 14, "pixel_pct": {"background": 85.18, "drivable_direct": 4.33, "drivable_alternative": 7.48, "lane_marking": 3.01}}
+{"frame": 15, "pixel_pct": {"background": 85.21, "drivable_direct": 4.42, "drivable_alternative": 7.33, "lane_marking": 3.04}}
+{"frame": 16, "pixel_pct": {"background": 85.22, "drivable_direct": 5.31, "drivable_alternative": 6.47, "lane_marking": 3.0}}
+{"frame": 17, "pixel_pct": {"background": 85.03, "drivable_direct": 4.51, "drivable_alternative": 7.34, "lane_marking": 3.12}}
+{"frame": 18, "pixel_pct": {"background": 85.07, "drivable_direct": 4.46, "drivable_alternative": 7.26, "lane_marking": 3.21}}
+{"frame": 19, "pixel_pct": {"background": 85.09, "drivable_direct": 4.48, "drivable_alternative": 7.15, "lane_marking": 3.27}}
+{"frame": 20, "pixel_pct": {"background": 85.02, "drivable_direct": 4.85, "drivable_alternative": 6.56, "lane_marking": 3.57}}
+{"frame": 21, "pixel_pct": {"background": 84.95, "drivable_direct": 4.26, "drivable_alternative": 7.3, "lane_marking": 3.49}}
+{"frame": 22, "pixel_pct": {"background": 84.92, "drivable_direct": 4.13, "drivable_alternative": 7.45, "lane_marking": 3.5}}
+{"frame": 23, "pixel_pct": {"background": 85.11, "drivable_direct": 5.08, "drivable_alternative": 6.53, "lane_marking": 3.28}}
+{"frame": 24, "pixel_pct": {"background": 85.05, "drivable_direct": 6.29, "drivable_alternative": 5.42, "lane_marking": 3.24}}
+{"frame": 25, "pixel_pct": {"background": 84.98, "drivable_direct": 6.37, "drivable_alternative": 5.43, "lane_marking": 3.22}}
+{"frame": 26, "pixel_pct": {"background": 84.91, "drivable_direct": 5.77, "drivable_alternative": 6.02, "lane_marking": 3.3}}
+{"frame": 27, "pixel_pct": {"background": 84.83, "drivable_direct": 6.13, "drivable_alternative": 5.63, "lane_marking": 3.42}}
+{"frame": 28, "pixel_pct": {"background": 84.95, "drivable_direct": 4.9, "drivable_alternative": 6.86, "lane_marking": 3.29}}
+{"frame": 29, "pixel_pct": {"background": 84.8, "drivable_direct": 5.42, "drivable_alternative": 6.43, "lane_marking": 3.35}}
+{"frame": 30, "pixel_pct": {"background": 84.71, "drivable_direct": 6.37, "drivable_alternative": 5.56, "lane_marking": 3.36}}
+{"frame": 31, "pixel_pct": {"background": 84.73, "drivable_direct": 6.28, "drivable_alternative": 5.78, "lane_marking": 3.21}}
+{"frame": 32, "pixel_pct": {"background": 84.69, "drivable_direct": 6.89, "drivable_alternative": 5.24, "lane_marking": 3.18}}
+{"frame": 33, "pixel_pct": {"background": 84.8, "drivable_direct": 8.29, "drivable_alternative": 4.0, "lane_marking": 2.91}}
+{"frame": 34, "pixel_pct": {"background": 84.68, "drivable_direct": 7.64, "drivable_alternative": 4.62, "lane_marking": 3.06}}
+{"frame": 35, "pixel_pct": {"background": 84.71, "drivable_direct": 9.59, "drivable_alternative": 3.06, "lane_marking": 2.63}}
+{"frame": 36, "pixel_pct": {"background": 84.77, "drivable_direct": 8.18, "drivable_alternative": 4.1, "lane_marking": 2.95}}
+{"frame": 37, "pixel_pct": {"background": 84.8, "drivable_direct": 10.5, "drivable_alternative": 1.96, "lane_marking": 2.74}}
+{"frame": 38, "pixel_pct": {"background": 84.62, "drivable_direct": 6.5, "drivable_alternative": 5.79, "lane_marking": 3.09}}
+{"frame": 39, "pixel_pct": {"background": 84.54, "drivable_direct": 6.17, "drivable_alternative": 6.16, "lane_marking": 3.13}}
+{"frame": 40, "pixel_pct": {"background": 84.53, "drivable_direct": 9.54, "drivable_alternative": 3.13, "lane_marking": 2.8}}
+{"frame": 41, "pixel_pct": {"background": 84.58, "drivable_direct": 9.18, "drivable_alternative": 3.27, "lane_marking": 2.98}}
+{"frame": 42, "pixel_pct": {"background": 84.48, "drivable_direct": 9.31, "drivable_alternative": 3.09, "lane_marking": 3.12}}
+{"frame": 43, "pixel_pct": {"background": 84.44, "drivable_direct": 9.16, "drivable_alternative": 3.5, "lane_marking": 2.89}}
+{"frame": 44, "pixel_pct": {"background": 84.46, "drivable_direct": 9.63, "drivable_alternative": 2.96, "lane_marking": 2.95}}
+{"frame": 45, "pixel_pct": {"background": 84.57, "drivable_direct": 7.78, "drivable_alternative": 4.67, "lane_marking": 2.98}}
+{"frame": 46, "pixel_pct": {"background": 84.36, "drivable_direct": 5.33, "drivable_alternative": 6.87, "lane_marking": 3.44}}
+{"frame": 47, "pixel_pct": {"background": 84.42, "drivable_direct": 6.57, "drivable_alternative": 5.84, "lane_marking": 3.17}}
+{"frame": 48, "pixel_pct": {"background": 84.38, "drivable_direct": 6.66, "drivable_alternative": 5.86, "lane_marking": 3.11}}
+{"frame": 49, "pixel_pct": {"background": 84.35, "drivable_direct": 5.76, "drivable_alternative": 6.41, "lane_marking": 3.48}}
+{"frame": 50, "pixel_pct": {"background": 84.29, "drivable_direct": 6.62, "drivable_alternative": 5.48, "lane_marking": 3.61}}
+{"frame": 51, "pixel_pct": {"background": 84.14, "drivable_direct": 6.46, "drivable_alternative": 6.0, "lane_marking": 3.4}}
+{"frame": 52, "pixel_pct": {"background": 84.17, "drivable_direct": 6.6, "drivable_alternative": 5.82, "lane_marking": 3.42}}
+{"frame": 53, "pixel_pct": {"background": 84.15, "drivable_direct": 5.28, "drivable_alternative": 7.04, "lane_marking": 3.54}}
+{"frame": 54, "pixel_pct": {"background": 84.11, "drivable_direct": 4.66, "drivable_alternative": 7.66, "lane_marking": 3.56}}
+{"frame": 55, "pixel_pct": {"background": 84.21, "drivable_direct": 6.68, "drivable_alternative": 5.75, "lane_marking": 3.36}}
+{"frame": 56, "pixel_pct": {"background": 84.12, "drivable_direct": 5.03, "drivable_alternative": 7.62, "lane_marking": 3.23}}
+{"frame": 57, "pixel_pct": {"background": 84.13, "drivable_direct": 6.02, "drivable_alternative": 6.29, "lane_marking": 3.56}}
+{"frame": 58, "pixel_pct": {"background": 84.03, "drivable_direct": 4.74, "drivable_alternative": 7.69, "lane_marking": 3.54}}
+{"frame": 59, "pixel_pct": {"background": 84.09, "drivable_direct": 4.92, "drivable_alternative": 7.47, "lane_marking": 3.52}}
+{"frame": 60, "pixel_pct": {"background": 83.94, "drivable_direct": 6.14, "drivable_alternative": 6.55, "lane_marking": 3.37}}
+{"frame": 61, "pixel_pct": {"background": 84.02, "drivable_direct": 4.79, "drivable_alternative": 8.0, "lane_marking": 3.19}}
+{"frame": 62, "pixel_pct": {"background": 83.97, "drivable_direct": 4.89, "drivable_alternative": 7.78, "lane_marking": 3.36}}
+{"frame": 63, "pixel_pct": {"background": 84.1, "drivable_direct": 5.29, "drivable_alternative": 7.4, "lane_marking": 3.2}}
+{"frame": 64, "pixel_pct": {"background": 84.04, "drivable_direct": 6.07, "drivable_alternative": 6.82, "lane_marking": 3.07}}
+{"frame": 65, "pixel_pct": {"background": 83.77, "drivable_direct": 5.61, "drivable_alternative": 7.54, "lane_marking": 3.08}}
+{"frame": 66, "pixel_pct": {"background": 83.77, "drivable_direct": 7.31, "drivable_alternative": 5.75, "lane_marking": 3.17}}
+{"frame": 67, "pixel_pct": {"background": 83.65, "drivable_direct": 5.85, "drivable_alternative": 7.43, "lane_marking": 3.07}}
+{"frame": 68, "pixel_pct": {"background": 83.68, "drivable_direct": 5.78, "drivable_alternative": 7.64, "lane_marking": 2.91}}
+{"frame": 69, "pixel_pct": {"background": 83.79, "drivable_direct": 4.46, "drivable_alternative": 8.58, "lane_marking": 3.17}}
+{"frame": 70, "pixel_pct": {"background": 83.57, "drivable_direct": 4.82, "drivable_alternative": 8.36, "lane_marking": 3.25}}
+{"frame": 71, "pixel_pct": {"background": 83.96, "drivable_direct": 4.74, "drivable_alternative": 8.24, "lane_marking": 3.06}}
+{"frame": 72, "pixel_pct": {"background": 83.67, "drivable_direct": 5.19, "drivable_alternative": 8.2, "lane_marking": 2.94}}
+{"frame": 73, "pixel_pct": {"background": 83.58, "drivable_direct": 5.39, "drivable_alternative": 7.93, "lane_marking": 3.09}}
+{"frame": 74, "pixel_pct": {"background": 83.8, "drivable_direct": 4.68, "drivable_alternative": 8.41, "lane_marking": 3.11}}
+{"frame": 75, "pixel_pct": {"background": 83.64, "drivable_direct": 4.67, "drivable_alternative": 8.69, "lane_marking": 3.01}}
+{"frame": 76, "pixel_pct": {"background": 83.62, "drivable_direct": 5.59, "drivable_alternative": 7.8, "lane_marking": 2.99}}
+{"frame": 77, "pixel_pct": {"background": 83.53, "drivable_direct": 5.08, "drivable_alternative": 8.1, "lane_marking": 3.29}}
+{"frame": 78, "pixel_pct": {"background": 83.33, "drivable_direct": 4.54, "drivable_alternative": 8.9, "lane_marking": 3.23}}
+{"frame": 79, "pixel_pct": {"background": 83.53, "drivable_direct": 4.58, "drivable_alternative": 8.51, "lane_marking": 3.38}}
+{"frame": 80, "pixel_pct": {"background": 83.68, "drivable_direct": 4.66, "drivable_alternative": 8.43, "lane_marking": 3.23}}
+{"frame": 81, "pixel_pct": {"background": 83.74, "drivable_direct": 4.34, "drivable_alternative": 8.59, "lane_marking": 3.33}}
+{"frame": 82, "pixel_pct": {"background": 84.12, "drivable_direct": 4.23, "drivable_alternative": 8.28, "lane_marking": 3.38}}
+{"frame": 83, "pixel_pct": {"background": 84.11, "drivable_direct": 4.34, "drivable_alternative": 8.05, "lane_marking": 3.5}}
+{"frame": 84, "pixel_pct": {"background": 84.73, "drivable_direct": 4.13, "drivable_alternative": 7.92, "lane_marking": 3.22}}
+{"frame": 85, "pixel_pct": {"background": 84.83, "drivable_direct": 4.03, "drivable_alternative": 7.78, "lane_marking": 3.36}}
+{"frame": 86, "pixel_pct": {"background": 84.89, "drivable_direct": 4.32, "drivable_alternative": 7.49, "lane_marking": 3.31}}
+{"frame": 87, "pixel_pct": {"background": 84.99, "drivable_direct": 4.18, "drivable_alternative": 7.58, "lane_marking": 3.24}}
+{"frame": 88, "pixel_pct": {"background": 85.34, "drivable_direct": 4.12, "drivable_alternative": 7.3, "lane_marking": 3.24}}
+{"frame": 89, "pixel_pct": {"background": 85.48, "drivable_direct": 4.13, "drivable_alternative": 7.1, "lane_marking": 3.29}}
+{"frame": 90, "pixel_pct": {"background": 85.69, "drivable_direct": 4.15, "drivable_alternative": 6.89, "lane_marking": 3.27}}
+{"frame": 91, "pixel_pct": {"background": 86.09, "drivable_direct": 4.05, "drivable_alternative": 6.82, "lane_marking": 3.04}}
+{"frame": 92, "pixel_pct": {"background": 86.37, "drivable_direct": 4.18, "drivable_alternative": 6.47, "lane_marking": 2.98}}
+{"frame": 93, "pixel_pct": {"background": 86.3, "drivable_direct": 4.23, "drivable_alternative": 6.38, "lane_marking": 3.09}}
+{"frame": 94, "pixel_pct": {"background": 86.56, "drivable_direct": 4.25, "drivable_alternative": 6.11, "lane_marking": 3.08}}
+{"frame": 95, "pixel_pct": {"background": 86.56, "drivable_direct": 4.08, "drivable_alternative": 6.13, "lane_marking": 3.23}}
+{"frame": 96, "pixel_pct": {"background": 86.95, "drivable_direct": 4.01, "drivable_alternative": 5.96, "lane_marking": 3.08}}
+{"frame": 97, "pixel_pct": {"background": 87.1, "drivable_direct": 3.93, "drivable_alternative": 5.74, "lane_marking": 3.24}}
+{"frame": 98, "pixel_pct": {"background": 87.18, "drivable_direct": 3.92, "drivable_alternative": 5.8, "lane_marking": 3.11}}
+{"frame": 99, "pixel_pct": {"background": 87.36, "drivable_direct": 4.0, "drivable_alternative": 5.52, "lane_marking": 3.12}}
+{"frame": 100, "pixel_pct": {"background": 86.97, "drivable_direct": 4.98, "drivable_alternative": 5.11, "lane_marking": 2.93}}
+{"frame": 101, "pixel_pct": {"background": 87.52, "drivable_direct": 4.09, "drivable_alternative": 5.25, "lane_marking": 3.13}}
+{"frame": 102, "pixel_pct": {"background": 87.49, "drivable_direct": 4.05, "drivable_alternative": 5.27, "lane_marking": 3.19}}
+{"frame": 103, "pixel_pct": {"background": 87.77, "drivable_direct": 3.91, "drivable_alternative": 5.16, "lane_marking": 3.15}}
+{"frame": 104, "pixel_pct": {"background": 87.98, "drivable_direct": 3.61, "drivable_alternative": 5.2, "lane_marking": 3.21}}
+{"frame": 105, "pixel_pct": {"background": 87.73, "drivable_direct": 3.77, "drivable_alternative": 5.41, "lane_marking": 3.09}}
+{"frame": 106, "pixel_pct": {"background": 88.1, "drivable_direct": 3.74, "drivable_alternative": 5.18, "lane_marking": 2.99}}
+{"frame": 107, "pixel_pct": {"background": 88.38, "drivable_direct": 3.64, "drivable_alternative": 5.0, "lane_marking": 2.98}}
+{"frame": 108, "pixel_pct": {"background": 88.58, "drivable_direct": 3.75, "drivable_alternative": 4.77, "lane_marking": 2.9}}
+{"frame": 109, "pixel_pct": {"background": 88.55, "drivable_direct": 3.75, "drivable_alternative": 4.72, "lane_marking": 2.99}}
+{"frame": 110, "pixel_pct": {"background": 88.68, "drivable_direct": 3.71, "drivable_alternative": 4.71, "lane_marking": 2.89}}
+{"frame": 111, "pixel_pct": {"background": 88.66, "drivable_direct": 3.72, "drivable_alternative": 4.7, "lane_marking": 2.92}}
+{"frame": 112, "pixel_pct": {"background": 88.77, "drivable_direct": 3.8, "drivable_alternative": 4.54, "lane_marking": 2.89}}
+{"frame": 113, "pixel_pct": {"background": 88.8, "drivable_direct": 3.73, "drivable_alternative": 4.49, "lane_marking": 2.98}}
+{"frame": 114, "pixel_pct": {"background": 88.79, "drivable_direct": 3.68, "drivable_alternative": 4.47, "lane_marking": 3.05}}
+{"frame": 115, "pixel_pct": {"background": 89.18, "drivable_direct": 3.75, "drivable_alternative": 4.12, "lane_marking": 2.95}}
+{"frame": 116, "pixel_pct": {"background": 89.25, "drivable_direct": 3.66, "drivable_alternative": 4.04, "lane_marking": 3.05}}
+{"frame": 117, "pixel_pct": {"background": 89.5, "drivable_direct": 3.7, "drivable_alternative": 3.83, "lane_marking": 2.98}}
+{"frame": 118, "pixel_pct": {"background": 89.49, "drivable_direct": 3.65, "drivable_alternative": 3.93, "lane_marking": 2.93}}
+{"frame": 119, "pixel_pct": {"background": 89.66, "drivable_direct": 3.57, "drivable_alternative": 3.7, "lane_marking": 3.06}}
+{"frame": 120, "pixel_pct": {"background": 89.84, "drivable_direct": 3.54, "drivable_alternative": 3.67, "lane_marking": 2.95}}
+{"frame": 121, "pixel_pct": {"background": 90.19, "drivable_direct": 3.55, "drivable_alternative": 3.28, "lane_marking": 2.98}}
+{"frame": 122, "pixel_pct": {"background": 90.26, "drivable_direct": 3.59, "drivable_alternative": 3.22, "lane_marking": 2.93}}
+{"frame": 123, "pixel_pct": {"background": 90.46, "drivable_direct": 3.63, "drivable_alternative": 3.09, "lane_marking": 2.82}}
+{"frame": 124, "pixel_pct": {"background": 90.6, "drivable_direct": 3.62, "drivable_alternative": 3.01, "lane_marking": 2.76}}
+{"frame": 125, "pixel_pct": {"background": 90.66, "drivable_direct": 3.67, "drivable_alternative": 2.88, "lane_marking": 2.79}}
+{"frame": 126, "pixel_pct": {"background": 90.65, "drivable_direct": 3.69, "drivable_alternative": 2.82, "lane_marking": 2.84}}
+{"frame": 127, "pixel_pct": {"background": 90.69, "drivable_direct": 3.78, "drivable_alternative": 2.8, "lane_marking": 2.73}}
+{"frame": 128, "pixel_pct": {"background": 90.88, "drivable_direct": 3.78, "drivable_alternative": 2.67, "lane_marking": 2.67}}
+{"frame": 129, "pixel_pct": {"background": 91.25, "drivable_direct": 3.66, "drivable_alternative": 2.64, "lane_marking": 2.45}}
+{"frame": 130, "pixel_pct": {"background": 91.17, "drivable_direct": 3.74, "drivable_alternative": 2.63, "lane_marking": 2.45}}
+{"frame": 131, "pixel_pct": {"background": 91.54, "drivable_direct": 3.72, "drivable_alternative": 2.37, "lane_marking": 2.37}}
+{"frame": 132, "pixel_pct": {"background": 91.94, "drivable_direct": 3.68, "drivable_alternative": 2.35, "lane_marking": 2.02}}
+{"frame": 133, "pixel_pct": {"background": 91.89, "drivable_direct": 3.72, "drivable_alternative": 2.25, "lane_marking": 2.14}}
+{"frame": 134, "pixel_pct": {"background": 92.23, "drivable_direct": 3.72, "drivable_alternative": 2.16, "lane_marking": 1.89}}
+{"frame": 135, "pixel_pct": {"background": 92.2, "drivable_direct": 3.75, "drivable_alternative": 2.1, "lane_marking": 1.95}}
+{"frame": 136, "pixel_pct": {"background": 92.15, "drivable_direct": 3.78, "drivable_alternative": 2.07, "lane_marking": 2.01}}
+{"frame": 137, "pixel_pct": {"background": 93.02, "drivable_direct": 3.41, "drivable_alternative": 1.78, "lane_marking": 1.8}}
+{"frame": 138, "pixel_pct": {"background": 93.3, "drivable_direct": 3.17, "drivable_alternative": 1.69, "lane_marking": 1.84}}
+{"frame": 139, "pixel_pct": {"background": 92.85, "drivable_direct": 3.65, "drivable_alternative": 1.72, "lane_marking": 1.78}}
+{"frame": 140, "pixel_pct": {"background": 93.18, "drivable_direct": 3.51, "drivable_alternative": 1.56, "lane_marking": 1.75}}
+{"frame": 141, "pixel_pct": {"background": 93.36, "drivable_direct": 3.49, "drivable_alternative": 1.44, "lane_marking": 1.71}}
+{"frame": 142, "pixel_pct": {"background": 93.51, "drivable_direct": 3.74, "drivable_alternative": 0.99, "lane_marking": 1.76}}
+{"frame": 143, "pixel_pct": {"background": 93.59, "drivable_direct": 3.56, "drivable_alternative": 1.22, "lane_marking": 1.62}}
+{"frame": 144, "pixel_pct": {"background": 94.39, "drivable_direct": 3.62, "drivable_alternative": 0.47, "lane_marking": 1.52}}
+{"frame": 145, "pixel_pct": {"background": 94.11, "drivable_direct": 3.6, "drivable_alternative": 0.71, "lane_marking": 1.58}}
+{"frame": 146, "pixel_pct": {"background": 94.36, "drivable_direct": 3.49, "drivable_alternative": 0.41, "lane_marking": 1.75}}
+{"frame": 147, "pixel_pct": {"background": 94.61, "drivable_direct": 3.48, "drivable_alternative": 0.32, "lane_marking": 1.59}}
+{"frame": 148, "pixel_pct": {"background": 95.22, "drivable_direct": 3.24, "drivable_alternative": 0.13, "lane_marking": 1.41}}
+{"frame": 149, "pixel_pct": {"background": 95.08, "drivable_direct": 3.36, "drivable_alternative": 0.11, "lane_marking": 1.45}}
+{"frame": 150, "pixel_pct": {"background": 94.77, "drivable_direct": 3.77, "drivable_alternative": 0.07, "lane_marking": 1.39}}
+{"frame": 151, "pixel_pct": {"background": 94.74, "drivable_direct": 3.84, "drivable_alternative": 0.03, "lane_marking": 1.39}}
+{"frame": 152, "pixel_pct": {"background": 94.65, "drivable_direct": 3.89, "drivable_alternative": 0.03, "lane_marking": 1.43}}
+{"frame": 153, "pixel_pct": {"background": 94.7, "drivable_direct": 3.84, "drivable_alternative": 0.04, "lane_marking": 1.42}}
+{"frame": 154, "pixel_pct": {"background": 94.76, "drivable_direct": 3.87, "drivable_alternative": 0.0, "lane_marking": 1.37}}
+{"frame": 155, "pixel_pct": {"background": 94.6, "drivable_direct": 3.94, "lane_marking": 1.47}}
+{"frame": 156, "pixel_pct": {"background": 94.66, "drivable_direct": 3.9, "lane_marking": 1.44}}
+{"frame": 157, "pixel_pct": {"background": 95.07, "drivable_direct": 3.5, "drivable_alternative": 0.0, "lane_marking": 1.43}}
+{"frame": 158, "pixel_pct": {"background": 94.61, "drivable_direct": 3.87, "lane_marking": 1.52}}
+{"frame": 159, "pixel_pct": {"background": 94.83, "drivable_direct": 3.78, "lane_marking": 1.38}}
+{"frame": 160, "pixel_pct": {"background": 95.08, "drivable_direct": 3.67, "lane_marking": 1.24}}
+{"frame": 161, "pixel_pct": {"background": 95.16, "drivable_direct": 3.65, "lane_marking": 1.19}}
+{"frame": 162, "pixel_pct": {"background": 95.3, "drivable_direct": 3.59, "lane_marking": 1.11}}
+{"frame": 163, "pixel_pct": {"background": 95.28, "drivable_direct": 3.71, "lane_marking": 1.02}}
+{"frame": 164, "pixel_pct": {"background": 95.17, "drivable_direct": 3.87, "lane_marking": 0.96}}
+{"frame": 165, "pixel_pct": {"background": 95.05, "drivable_direct": 3.81, "lane_marking": 1.15}}
+{"frame": 166, "pixel_pct": {"background": 95.56, "drivable_direct": 3.32, "lane_marking": 1.12}}
+{"frame": 167, "pixel_pct": {"background": 95.32, "drivable_direct": 3.59, "lane_marking": 1.09}}
+{"frame": 168, "pixel_pct": {"background": 95.2, "drivable_direct": 3.72, "lane_marking": 1.08}}
+{"frame": 169, "pixel_pct": {"background": 95.56, "drivable_direct": 3.38, "lane_marking": 1.06}}
+{"frame": 170, "pixel_pct": {"background": 95.19, "drivable_direct": 3.64, "lane_marking": 1.17}}
+{"frame": 171, "pixel_pct": {"background": 95.39, "drivable_direct": 3.52, "lane_marking": 1.08}}
+{"frame": 172, "pixel_pct": {"background": 95.23, "drivable_direct": 3.65, "lane_marking": 1.12}}
+{"frame": 173, "pixel_pct": {"background": 95.3, "drivable_direct": 3.59, "lane_marking": 1.11}}
+{"frame": 174, "pixel_pct": {"background": 95.14, "drivable_direct": 3.7, "lane_marking": 1.16}}
+{"frame": 175, "pixel_pct": {"background": 95.22, "drivable_direct": 3.68, "drivable_alternative": 0.0, "lane_marking": 1.1}}
+{"frame": 176, "pixel_pct": {"background": 95.32, "drivable_direct": 3.46, "drivable_alternative": 0.0, "lane_marking": 1.23}}
+{"frame": 177, "pixel_pct": {"background": 95.6, "drivable_direct": 3.38, "lane_marking": 1.02}}
+{"frame": 178, "pixel_pct": {"background": 95.32, "drivable_direct": 3.54, "lane_marking": 1.14}}
+{"frame": 179, "pixel_pct": {"background": 95.57, "drivable_direct": 3.34, "drivable_alternative": 0.0, "lane_marking": 1.09}}
+{"frame": 180, "pixel_pct": {"background": 96.21, "drivable_direct": 2.92, "lane_marking": 0.87}}
+{"frame": 181, "pixel_pct": {"background": 96.12, "drivable_direct": 2.88, "lane_marking": 1.0}}
+{"frame": 182, "pixel_pct": {"background": 96.11, "drivable_direct": 2.94, "lane_marking": 0.95}}
+{"frame": 183, "pixel_pct": {"background": 96.51, "drivable_direct": 2.61, "drivable_alternative": 0.0, "lane_marking": 0.88}}
+{"frame": 184, "pixel_pct": {"background": 95.87, "drivable_direct": 3.0, "drivable_alternative": 0.0, "lane_marking": 1.13}}
+{"frame": 185, "pixel_pct": {"background": 95.33, "drivable_direct": 3.33, "drivable_alternative": 0.0, "lane_marking": 1.34}}
+{"frame": 186, "pixel_pct": {"background": 95.43, "drivable_direct": 3.31, "lane_marking": 1.26}}
+{"frame": 187, "pixel_pct": {"background": 95.25, "drivable_direct": 3.38, "lane_marking": 1.37}}
+{"frame": 188, "pixel_pct": {"background": 95.43, "drivable_direct": 3.32, "lane_marking": 1.24}}
+{"frame": 189, "pixel_pct": {"background": 95.64, "drivable_direct": 3.2, "lane_marking": 1.16}}
+{"frame": 190, "pixel_pct": {"background": 95.36, "drivable_direct": 3.35, "lane_marking": 1.29}}
+{"frame": 191, "pixel_pct": {"background": 95.82, "drivable_direct": 3.08, "lane_marking": 1.1}}
+{"frame": 192, "pixel_pct": {"background": 95.97, "drivable_direct": 2.92, "lane_marking": 1.11}}
+{"frame": 193, "pixel_pct": {"background": 95.66, "drivable_direct": 3.21, "lane_marking": 1.13}}
+{"frame": 194, "pixel_pct": {"background": 96.13, "drivable_direct": 2.81, "lane_marking": 1.05}}
+{"frame": 195, "pixel_pct": {"background": 96.15, "drivable_direct": 2.82, "lane_marking": 1.03}}
+{"frame": 196, "pixel_pct": {"background": 95.85, "drivable_direct": 3.01, "lane_marking": 1.14}}
+{"frame": 197, "pixel_pct": {"background": 96.23, "drivable_direct": 2.72, "lane_marking": 1.05}}
+{"frame": 198, "pixel_pct": {"background": 96.09, "drivable_direct": 2.79, "lane_marking": 1.12}}
+{"frame": 199, "pixel_pct": {"background": 95.8, "drivable_direct": 3.14, "lane_marking": 1.07}}
+{"frame": 200, "pixel_pct": {"background": 96.32, "drivable_direct": 2.8, "lane_marking": 0.87}}
+{"frame": 201, "pixel_pct": {"background": 96.36, "drivable_direct": 2.75, "lane_marking": 0.89}}
+{"frame": 202, "pixel_pct": {"background": 96.07, "drivable_direct": 2.93, "lane_marking": 0.99}}
+{"frame": 203, "pixel_pct": {"background": 95.78, "drivable_direct": 3.15, "lane_marking": 1.07}}
+{"frame": 204, "pixel_pct": {"background": 95.84, "drivable_direct": 3.15, "lane_marking": 1.01}}
+{"frame": 205, "pixel_pct": {"background": 95.66, "drivable_direct": 3.28, "lane_marking": 1.06}}
+{"frame": 206, "pixel_pct": {"background": 95.91, "drivable_direct": 3.03, "lane_marking": 1.05}}
+{"frame": 207, "pixel_pct": {"background": 95.96, "drivable_direct": 3.0, "lane_marking": 1.04}}
+{"frame": 208, "pixel_pct": {"background": 95.97, "drivable_direct": 2.94, "lane_marking": 1.09}}
+{"frame": 209, "pixel_pct": {"background": 95.84, "drivable_direct": 3.11, "lane_marking": 1.05}}
+{"frame": 210, "pixel_pct": {"background": 95.76, "drivable_direct": 3.12, "lane_marking": 1.12}}
+{"frame": 211, "pixel_pct": {"background": 95.56, "drivable_direct": 3.29, "lane_marking": 1.15}}
+{"frame": 212, "pixel_pct": {"background": 95.4, "drivable_direct": 3.41, "lane_marking": 1.19}}
+{"frame": 213, "pixel_pct": {"background": 95.38, "drivable_direct": 3.4, "lane_marking": 1.22}}
+{"frame": 214, "pixel_pct": {"background": 95.45, "drivable_direct": 3.38, "lane_marking": 1.17}}
+{"frame": 215, "pixel_pct": {"background": 95.56, "drivable_direct": 3.28, "lane_marking": 1.15}}
+{"frame": 216, "pixel_pct": {"background": 95.48, "drivable_direct": 3.4, "lane_marking": 1.12}}
+{"frame": 217, "pixel_pct": {"background": 95.59, "drivable_direct": 3.29, "lane_marking": 1.12}}
+{"frame": 218, "pixel_pct": {"background": 95.49, "drivable_direct": 3.32, "lane_marking": 1.2}}
+{"frame": 219, "pixel_pct": {"background": 95.54, "drivable_direct": 3.29, "lane_marking": 1.17}}
+{"frame": 220, "pixel_pct": {"background": 95.4, "drivable_direct": 3.42, "lane_marking": 1.18}}
+{"frame": 221, "pixel_pct": {"background": 95.21, "drivable_direct": 3.49, "lane_marking": 1.3}}
+{"frame": 222, "pixel_pct": {"background": 95.38, "drivable_direct": 3.38, "lane_marking": 1.24}}
+{"frame": 223, "pixel_pct": {"background": 95.19, "drivable_direct": 3.53, "lane_marking": 1.28}}
+{"frame": 224, "pixel_pct": {"background": 95.23, "drivable_direct": 3.53, "lane_marking": 1.24}}
+{"frame": 225, "pixel_pct": {"background": 95.47, "drivable_direct": 3.41, "lane_marking": 1.12}}
+{"frame": 226, "pixel_pct": {"background": 95.2, "drivable_direct": 3.52, "lane_marking": 1.27}}
+{"frame": 227, "pixel_pct": {"background": 95.12, "drivable_direct": 3.62, "lane_marking": 1.27}}
+{"frame": 228, "pixel_pct": {"background": 94.91, "drivable_direct": 3.73, "lane_marking": 1.36}}
+{"frame": 229, "pixel_pct": {"background": 94.98, "drivable_direct": 3.57, "lane_marking": 1.45}}
+{"frame": 230, "pixel_pct": {"background": 94.97, "drivable_direct": 3.53, "lane_marking": 1.5}}
+{"frame": 231, "pixel_pct": {"background": 95.16, "drivable_direct": 3.48, "lane_marking": 1.36}}
+{"frame": 232, "pixel_pct": {"background": 95.15, "drivable_direct": 3.52, "lane_marking": 1.33}}
+{"frame": 233, "pixel_pct": {"background": 95.05, "drivable_direct": 3.52, "lane_marking": 1.43}}
+{"frame": 234, "pixel_pct": {"background": 94.9, "drivable_direct": 3.6, "lane_marking": 1.5}}
+{"frame": 235, "pixel_pct": {"background": 95.06, "drivable_direct": 3.49, "lane_marking": 1.45}}
+{"frame": 236, "pixel_pct": {"background": 95.08, "drivable_direct": 3.55, "lane_marking": 1.37}}
+{"frame": 237, "pixel_pct": {"background": 94.82, "drivable_direct": 3.62, "lane_marking": 1.57}}
+{"frame": 238, "pixel_pct": {"background": 94.95, "drivable_direct": 3.55, "lane_marking": 1.5}}
+{"frame": 239, "pixel_pct": {"background": 94.78, "drivable_direct": 3.75, "lane_marking": 1.46}}
+{"frame": 240, "pixel_pct": {"background": 95.28, "drivable_direct": 3.47, "lane_marking": 1.25}}
+{"frame": 241, "pixel_pct": {"background": 95.06, "drivable_direct": 3.61, "lane_marking": 1.33}}
+{"frame": 242, "pixel_pct": {"background": 95.1, "drivable_direct": 3.49, "lane_marking": 1.41}}
+{"frame": 243, "pixel_pct": {"background": 95.07, "drivable_direct": 3.54, "lane_marking": 1.39}}
+{"frame": 244, "pixel_pct": {"background": 95.19, "drivable_direct": 3.51, "lane_marking": 1.3}}
+{"frame": 245, "pixel_pct": {"background": 94.81, "drivable_direct": 3.75, "lane_marking": 1.44}}
+{"frame": 246, "pixel_pct": {"background": 94.78, "drivable_direct": 3.68, "lane_marking": 1.54}}
+{"frame": 247, "pixel_pct": {"background": 94.85, "drivable_direct": 3.56, "lane_marking": 1.58}}
+{"frame": 248, "pixel_pct": {"background": 94.5, "drivable_direct": 3.84, "lane_marking": 1.66}}
+{"frame": 249, "pixel_pct": {"background": 94.76, "drivable_direct": 3.71, "lane_marking": 1.53}}
+{"frame": 250, "pixel_pct": {"background": 95.02, "drivable_direct": 3.44, "lane_marking": 1.53}}
+{"frame": 251, "pixel_pct": {"background": 94.92, "drivable_direct": 3.5, "lane_marking": 1.59}}
+{"frame": 252, "pixel_pct": {"background": 94.97, "drivable_direct": 3.54, "lane_marking": 1.49}}
+{"frame": 253, "pixel_pct": {"background": 94.77, "drivable_direct": 3.74, "lane_marking": 1.49}}
+{"frame": 254, "pixel_pct": {"background": 94.49, "drivable_direct": 3.85, "lane_marking": 1.65}}
+{"frame": 255, "pixel_pct": {"background": 95.02, "drivable_direct": 3.53, "lane_marking": 1.45}}
+{"frame": 256, "pixel_pct": {"background": 94.88, "drivable_direct": 3.57, "lane_marking": 1.55}}
+{"frame": 257, "pixel_pct": {"background": 94.63, "drivable_direct": 3.78, "lane_marking": 1.58}}
+{"frame": 258, "pixel_pct": {"background": 94.48, "drivable_direct": 3.85, "lane_marking": 1.66}}
+{"frame": 259, "pixel_pct": {"background": 94.6, "drivable_direct": 3.78, "lane_marking": 1.62}}
+{"frame": 260, "pixel_pct": {"background": 94.56, "drivable_direct": 3.89, "lane_marking": 1.55}}
+{"frame": 261, "pixel_pct": {"background": 94.56, "drivable_direct": 3.71, "lane_marking": 1.73}}
+{"frame": 262, "pixel_pct": {"background": 94.38, "drivable_direct": 3.88, "lane_marking": 1.73}}
+{"frame": 263, "pixel_pct": {"background": 94.25, "drivable_direct": 3.97, "lane_marking": 1.78}}
+{"frame": 264, "pixel_pct": {"background": 94.45, "drivable_direct": 3.95, "lane_marking": 1.6}}
+{"frame": 265, "pixel_pct": {"background": 94.57, "drivable_direct": 3.81, "lane_marking": 1.63}}
+{"frame": 266, "pixel_pct": {"background": 94.53, "drivable_direct": 3.91, "lane_marking": 1.56}}
+{"frame": 267, "pixel_pct": {"background": 94.78, "drivable_direct": 3.66, "lane_marking": 1.56}}
+{"frame": 268, "pixel_pct": {"background": 94.77, "drivable_direct": 3.63, "lane_marking": 1.59}}
+{"frame": 269, "pixel_pct": {"background": 94.65, "drivable_direct": 3.81, "lane_marking": 1.54}}
+{"frame": 270, "pixel_pct": {"background": 94.66, "drivable_direct": 3.69, "lane_marking": 1.65}}
+{"frame": 271, "pixel_pct": {"background": 94.85, "drivable_direct": 3.52, "lane_marking": 1.63}}
+{"frame": 272, "pixel_pct": {"background": 94.85, "drivable_direct": 3.55, "lane_marking": 1.6}}
+{"frame": 273, "pixel_pct": {"background": 94.88, "drivable_direct": 3.67, "lane_marking": 1.45}}
+{"frame": 274, "pixel_pct": {"background": 94.76, "drivable_direct": 3.65, "lane_marking": 1.59}}
+{"frame": 275, "pixel_pct": {"background": 95.05, "drivable_direct": 3.46, "lane_marking": 1.48}}
+{"frame": 276, "pixel_pct": {"background": 94.7, "drivable_direct": 3.7, "lane_marking": 1.6}}
+{"frame": 277, "pixel_pct": {"background": 94.99, "drivable_direct": 3.52, "lane_marking": 1.49}}
+{"frame": 278, "pixel_pct": {"background": 94.92, "drivable_direct": 3.49, "lane_marking": 1.59}}
+{"frame": 279, "pixel_pct": {"background": 94.78, "drivable_direct": 3.73, "lane_marking": 1.49}}
+{"frame": 280, "pixel_pct": {"background": 94.88, "drivable_direct": 3.62, "lane_marking": 1.5}}
+{"frame": 281, "pixel_pct": {"background": 95.13, "drivable_direct": 3.52, "lane_marking": 1.35}}
+{"frame": 282, "pixel_pct": {"background": 95.08, "drivable_direct": 3.48, "lane_marking": 1.44}}
+{"frame": 283, "pixel_pct": {"background": 94.85, "drivable_direct": 3.57, "lane_marking": 1.58}}
+{"frame": 284, "pixel_pct": {"background": 95.04, "drivable_direct": 3.56, "lane_marking": 1.4}}
+{"frame": 285, "pixel_pct": {"background": 94.75, "drivable_direct": 3.76, "lane_marking": 1.48}}
+{"frame": 286, "pixel_pct": {"background": 95.1, "drivable_direct": 3.41, "lane_marking": 1.5}}
+{"frame": 287, "pixel_pct": {"background": 94.9, "drivable_direct": 3.78, "lane_marking": 1.32}}
+{"frame": 288, "pixel_pct": {"background": 94.61, "drivable_direct": 3.96, "lane_marking": 1.43}}
+{"frame": 289, "pixel_pct": {"background": 94.5, "drivable_direct": 4.03, "lane_marking": 1.47}}
+{"frame": 290, "pixel_pct": {"background": 94.71, "drivable_direct": 3.8, "lane_marking": 1.49}}
+{"frame": 291, "pixel_pct": {"background": 95.19, "drivable_direct": 3.54, "lane_marking": 1.27}}
+{"frame": 292, "pixel_pct": {"background": 95.21, "drivable_direct": 3.63, "lane_marking": 1.16}}
+{"frame": 293, "pixel_pct": {"background": 94.82, "drivable_direct": 3.7, "lane_marking": 1.47}}
+{"frame": 294, "pixel_pct": {"background": 94.63, "drivable_direct": 3.9, "lane_marking": 1.48}}
+{"frame": 295, "pixel_pct": {"background": 94.95, "drivable_direct": 3.64, "lane_marking": 1.41}}
+{"frame": 296, "pixel_pct": {"background": 94.88, "drivable_direct": 3.76, "lane_marking": 1.36}}
+{"frame": 297, "pixel_pct": {"background": 94.86, "drivable_direct": 3.69, "lane_marking": 1.45}}
+{"frame": 298, "pixel_pct": {"background": 95.03, "drivable_direct": 3.54, "lane_marking": 1.43}}
+{"frame": 299, "pixel_pct": {"background": 94.87, "drivable_direct": 3.65, "lane_marking": 1.48}}
+{"frame": 300, "pixel_pct": {"background": 94.72, "drivable_direct": 3.92, "lane_marking": 1.36}}
+{"frame": 301, "pixel_pct": {"background": 95.17, "drivable_direct": 3.53, "lane_marking": 1.29}}
+{"frame": 302, "pixel_pct": {"background": 94.93, "drivable_direct": 3.81, "lane_marking": 1.25}}
+{"frame": 303, "pixel_pct": {"background": 95.23, "drivable_direct": 3.53, "lane_marking": 1.23}}
+{"frame": 304, "pixel_pct": {"background": 95.17, "drivable_direct": 3.54, "lane_marking": 1.29}}
+{"frame": 305, "pixel_pct": {"background": 95.23, "drivable_direct": 3.46, "lane_marking": 1.3}}
+{"frame": 306, "pixel_pct": {"background": 95.46, "drivable_direct": 3.35, "lane_marking": 1.19}}
+{"frame": 307, "pixel_pct": {"background": 95.7, "drivable_direct": 3.26, "lane_marking": 1.04}}
+{"frame": 308, "pixel_pct": {"background": 95.69, "drivable_direct": 3.26, "lane_marking": 1.06}}
+{"frame": 309, "pixel_pct": {"background": 95.16, "drivable_direct": 3.49, "lane_marking": 1.35}}
+{"frame": 310, "pixel_pct": {"background": 95.59, "drivable_direct": 3.3, "lane_marking": 1.1}}
+{"frame": 311, "pixel_pct": {"background": 95.53, "drivable_direct": 3.25, "lane_marking": 1.22}}
+{"frame": 312, "pixel_pct": {"background": 95.59, "drivable_direct": 3.16, "lane_marking": 1.25}}
+{"frame": 313, "pixel_pct": {"background": 95.23, "drivable_direct": 3.42, "lane_marking": 1.35}}
+{"frame": 314, "pixel_pct": {"background": 95.32, "drivable_direct": 3.37, "lane_marking": 1.32}}
+{"frame": 315, "pixel_pct": {"background": 95.18, "drivable_direct": 3.55, "lane_marking": 1.27}}
+{"frame": 316, "pixel_pct": {"background": 95.63, "drivable_direct": 3.26, "lane_marking": 1.11}}
+{"frame": 317, "pixel_pct": {"background": 95.43, "drivable_direct": 3.29, "lane_marking": 1.27}}
+{"frame": 318, "pixel_pct": {"background": 95.52, "drivable_direct": 3.24, "lane_marking": 1.24}}
+{"frame": 319, "pixel_pct": {"background": 95.13, "drivable_direct": 3.59, "lane_marking": 1.29}}
+{"frame": 320, "pixel_pct": {"background": 95.11, "drivable_direct": 3.56, "lane_marking": 1.33}}
+{"frame": 321, "pixel_pct": {"background": 94.99, "drivable_direct": 3.57, "lane_marking": 1.45}}
+{"frame": 322, "pixel_pct": {"background": 95.03, "drivable_direct": 3.56, "lane_marking": 1.42}}
+{"frame": 323, "pixel_pct": {"background": 94.88, "drivable_direct": 3.71, "lane_marking": 1.41}}
+{"frame": 324, "pixel_pct": {"background": 94.72, "drivable_direct": 3.76, "lane_marking": 1.52}}
+{"frame": 325, "pixel_pct": {"background": 94.97, "drivable_direct": 3.6, "lane_marking": 1.43}}
+{"frame": 326, "pixel_pct": {"background": 94.84, "drivable_direct": 3.79, "lane_marking": 1.37}}
+{"frame": 327, "pixel_pct": {"background": 94.8, "drivable_direct": 3.86, "lane_marking": 1.34}}
+{"frame": 328, "pixel_pct": {"background": 95.18, "drivable_direct": 3.59, "lane_marking": 1.23}}
+{"frame": 329, "pixel_pct": {"background": 95.25, "drivable_direct": 3.47, "lane_marking": 1.27}}
+{"frame": 330, "pixel_pct": {"background": 95.08, "drivable_direct": 3.65, "lane_marking": 1.27}}
+{"frame": 331, "pixel_pct": {"background": 95.19, "drivable_direct": 3.6, "lane_marking": 1.21}}
+{"frame": 332, "pixel_pct": {"background": 95.64, "drivable_direct": 3.31, "lane_marking": 1.05}}
+{"frame": 333, "pixel_pct": {"background": 95.63, "drivable_direct": 3.3, "lane_marking": 1.07}}
+{"frame": 334, "pixel_pct": {"background": 95.73, "drivable_direct": 3.25, "lane_marking": 1.02}}
+{"frame": 335, "pixel_pct": {"background": 95.69, "drivable_direct": 3.29, "lane_marking": 1.02}}
+{"frame": 336, "pixel_pct": {"background": 95.57, "drivable_direct": 3.42, "lane_marking": 1.01}}
+{"frame": 337, "pixel_pct": {"background": 95.55, "drivable_direct": 3.43, "lane_marking": 1.02}}
+{"frame": 338, "pixel_pct": {"background": 95.45, "drivable_direct": 3.49, "lane_marking": 1.06}}
+{"frame": 339, "pixel_pct": {"background": 95.33, "drivable_direct": 3.6, "lane_marking": 1.07}}
+{"frame": 340, "pixel_pct": {"background": 95.23, "drivable_direct": 3.75, "lane_marking": 1.01}}
+{"frame": 341, "pixel_pct": {"background": 95.2, "drivable_direct": 3.79, "lane_marking": 1.01}}
+{"frame": 342, "pixel_pct": {"background": 95.28, "drivable_direct": 3.74, "lane_marking": 0.98}}
+{"frame": 343, "pixel_pct": {"background": 95.23, "drivable_direct": 3.77, "lane_marking": 0.99}}
+{"frame": 344, "pixel_pct": {"background": 95.01, "drivable_direct": 3.97, "lane_marking": 1.03}}
+{"frame": 345, "pixel_pct": {"background": 94.85, "drivable_direct": 4.05, "lane_marking": 1.1}}
+{"frame": 346, "pixel_pct": {"background": 94.79, "drivable_direct": 4.11, "lane_marking": 1.1}}
+{"frame": 347, "pixel_pct": {"background": 94.96, "drivable_direct": 4.0, "lane_marking": 1.04}}
+{"frame": 348, "pixel_pct": {"background": 94.95, "drivable_direct": 4.11, "lane_marking": 0.94}}
+{"frame": 349, "pixel_pct": {"background": 94.91, "drivable_direct": 4.12, "lane_marking": 0.97}}
+{"frame": 350, "pixel_pct": {"background": 95.05, "drivable_direct": 4.01, "lane_marking": 0.94}}
+{"frame": 351, "pixel_pct": {"background": 95.09, "drivable_direct": 3.99, "lane_marking": 0.91}}
+{"frame": 352, "pixel_pct": {"background": 95.12, "drivable_direct": 3.97, "lane_marking": 0.91}}
+{"frame": 353, "pixel_pct": {"background": 94.89, "drivable_direct": 4.12, "lane_marking": 0.99}}
+{"frame": 354, "pixel_pct": {"background": 94.84, "drivable_direct": 4.19, "lane_marking": 0.97}}
+{"frame": 355, "pixel_pct": {"background": 94.75, "drivable_direct": 4.26, "lane_marking": 0.99}}
+{"frame": 356, "pixel_pct": {"background": 94.89, "drivable_direct": 4.15, "lane_marking": 0.96}}
+{"frame": 357, "pixel_pct": {"background": 94.73, "drivable_direct": 4.27, "lane_marking": 1.0}}
+{"frame": 358, "pixel_pct": {"background": 94.65, "drivable_direct": 4.35, "lane_marking": 1.0}}
+{"frame": 359, "pixel_pct": {"background": 94.56, "drivable_direct": 4.44, "lane_marking": 1.0}}
+{"frame": 360, "pixel_pct": {"background": 94.49, "drivable_direct": 4.65, "lane_marking": 0.86}}
+{"frame": 361, "pixel_pct": {"background": 94.63, "drivable_direct": 4.52, "lane_marking": 0.85}}
+{"frame": 362, "pixel_pct": {"background": 94.82, "drivable_direct": 4.36, "lane_marking": 0.82}}
+{"frame": 363, "pixel_pct": {"background": 94.73, "drivable_direct": 4.44, "lane_marking": 0.83}}
+{"frame": 364, "pixel_pct": {"background": 94.39, "drivable_direct": 4.76, "lane_marking": 0.85}}
+{"frame": 365, "pixel_pct": {"background": 94.45, "drivable_direct": 4.68, "lane_marking": 0.88}}
+{"frame": 366, "pixel_pct": {"background": 94.55, "drivable_direct": 4.57, "lane_marking": 0.88}}
+{"frame": 367, "pixel_pct": {"background": 94.55, "drivable_direct": 4.6, "lane_marking": 0.85}}
+{"frame": 368, "pixel_pct": {"background": 94.39, "drivable_direct": 4.71, "lane_marking": 0.9}}
+{"frame": 369, "pixel_pct": {"background": 94.3, "drivable_direct": 4.75, "lane_marking": 0.95}}
+{"frame": 370, "pixel_pct": {"background": 94.26, "drivable_direct": 4.75, "lane_marking": 1.0}}
+{"frame": 371, "pixel_pct": {"background": 94.09, "drivable_direct": 4.89, "lane_marking": 1.02}}
+{"frame": 372, "pixel_pct": {"background": 93.98, "drivable_direct": 4.97, "lane_marking": 1.05}}
+{"frame": 373, "pixel_pct": {"background": 93.94, "drivable_direct": 4.98, "lane_marking": 1.08}}
+{"frame": 374, "pixel_pct": {"background": 93.88, "drivable_direct": 5.04, "lane_marking": 1.08}}
+{"frame": 375, "pixel_pct": {"background": 93.89, "drivable_direct": 5.06, "lane_marking": 1.05}}
+{"frame": 376, "pixel_pct": {"background": 93.92, "drivable_direct": 5.08, "lane_marking": 1.0}}
+{"frame": 377, "pixel_pct": {"background": 93.84, "drivable_direct": 5.09, "lane_marking": 1.07}}
+{"frame": 378, "pixel_pct": {"background": 93.94, "drivable_direct": 5.04, "lane_marking": 1.02}}
+{"frame": 379, "pixel_pct": {"background": 94.06, "drivable_direct": 4.89, "lane_marking": 1.05}}
+{"frame": 380, "pixel_pct": {"background": 94.11, "drivable_direct": 4.86, "lane_marking": 1.03}}
+{"frame": 381, "pixel_pct": {"background": 94.0, "drivable_direct": 4.87, "lane_marking": 1.14}}
+{"frame": 382, "pixel_pct": {"background": 93.9, "drivable_direct": 4.91, "drivable_alternative": 0.0, "lane_marking": 1.19}}
+{"frame": 383, "pixel_pct": {"background": 93.81, "drivable_direct": 4.93, "drivable_alternative": 0.0, "lane_marking": 1.26}}
+{"frame": 384, "pixel_pct": {"background": 93.76, "drivable_direct": 4.91, "drivable_alternative": 0.0, "lane_marking": 1.33}}
+{"frame": 385, "pixel_pct": {"background": 93.71, "drivable_direct": 4.88, "drivable_alternative": 0.0, "lane_marking": 1.41}}
+{"frame": 386, "pixel_pct": {"background": 93.71, "drivable_direct": 4.91, "lane_marking": 1.38}}
+{"frame": 387, "pixel_pct": {"background": 93.82, "drivable_direct": 4.88, "lane_marking": 1.3}}
+{"frame": 388, "pixel_pct": {"background": 94.0, "drivable_direct": 4.73, "lane_marking": 1.27}}
+{"frame": 389, "pixel_pct": {"background": 94.11, "drivable_direct": 4.59, "lane_marking": 1.3}}
+{"frame": 390, "pixel_pct": {"background": 94.34, "drivable_direct": 4.42, "lane_marking": 1.24}}
+{"frame": 391, "pixel_pct": {"background": 94.65, "drivable_direct": 4.14, "lane_marking": 1.21}}
+{"frame": 392, "pixel_pct": {"background": 94.65, "drivable_direct": 4.2, "lane_marking": 1.15}}
+{"frame": 393, "pixel_pct": {"background": 94.44, "drivable_direct": 4.29, "lane_marking": 1.27}}
+{"frame": 394, "pixel_pct": {"background": 94.66, "drivable_direct": 4.05, "lane_marking": 1.29}}
+{"frame": 395, "pixel_pct": {"background": 94.47, "drivable_direct": 4.21, "lane_marking": 1.31}}
+{"frame": 396, "pixel_pct": {"background": 94.39, "drivable_direct": 4.2, "lane_marking": 1.42}}
+{"frame": 397, "pixel_pct": {"background": 94.57, "drivable_direct": 4.08, "lane_marking": 1.35}}
+{"frame": 398, "pixel_pct": {"background": 94.76, "drivable_direct": 3.93, "lane_marking": 1.31}}
+{"frame": 399, "pixel_pct": {"background": 94.44, "drivable_direct": 4.18, "lane_marking": 1.39}}
+{"frame": 400, "pixel_pct": {"background": 94.53, "drivable_direct": 4.16, "lane_marking": 1.31}}
+{"frame": 401, "pixel_pct": {"background": 94.56, "drivable_direct": 4.21, "lane_marking": 1.23}}
+{"frame": 402, "pixel_pct": {"background": 94.42, "drivable_direct": 4.31, "lane_marking": 1.27}}
+{"frame": 403, "pixel_pct": {"background": 94.63, "drivable_direct": 4.24, "lane_marking": 1.13}}
+{"frame": 404, "pixel_pct": {"background": 94.45, "drivable_direct": 4.38, "lane_marking": 1.17}}
+{"frame": 405, "pixel_pct": {"background": 94.74, "drivable_direct": 4.01, "lane_marking": 1.25}}
+{"frame": 406, "pixel_pct": {"background": 94.79, "drivable_direct": 4.0, "lane_marking": 1.21}}
+{"frame": 407, "pixel_pct": {"background": 94.81, "drivable_direct": 4.02, "lane_marking": 1.17}}
+{"frame": 408, "pixel_pct": {"background": 94.71, "drivable_direct": 4.07, "lane_marking": 1.22}}
+{"frame": 409, "pixel_pct": {"background": 94.71, "drivable_direct": 4.05, "lane_marking": 1.24}}
+{"frame": 410, "pixel_pct": {"background": 94.52, "drivable_direct": 4.28, "lane_marking": 1.2}}
+{"frame": 411, "pixel_pct": {"background": 94.34, "drivable_direct": 4.35, "lane_marking": 1.32}}
+{"frame": 412, "pixel_pct": {"background": 94.04, "drivable_direct": 4.53, "lane_marking": 1.43}}
+{"frame": 413, "pixel_pct": {"background": 94.18, "drivable_direct": 4.38, "lane_marking": 1.45}}
+{"frame": 414, "pixel_pct": {"background": 94.16, "drivable_direct": 4.5, "lane_marking": 1.34}}
+{"frame": 415, "pixel_pct": {"background": 94.35, "drivable_direct": 4.3, "lane_marking": 1.35}}
+{"frame": 416, "pixel_pct": {"background": 94.21, "drivable_direct": 4.43, "lane_marking": 1.37}}
+{"frame": 417, "pixel_pct": {"background": 94.15, "drivable_direct": 4.47, "lane_marking": 1.38}}
+{"frame": 418, "pixel_pct": {"background": 94.2, "drivable_direct": 4.51, "lane_marking": 1.29}}
+{"frame": 419, "pixel_pct": {"background": 94.01, "drivable_direct": 4.51, "lane_marking": 1.48}}
+{"frame": 420, "pixel_pct": {"background": 94.43, "drivable_direct": 4.4, "lane_marking": 1.18}}
+{"frame": 421, "pixel_pct": {"background": 94.46, "drivable_direct": 4.31, "lane_marking": 1.24}}
+{"frame": 422, "pixel_pct": {"background": 94.51, "drivable_direct": 4.27, "lane_marking": 1.22}}
+{"frame": 423, "pixel_pct": {"background": 94.47, "drivable_direct": 4.35, "lane_marking": 1.18}}
+{"frame": 424, "pixel_pct": {"background": 94.24, "drivable_direct": 4.54, "lane_marking": 1.22}}
+{"frame": 425, "pixel_pct": {"background": 94.16, "drivable_direct": 4.59, "lane_marking": 1.25}}
+{"frame": 426, "pixel_pct": {"background": 94.0, "drivable_direct": 4.71, "lane_marking": 1.3}}
+{"frame": 427, "pixel_pct": {"background": 94.14, "drivable_direct": 4.55, "lane_marking": 1.31}}
+{"frame": 428, "pixel_pct": {"background": 94.61, "drivable_direct": 4.23, "lane_marking": 1.17}}
+{"frame": 429, "pixel_pct": {"background": 94.73, "drivable_direct": 4.22, "lane_marking": 1.05}}
+{"frame": 430, "pixel_pct": {"background": 94.81, "drivable_direct": 4.25, "lane_marking": 0.95}}
+{"frame": 431, "pixel_pct": {"background": 94.58, "drivable_direct": 4.34, "lane_marking": 1.08}}
+{"frame": 432, "pixel_pct": {"background": 93.98, "drivable_direct": 4.69, "lane_marking": 1.33}}
+{"frame": 433, "pixel_pct": {"background": 94.15, "drivable_direct": 4.53, "lane_marking": 1.32}}
+{"frame": 434, "pixel_pct": {"background": 94.21, "drivable_direct": 4.48, "lane_marking": 1.3}}
+{"frame": 435, "pixel_pct": {"background": 94.18, "drivable_direct": 4.54, "lane_marking": 1.28}}
+{"frame": 436, "pixel_pct": {"background": 94.27, "drivable_direct": 4.5, "lane_marking": 1.23}}
+{"frame": 437, "pixel_pct": {"background": 94.12, "drivable_direct": 4.59, "lane_marking": 1.29}}
+{"frame": 438, "pixel_pct": {"background": 94.09, "drivable_direct": 4.67, "lane_marking": 1.25}}
+{"frame": 439, "pixel_pct": {"background": 94.13, "drivable_direct": 4.72, "lane_marking": 1.15}}
+{"frame": 440, "pixel_pct": {"background": 94.04, "drivable_direct": 4.71, "lane_marking": 1.25}}
+{"frame": 441, "pixel_pct": {"background": 94.08, "drivable_direct": 4.7, "lane_marking": 1.21}}
+{"frame": 442, "pixel_pct": {"background": 93.98, "drivable_direct": 4.75, "lane_marking": 1.26}}
+{"frame": 443, "pixel_pct": {"background": 94.05, "drivable_direct": 4.77, "lane_marking": 1.19}}
+{"frame": 444, "pixel_pct": {"background": 93.96, "drivable_direct": 4.81, "lane_marking": 1.24}}
+{"frame": 445, "pixel_pct": {"background": 93.96, "drivable_direct": 4.79, "lane_marking": 1.25}}
+{"frame": 446, "pixel_pct": {"background": 93.95, "drivable_direct": 4.78, "lane_marking": 1.28}}
+{"frame": 447, "pixel_pct": {"background": 94.12, "drivable_direct": 4.7, "lane_marking": 1.18}}
+{"frame": 448, "pixel_pct": {"background": 94.17, "drivable_direct": 4.67, "lane_marking": 1.17}}
+{"frame": 449, "pixel_pct": {"background": 93.94, "drivable_direct": 4.89, "lane_marking": 1.17}}
+{"frame": 450, "pixel_pct": {"background": 93.85, "drivable_direct": 5.02, "lane_marking": 1.13}}
+{"frame": 451, "pixel_pct": {"background": 93.92, "drivable_direct": 4.94, "lane_marking": 1.14}}
+{"frame": 452, "pixel_pct": {"background": 93.98, "drivable_direct": 4.94, "lane_marking": 1.08}}
+{"frame": 453, "pixel_pct": {"background": 93.99, "drivable_direct": 4.94, "lane_marking": 1.07}}
+{"frame": 454, "pixel_pct": {"background": 93.94, "drivable_direct": 4.97, "lane_marking": 1.09}}
+{"frame": 455, "pixel_pct": {"background": 94.0, "drivable_direct": 4.93, "lane_marking": 1.07}}
+{"frame": 456, "pixel_pct": {"background": 93.9, "drivable_direct": 4.99, "lane_marking": 1.11}}
+{"frame": 457, "pixel_pct": {"background": 93.98, "drivable_direct": 4.94, "lane_marking": 1.08}}
+{"frame": 458, "pixel_pct": {"background": 94.04, "drivable_direct": 4.86, "lane_marking": 1.1}}
+{"frame": 459, "pixel_pct": {"background": 94.0, "drivable_direct": 4.88, "lane_marking": 1.13}}
+{"frame": 460, "pixel_pct": {"background": 93.86, "drivable_direct": 4.97, "lane_marking": 1.16}}
+{"frame": 461, "pixel_pct": {"background": 93.72, "drivable_direct": 5.12, "lane_marking": 1.16}}
+{"frame": 462, "pixel_pct": {"background": 93.8, "drivable_direct": 5.06, "lane_marking": 1.15}}
+{"frame": 463, "pixel_pct": {"background": 93.83, "drivable_direct": 5.17, "lane_marking": 1.0}}
+{"frame": 464, "pixel_pct": {"background": 93.82, "drivable_direct": 5.15, "lane_marking": 1.02}}
+{"frame": 465, "pixel_pct": {"background": 93.75, "drivable_direct": 5.24, "lane_marking": 1.01}}
+{"frame": 466, "pixel_pct": {"background": 93.81, "drivable_direct": 5.22, "lane_marking": 0.97}}
+{"frame": 467, "pixel_pct": {"background": 93.84, "drivable_direct": 5.19, "lane_marking": 0.97}}
+{"frame": 468, "pixel_pct": {"background": 93.81, "drivable_direct": 5.14, "lane_marking": 1.04}}
+{"frame": 469, "pixel_pct": {"background": 93.8, "drivable_direct": 5.12, "lane_marking": 1.08}}
+{"frame": 470, "pixel_pct": {"background": 93.78, "drivable_direct": 5.14, "lane_marking": 1.08}}
+{"frame": 471, "pixel_pct": {"background": 93.77, "drivable_direct": 5.16, "lane_marking": 1.08}}
+{"frame": 472, "pixel_pct": {"background": 93.8, "drivable_direct": 5.21, "lane_marking": 0.99}}
+{"frame": 473, "pixel_pct": {"background": 93.83, "drivable_direct": 5.2, "lane_marking": 0.97}}
+{"frame": 474, "pixel_pct": {"background": 93.87, "drivable_direct": 5.17, "lane_marking": 0.95}}
+{"frame": 475, "pixel_pct": {"background": 93.89, "drivable_direct": 5.17, "lane_marking": 0.94}}
+{"frame": 476, "pixel_pct": {"background": 93.92, "drivable_direct": 5.08, "lane_marking": 1.0}}
+{"frame": 477, "pixel_pct": {"background": 93.95, "drivable_direct": 5.06, "lane_marking": 0.99}}
+{"frame": 478, "pixel_pct": {"background": 94.04, "drivable_direct": 5.04, "lane_marking": 0.92}}
+{"frame": 479, "pixel_pct": {"background": 94.05, "drivable_direct": 5.09, "lane_marking": 0.86}}
+{"frame": 480, "pixel_pct": {"background": 94.04, "drivable_direct": 5.21, "lane_marking": 0.76}}
+{"frame": 481, "pixel_pct": {"background": 94.04, "drivable_direct": 5.2, "lane_marking": 0.76}}
+{"frame": 482, "pixel_pct": {"background": 93.95, "drivable_direct": 5.26, "lane_marking": 0.8}}
+{"frame": 483, "pixel_pct": {"background": 93.85, "drivable_direct": 5.33, "lane_marking": 0.82}}
+{"frame": 484, "pixel_pct": {"background": 93.85, "drivable_direct": 5.35, "lane_marking": 0.8}}
+{"frame": 485, "pixel_pct": {"background": 93.82, "drivable_direct": 5.39, "lane_marking": 0.79}}
+{"frame": 486, "pixel_pct": {"background": 93.77, "drivable_direct": 5.41, "lane_marking": 0.81}}
+{"frame": 487, "pixel_pct": {"background": 93.77, "drivable_direct": 5.46, "lane_marking": 0.77}}
+{"frame": 488, "pixel_pct": {"background": 93.82, "drivable_direct": 5.43, "lane_marking": 0.75}}
+{"frame": 489, "pixel_pct": {"background": 93.81, "drivable_direct": 5.42, "lane_marking": 0.77}}
+{"frame": 490, "pixel_pct": {"background": 93.83, "drivable_direct": 5.41, "lane_marking": 0.76}}
+{"frame": 491, "pixel_pct": {"background": 93.82, "drivable_direct": 5.4, "lane_marking": 0.77}}
+{"frame": 492, "pixel_pct": {"background": 93.85, "drivable_direct": 5.39, "lane_marking": 0.76}}
+{"frame": 493, "pixel_pct": {"background": 93.85, "drivable_direct": 5.4, "lane_marking": 0.75}}
+{"frame": 494, "pixel_pct": {"background": 93.81, "drivable_direct": 5.42, "lane_marking": 0.77}}
+{"frame": 495, "pixel_pct": {"background": 93.78, "drivable_direct": 5.43, "lane_marking": 0.78}}
+{"frame": 496, "pixel_pct": {"background": 93.72, "drivable_direct": 5.48, "lane_marking": 0.81}}
+{"frame": 497, "pixel_pct": {"background": 93.73, "drivable_direct": 5.48, "lane_marking": 0.79}}
+{"frame": 498, "pixel_pct": {"background": 93.74, "drivable_direct": 5.48, "lane_marking": 0.78}}
+{"frame": 499, "pixel_pct": {"background": 93.71, "drivable_direct": 5.44, "lane_marking": 0.85}}
+{"frame": 500, "pixel_pct": {"background": 93.69, "drivable_direct": 5.45, "lane_marking": 0.86}}
+{"frame": 501, "pixel_pct": {"background": 93.72, "drivable_direct": 5.42, "lane_marking": 0.87}}
+{"frame": 502, "pixel_pct": {"background": 93.67, "drivable_direct": 5.43, "lane_marking": 0.9}}
+{"frame": 503, "pixel_pct": {"background": 93.7, "drivable_direct": 5.41, "lane_marking": 0.89}}
+{"frame": 504, "pixel_pct": {"background": 93.68, "drivable_direct": 5.44, "lane_marking": 0.88}}
+{"frame": 505, "pixel_pct": {"background": 93.74, "drivable_direct": 5.4, "lane_marking": 0.86}}
+{"frame": 506, "pixel_pct": {"background": 93.77, "drivable_direct": 5.38, "lane_marking": 0.85}}
+{"frame": 507, "pixel_pct": {"background": 93.72, "drivable_direct": 5.42, "lane_marking": 0.86}}
+{"frame": 508, "pixel_pct": {"background": 93.74, "drivable_direct": 5.41, "lane_marking": 0.85}}
+{"frame": 509, "pixel_pct": {"background": 93.69, "drivable_direct": 5.52, "lane_marking": 0.79}}
+{"frame": 510, "pixel_pct": {"background": 93.62, "drivable_direct": 5.56, "lane_marking": 0.82}}
+{"frame": 511, "pixel_pct": {"background": 93.57, "drivable_direct": 5.7, "lane_marking": 0.74}}
+{"frame": 512, "pixel_pct": {"background": 93.6, "drivable_direct": 5.67, "lane_marking": 0.73}}
+{"frame": 513, "pixel_pct": {"background": 93.62, "drivable_direct": 5.6, "lane_marking": 0.77}}
+{"frame": 514, "pixel_pct": {"background": 93.56, "drivable_direct": 5.65, "lane_marking": 0.79}}
+{"frame": 515, "pixel_pct": {"background": 93.44, "drivable_direct": 5.71, "lane_marking": 0.85}}
+{"frame": 516, "pixel_pct": {"background": 93.39, "drivable_direct": 5.78, "lane_marking": 0.82}}
+{"frame": 517, "pixel_pct": {"background": 93.55, "drivable_direct": 5.59, "lane_marking": 0.85}}
+{"frame": 518, "pixel_pct": {"background": 93.56, "drivable_direct": 5.58, "lane_marking": 0.86}}
+{"frame": 519, "pixel_pct": {"background": 93.5, "drivable_direct": 5.6, "lane_marking": 0.9}}
+{"frame": 520, "pixel_pct": {"background": 93.45, "drivable_direct": 5.64, "lane_marking": 0.91}}
+{"frame": 521, "pixel_pct": {"background": 93.39, "drivable_direct": 5.67, "lane_marking": 0.95}}
+{"frame": 522, "pixel_pct": {"background": 93.41, "drivable_direct": 5.67, "lane_marking": 0.91}}
+{"frame": 523, "pixel_pct": {"background": 93.32, "drivable_direct": 5.61, "lane_marking": 1.07}}
+{"frame": 524, "pixel_pct": {"background": 93.36, "drivable_direct": 5.6, "lane_marking": 1.04}}
+{"frame": 525, "pixel_pct": {"background": 93.39, "drivable_direct": 5.63, "lane_marking": 0.98}}
+{"frame": 526, "pixel_pct": {"background": 93.38, "drivable_direct": 5.64, "lane_marking": 0.98}}
+{"frame": 527, "pixel_pct": {"background": 93.36, "drivable_direct": 5.71, "lane_marking": 0.93}}
+{"frame": 528, "pixel_pct": {"background": 93.32, "drivable_direct": 5.75, "lane_marking": 0.93}}
+{"frame": 529, "pixel_pct": {"background": 93.33, "drivable_direct": 5.74, "lane_marking": 0.94}}
+{"frame": 530, "pixel_pct": {"background": 93.28, "drivable_direct": 5.78, "lane_marking": 0.94}}
+{"frame": 531, "pixel_pct": {"background": 93.32, "drivable_direct": 5.73, "lane_marking": 0.95}}
+{"frame": 532, "pixel_pct": {"background": 93.37, "drivable_direct": 5.66, "lane_marking": 0.96}}
+{"frame": 533, "pixel_pct": {"background": 93.43, "drivable_direct": 5.61, "lane_marking": 0.96}}
+{"frame": 534, "pixel_pct": {"background": 93.31, "drivable_direct": 5.7, "lane_marking": 0.99}}
+{"frame": 535, "pixel_pct": {"background": 93.28, "drivable_direct": 5.75, "lane_marking": 0.97}}
+{"frame": 536, "pixel_pct": {"background": 93.22, "drivable_direct": 5.84, "lane_marking": 0.93}}
+{"frame": 537, "pixel_pct": {"background": 93.24, "drivable_direct": 5.86, "lane_marking": 0.9}}
+{"frame": 538, "pixel_pct": {"background": 93.2, "drivable_direct": 5.94, "lane_marking": 0.86}}
+{"frame": 539, "pixel_pct": {"background": 93.19, "drivable_direct": 6.0, "lane_marking": 0.82}}
+{"frame": 540, "pixel_pct": {"background": 93.22, "drivable_direct": 6.0, "lane_marking": 0.78}}
+{"frame": 541, "pixel_pct": {"background": 93.16, "drivable_direct": 6.04, "lane_marking": 0.8}}
+{"frame": 542, "pixel_pct": {"background": 93.11, "drivable_direct": 6.07, "lane_marking": 0.81}}
+{"frame": 543, "pixel_pct": {"background": 93.07, "drivable_direct": 6.13, "lane_marking": 0.81}}
+{"frame": 544, "pixel_pct": {"background": 93.16, "drivable_direct": 6.06, "lane_marking": 0.78}}
+{"frame": 545, "pixel_pct": {"background": 93.29, "drivable_direct": 6.02, "lane_marking": 0.7}}
+{"frame": 546, "pixel_pct": {"background": 93.32, "drivable_direct": 5.99, "lane_marking": 0.69}}
+{"frame": 547, "pixel_pct": {"background": 93.34, "drivable_direct": 5.92, "lane_marking": 0.74}}
+{"frame": 548, "pixel_pct": {"background": 93.37, "drivable_direct": 5.89, "lane_marking": 0.74}}
+{"frame": 549, "pixel_pct": {"background": 93.36, "drivable_direct": 5.87, "lane_marking": 0.77}}
+{"frame": 550, "pixel_pct": {"background": 93.33, "drivable_direct": 5.85, "lane_marking": 0.82}}
+{"frame": 551, "pixel_pct": {"background": 93.31, "drivable_direct": 5.86, "lane_marking": 0.84}}
+{"frame": 552, "pixel_pct": {"background": 93.32, "drivable_direct": 5.85, "lane_marking": 0.84}}
+{"frame": 553, "pixel_pct": {"background": 93.31, "drivable_direct": 5.85, "lane_marking": 0.84}}
+{"frame": 554, "pixel_pct": {"background": 93.25, "drivable_direct": 5.89, "lane_marking": 0.86}}
+{"frame": 555, "pixel_pct": {"background": 93.22, "drivable_direct": 5.91, "lane_marking": 0.87}}
+{"frame": 556, "pixel_pct": {"background": 93.19, "drivable_direct": 5.93, "lane_marking": 0.88}}
+{"frame": 557, "pixel_pct": {"background": 93.16, "drivable_direct": 5.94, "lane_marking": 0.9}}
+{"frame": 558, "pixel_pct": {"background": 93.17, "drivable_direct": 5.92, "lane_marking": 0.91}}
+{"frame": 559, "pixel_pct": {"background": 93.14, "drivable_direct": 6.01, "lane_marking": 0.85}}
+{"frame": 560, "pixel_pct": {"background": 93.07, "drivable_direct": 6.06, "lane_marking": 0.87}}
+{"frame": 561, "pixel_pct": {"background": 93.07, "drivable_direct": 6.06, "lane_marking": 0.87}}
+{"frame": 562, "pixel_pct": {"background": 93.08, "drivable_direct": 6.04, "lane_marking": 0.88}}
+{"frame": 563, "pixel_pct": {"background": 93.12, "drivable_direct": 6.03, "lane_marking": 0.85}}
+{"frame": 564, "pixel_pct": {"background": 93.12, "drivable_direct": 6.02, "lane_marking": 0.85}}
+{"frame": 565, "pixel_pct": {"background": 93.13, "drivable_direct": 6.01, "lane_marking": 0.86}}
+{"frame": 566, "pixel_pct": {"background": 93.16, "drivable_direct": 5.99, "lane_marking": 0.85}}
+{"frame": 567, "pixel_pct": {"background": 93.17, "drivable_direct": 5.99, "lane_marking": 0.84}}
+{"frame": 568, "pixel_pct": {"background": 93.17, "drivable_direct": 6.0, "lane_marking": 0.83}}
+{"frame": 569, "pixel_pct": {"background": 93.19, "drivable_direct": 5.99, "lane_marking": 0.82}}
+{"frame": 570, "pixel_pct": {"background": 93.19, "drivable_direct": 5.99, "lane_marking": 0.82}}
+{"frame": 571, "pixel_pct": {"background": 93.2, "drivable_direct": 5.94, "lane_marking": 0.86}}
+{"frame": 572, "pixel_pct": {"background": 93.25, "drivable_direct": 5.9, "lane_marking": 0.85}}
+{"frame": 573, "pixel_pct": {"background": 93.27, "drivable_direct": 5.9, "lane_marking": 0.84}}
+{"frame": 574, "pixel_pct": {"background": 93.27, "drivable_direct": 5.89, "lane_marking": 0.84}}
+{"frame": 575, "pixel_pct": {"background": 93.34, "drivable_direct": 5.86, "lane_marking": 0.8}}
+{"frame": 576, "pixel_pct": {"background": 93.32, "drivable_direct": 5.86, "lane_marking": 0.81}}
+{"frame": 577, "pixel_pct": {"background": 93.3, "drivable_direct": 5.87, "lane_marking": 0.82}}
+{"frame": 578, "pixel_pct": {"background": 93.33, "drivable_direct": 5.82, "lane_marking": 0.85}}
+{"frame": 579, "pixel_pct": {"background": 93.35, "drivable_direct": 5.79, "lane_marking": 0.86}}
+{"frame": 580, "pixel_pct": {"background": 93.36, "drivable_direct": 5.78, "lane_marking": 0.86}}
+{"frame": 581, "pixel_pct": {"background": 93.38, "drivable_direct": 5.78, "lane_marking": 0.84}}
+{"frame": 582, "pixel_pct": {"background": 93.44, "drivable_direct": 5.71, "lane_marking": 0.85}}
+{"frame": 583, "pixel_pct": {"background": 93.33, "drivable_direct": 5.85, "lane_marking": 0.82}}
+{"frame": 584, "pixel_pct": {"background": 93.33, "drivable_direct": 5.85, "lane_marking": 0.82}}
+{"frame": 585, "pixel_pct": {"background": 93.4, "drivable_direct": 5.77, "lane_marking": 0.83}}
+{"frame": 586, "pixel_pct": {"background": 93.31, "drivable_direct": 5.85, "lane_marking": 0.83}}
+{"frame": 587, "pixel_pct": {"background": 93.32, "drivable_direct": 5.84, "lane_marking": 0.84}}
+{"frame": 588, "pixel_pct": {"background": 93.25, "drivable_direct": 5.88, "lane_marking": 0.87}}
+{"frame": 589, "pixel_pct": {"background": 93.19, "drivable_direct": 5.94, "lane_marking": 0.87}}
+{"frame": 590, "pixel_pct": {"background": 93.16, "drivable_direct": 5.95, "lane_marking": 0.89}}
+{"frame": 591, "pixel_pct": {"background": 93.12, "drivable_direct": 5.95, "lane_marking": 0.93}}
+{"frame": 592, "pixel_pct": {"background": 93.18, "drivable_direct": 5.93, "lane_marking": 0.89}}
+{"frame": 593, "pixel_pct": {"background": 93.22, "drivable_direct": 5.84, "lane_marking": 0.94}}
+{"frame": 594, "pixel_pct": {"background": 93.11, "drivable_direct": 5.9, "lane_marking": 1.0}}
+{"frame": 595, "pixel_pct": {"background": 93.23, "drivable_direct": 5.86, "lane_marking": 0.91}}
+{"frame": 596, "pixel_pct": {"background": 93.27, "drivable_direct": 5.53, "lane_marking": 1.2}}
+{"frame": 597, "pixel_pct": {"background": 93.17, "drivable_direct": 5.58, "lane_marking": 1.25}}
+{"frame": 598, "pixel_pct": {"background": 93.21, "drivable_direct": 5.5, "lane_marking": 1.29}}
+{"frame": 599, "pixel_pct": {"background": 93.59, "drivable_direct": 4.89, "lane_marking": 1.52}}
+{"frame": 600, "pixel_pct": {"background": 93.53, "drivable_direct": 4.8, "lane_marking": 1.66}}
+{"frame": 601, "pixel_pct": {"background": 93.64, "drivable_direct": 4.75, "lane_marking": 1.6}}
+{"frame": 602, "pixel_pct": {"background": 93.75, "drivable_direct": 4.72, "lane_marking": 1.52}}
+{"frame": 603, "pixel_pct": {"background": 93.67, "drivable_direct": 4.78, "lane_marking": 1.55}}
+{"frame": 604, "pixel_pct": {"background": 93.73, "drivable_direct": 4.69, "lane_marking": 1.58}}
+{"frame": 605, "pixel_pct": {"background": 93.71, "drivable_direct": 4.73, "lane_marking": 1.56}}
+{"frame": 606, "pixel_pct": {"background": 93.51, "drivable_direct": 4.86, "lane_marking": 1.63}}
+{"frame": 607, "pixel_pct": {"background": 93.43, "drivable_direct": 4.86, "lane_marking": 1.7}}
+{"frame": 608, "pixel_pct": {"background": 93.53, "drivable_direct": 4.72, "lane_marking": 1.75}}
+{"frame": 609, "pixel_pct": {"background": 93.51, "drivable_direct": 4.73, "lane_marking": 1.77}}
+{"frame": 610, "pixel_pct": {"background": 93.47, "drivable_direct": 4.82, "lane_marking": 1.71}}
+{"frame": 611, "pixel_pct": {"background": 93.26, "drivable_direct": 5.01, "lane_marking": 1.73}}
+{"frame": 612, "pixel_pct": {"background": 93.17, "drivable_direct": 5.03, "lane_marking": 1.8}}
+{"frame": 613, "pixel_pct": {"background": 93.39, "drivable_direct": 4.93, "lane_marking": 1.69}}
+{"frame": 614, "pixel_pct": {"background": 93.55, "drivable_direct": 4.83, "lane_marking": 1.62}}
+{"frame": 615, "pixel_pct": {"background": 93.53, "drivable_direct": 4.79, "lane_marking": 1.68}}
+{"frame": 616, "pixel_pct": {"background": 93.37, "drivable_direct": 4.83, "lane_marking": 1.8}}
+{"frame": 617, "pixel_pct": {"background": 93.2, "drivable_direct": 4.97, "lane_marking": 1.83}}
+{"frame": 618, "pixel_pct": {"background": 93.4, "drivable_direct": 4.84, "lane_marking": 1.77}}
+{"frame": 619, "pixel_pct": {"background": 93.16, "drivable_direct": 4.95, "lane_marking": 1.89}}
+{"frame": 620, "pixel_pct": {"background": 93.26, "drivable_direct": 4.89, "lane_marking": 1.85}}
+{"frame": 621, "pixel_pct": {"background": 93.34, "drivable_direct": 4.96, "lane_marking": 1.7}}
+{"frame": 622, "pixel_pct": {"background": 93.38, "drivable_direct": 4.98, "lane_marking": 1.63}}
+{"frame": 623, "pixel_pct": {"background": 93.27, "drivable_direct": 4.96, "drivable_alternative": 0.0, "lane_marking": 1.77}}
+{"frame": 624, "pixel_pct": {"background": 93.31, "drivable_direct": 4.91, "drivable_alternative": 0.0, "lane_marking": 1.78}}
+{"frame": 625, "pixel_pct": {"background": 93.23, "drivable_direct": 5.05, "drivable_alternative": 0.0, "lane_marking": 1.72}}
+{"frame": 626, "pixel_pct": {"background": 93.32, "drivable_direct": 5.01, "lane_marking": 1.67}}
+{"frame": 627, "pixel_pct": {"background": 93.25, "drivable_direct": 4.94, "drivable_alternative": 0.0, "lane_marking": 1.81}}
+{"frame": 628, "pixel_pct": {"background": 92.85, "drivable_direct": 5.11, "drivable_alternative": 0.03, "lane_marking": 2.02}}
+{"frame": 629, "pixel_pct": {"background": 93.0, "drivable_direct": 5.05, "drivable_alternative": 0.01, "lane_marking": 1.94}}
+{"frame": 630, "pixel_pct": {"background": 93.06, "drivable_direct": 5.1, "drivable_alternative": 0.0, "lane_marking": 1.83}}
+{"frame": 631, "pixel_pct": {"background": 93.1, "drivable_direct": 5.05, "drivable_alternative": 0.01, "lane_marking": 1.84}}
+{"frame": 632, "pixel_pct": {"background": 93.09, "drivable_direct": 5.02, "drivable_alternative": 0.02, "lane_marking": 1.88}}
+{"frame": 633, "pixel_pct": {"background": 92.98, "drivable_direct": 5.05, "drivable_alternative": 0.01, "lane_marking": 1.95}}
+{"frame": 634, "pixel_pct": {"background": 92.89, "drivable_direct": 5.16, "drivable_alternative": 0.0, "lane_marking": 1.95}}
+{"frame": 635, "pixel_pct": {"background": 92.92, "drivable_direct": 5.14, "lane_marking": 1.94}}
+{"frame": 636, "pixel_pct": {"background": 92.83, "drivable_direct": 5.17, "drivable_alternative": 0.01, "lane_marking": 1.99}}
+{"frame": 637, "pixel_pct": {"background": 92.84, "drivable_direct": 5.17, "drivable_alternative": 0.0, "lane_marking": 1.99}}
+{"frame": 638, "pixel_pct": {"background": 92.6, "drivable_direct": 5.1, "drivable_alternative": 0.12, "lane_marking": 2.19}}
+{"frame": 639, "pixel_pct": {"background": 92.64, "drivable_direct": 5.18, "drivable_alternative": 0.01, "lane_marking": 2.17}}
+{"frame": 640, "pixel_pct": {"background": 92.79, "drivable_direct": 5.07, "drivable_alternative": 0.08, "lane_marking": 2.06}}
+{"frame": 641, "pixel_pct": {"background": 92.69, "drivable_direct": 5.14, "drivable_alternative": 0.06, "lane_marking": 2.11}}
+{"frame": 642, "pixel_pct": {"background": 92.82, "drivable_direct": 4.99, "drivable_alternative": 0.09, "lane_marking": 2.1}}
+{"frame": 643, "pixel_pct": {"background": 92.66, "drivable_direct": 5.04, "drivable_alternative": 0.04, "lane_marking": 2.27}}
+{"frame": 644, "pixel_pct": {"background": 92.74, "drivable_direct": 5.08, "drivable_alternative": 0.01, "lane_marking": 2.17}}
+{"frame": 645, "pixel_pct": {"background": 92.77, "drivable_direct": 4.8, "drivable_alternative": 0.17, "lane_marking": 2.26}}
+{"frame": 646, "pixel_pct": {"background": 92.7, "drivable_direct": 4.88, "drivable_alternative": 0.19, "lane_marking": 2.24}}
+{"frame": 647, "pixel_pct": {"background": 92.79, "drivable_direct": 4.67, "drivable_alternative": 0.42, "lane_marking": 2.12}}
+{"frame": 648, "pixel_pct": {"background": 92.4, "drivable_direct": 4.68, "drivable_alternative": 0.62, "lane_marking": 2.3}}
+{"frame": 649, "pixel_pct": {"background": 92.89, "drivable_direct": 4.78, "drivable_alternative": 0.23, "lane_marking": 2.09}}
+{"frame": 650, "pixel_pct": {"background": 92.74, "drivable_direct": 4.82, "drivable_alternative": 0.28, "lane_marking": 2.16}}
+{"frame": 651, "pixel_pct": {"background": 92.87, "drivable_direct": 4.74, "drivable_alternative": 0.34, "lane_marking": 2.05}}
+{"frame": 652, "pixel_pct": {"background": 92.87, "drivable_direct": 4.66, "drivable_alternative": 0.21, "lane_marking": 2.25}}
+{"frame": 653, "pixel_pct": {"background": 92.26, "drivable_direct": 4.79, "drivable_alternative": 0.75, "lane_marking": 2.19}}
+{"frame": 654, "pixel_pct": {"background": 92.74, "drivable_direct": 4.75, "drivable_alternative": 0.39, "lane_marking": 2.11}}
+{"frame": 655, "pixel_pct": {"background": 92.11, "drivable_direct": 4.77, "drivable_alternative": 0.91, "lane_marking": 2.21}}
+{"frame": 656, "pixel_pct": {"background": 91.65, "drivable_direct": 4.83, "drivable_alternative": 1.32, "lane_marking": 2.2}}
+{"frame": 657, "pixel_pct": {"background": 91.64, "drivable_direct": 4.84, "drivable_alternative": 1.35, "lane_marking": 2.17}}
+{"frame": 658, "pixel_pct": {"background": 91.6, "drivable_direct": 4.82, "drivable_alternative": 1.36, "lane_marking": 2.22}}
+{"frame": 659, "pixel_pct": {"background": 91.56, "drivable_direct": 4.71, "drivable_alternative": 1.41, "lane_marking": 2.32}}
+{"frame": 660, "pixel_pct": {"background": 91.33, "drivable_direct": 4.71, "drivable_alternative": 1.63, "lane_marking": 2.33}}
+{"frame": 661, "pixel_pct": {"background": 90.95, "drivable_direct": 4.99, "drivable_alternative": 1.66, "lane_marking": 2.4}}
+{"frame": 662, "pixel_pct": {"background": 90.86, "drivable_direct": 4.84, "drivable_alternative": 1.83, "lane_marking": 2.47}}
+{"frame": 663, "pixel_pct": {"background": 90.84, "drivable_direct": 4.85, "drivable_alternative": 1.87, "lane_marking": 2.44}}
+{"frame": 664, "pixel_pct": {"background": 90.7, "drivable_direct": 4.85, "drivable_alternative": 1.9, "lane_marking": 2.55}}
+{"frame": 665, "pixel_pct": {"background": 90.7, "drivable_direct": 4.78, "drivable_alternative": 1.98, "lane_marking": 2.53}}
+{"frame": 666, "pixel_pct": {"background": 90.61, "drivable_direct": 4.79, "drivable_alternative": 2.09, "lane_marking": 2.51}}
+{"frame": 667, "pixel_pct": {"background": 90.43, "drivable_direct": 4.81, "drivable_alternative": 2.22, "lane_marking": 2.54}}
+{"frame": 668, "pixel_pct": {"background": 90.01, "drivable_direct": 5.01, "drivable_alternative": 2.26, "lane_marking": 2.72}}
+{"frame": 669, "pixel_pct": {"background": 90.38, "drivable_direct": 4.88, "drivable_alternative": 2.2, "lane_marking": 2.54}}
+{"frame": 670, "pixel_pct": {"background": 90.4, "drivable_direct": 4.8, "drivable_alternative": 2.15, "lane_marking": 2.65}}
+{"frame": 671, "pixel_pct": {"background": 90.0, "drivable_direct": 5.01, "drivable_alternative": 2.3, "lane_marking": 2.69}}
+{"frame": 672, "pixel_pct": {"background": 90.17, "drivable_direct": 4.83, "drivable_alternative": 2.41, "lane_marking": 2.6}}
+{"frame": 673, "pixel_pct": {"background": 90.04, "drivable_direct": 4.83, "drivable_alternative": 2.56, "lane_marking": 2.58}}
+{"frame": 674, "pixel_pct": {"background": 89.93, "drivable_direct": 4.81, "drivable_alternative": 2.61, "lane_marking": 2.65}}
+{"frame": 675, "pixel_pct": {"background": 89.88, "drivable_direct": 4.79, "drivable_alternative": 2.62, "lane_marking": 2.71}}
+{"frame": 676, "pixel_pct": {"background": 89.81, "drivable_direct": 4.77, "drivable_alternative": 2.77, "lane_marking": 2.65}}
+{"frame": 677, "pixel_pct": {"background": 89.67, "drivable_direct": 4.68, "drivable_alternative": 2.88, "lane_marking": 2.77}}
+{"frame": 678, "pixel_pct": {"background": 89.56, "drivable_direct": 4.65, "drivable_alternative": 2.95, "lane_marking": 2.84}}
+{"frame": 679, "pixel_pct": {"background": 89.5, "drivable_direct": 4.69, "drivable_alternative": 2.98, "lane_marking": 2.83}}
+{"frame": 680, "pixel_pct": {"background": 89.35, "drivable_direct": 4.7, "drivable_alternative": 3.04, "lane_marking": 2.91}}
+{"frame": 681, "pixel_pct": {"background": 89.3, "drivable_direct": 4.62, "drivable_alternative": 3.1, "lane_marking": 2.97}}
+{"frame": 682, "pixel_pct": {"background": 89.17, "drivable_direct": 4.6, "drivable_alternative": 3.24, "lane_marking": 2.99}}
+{"frame": 683, "pixel_pct": {"background": 89.27, "drivable_direct": 4.57, "drivable_alternative": 3.17, "lane_marking": 2.99}}
+{"frame": 684, "pixel_pct": {"background": 88.97, "drivable_direct": 4.56, "drivable_alternative": 3.32, "lane_marking": 3.15}}
+{"frame": 685, "pixel_pct": {"background": 88.85, "drivable_direct": 4.53, "drivable_alternative": 3.48, "lane_marking": 3.14}}
+{"frame": 686, "pixel_pct": {"background": 88.64, "drivable_direct": 4.6, "drivable_alternative": 3.55, "lane_marking": 3.21}}
+{"frame": 687, "pixel_pct": {"background": 88.54, "drivable_direct": 4.57, "drivable_alternative": 3.7, "lane_marking": 3.18}}
+{"frame": 688, "pixel_pct": {"background": 88.24, "drivable_direct": 4.6, "drivable_alternative": 3.86, "lane_marking": 3.3}}
+{"frame": 689, "pixel_pct": {"background": 88.16, "drivable_direct": 4.61, "drivable_alternative": 3.89, "lane_marking": 3.35}}
+{"frame": 690, "pixel_pct": {"background": 88.04, "drivable_direct": 4.65, "drivable_alternative": 3.93, "lane_marking": 3.38}}
+{"frame": 691, "pixel_pct": {"background": 87.93, "drivable_direct": 4.63, "drivable_alternative": 4.07, "lane_marking": 3.37}}
+{"frame": 692, "pixel_pct": {"background": 87.74, "drivable_direct": 4.67, "drivable_alternative": 4.21, "lane_marking": 3.39}}
+{"frame": 693, "pixel_pct": {"background": 87.58, "drivable_direct": 4.71, "drivable_alternative": 4.18, "lane_marking": 3.53}}
+{"frame": 694, "pixel_pct": {"background": 87.42, "drivable_direct": 4.69, "drivable_alternative": 4.28, "lane_marking": 3.61}}
+{"frame": 695, "pixel_pct": {"background": 87.22, "drivable_direct": 4.7, "drivable_alternative": 4.39, "lane_marking": 3.69}}
+{"frame": 696, "pixel_pct": {"background": 87.34, "drivable_direct": 4.65, "drivable_alternative": 4.46, "lane_marking": 3.55}}
+{"frame": 697, "pixel_pct": {"background": 87.22, "drivable_direct": 4.72, "drivable_alternative": 4.52, "lane_marking": 3.54}}
+{"frame": 698, "pixel_pct": {"background": 87.09, "drivable_direct": 4.67, "drivable_alternative": 4.67, "lane_marking": 3.57}}
+{"frame": 699, "pixel_pct": {"background": 86.93, "drivable_direct": 4.67, "drivable_alternative": 4.82, "lane_marking": 3.58}}
+{"frame": 700, "pixel_pct": {"background": 86.69, "drivable_direct": 4.81, "drivable_alternative": 4.78, "lane_marking": 3.71}}
+{"frame": 701, "pixel_pct": {"background": 86.45, "drivable_direct": 4.87, "drivable_alternative": 4.98, "lane_marking": 3.69}}
+{"frame": 702, "pixel_pct": {"background": 86.31, "drivable_direct": 4.66, "drivable_alternative": 5.22, "lane_marking": 3.81}}
+{"frame": 703, "pixel_pct": {"background": 86.08, "drivable_direct": 4.72, "drivable_alternative": 5.41, "lane_marking": 3.78}}
+{"frame": 704, "pixel_pct": {"background": 85.96, "drivable_direct": 4.68, "drivable_alternative": 5.59, "lane_marking": 3.78}}
+{"frame": 705, "pixel_pct": {"background": 85.77, "drivable_direct": 4.69, "drivable_alternative": 5.64, "lane_marking": 3.9}}
+{"frame": 706, "pixel_pct": {"background": 85.83, "drivable_direct": 4.71, "drivable_alternative": 5.68, "lane_marking": 3.78}}
+{"frame": 707, "pixel_pct": {"background": 85.71, "drivable_direct": 4.67, "drivable_alternative": 5.74, "lane_marking": 3.88}}
+{"frame": 708, "pixel_pct": {"background": 85.66, "drivable_direct": 4.7, "drivable_alternative": 5.75, "lane_marking": 3.89}}
+{"frame": 709, "pixel_pct": {"background": 85.2, "drivable_direct": 4.78, "drivable_alternative": 6.2, "lane_marking": 3.82}}
+{"frame": 710, "pixel_pct": {"background": 84.84, "drivable_direct": 4.7, "drivable_alternative": 6.5, "lane_marking": 3.96}}
+{"frame": 711, "pixel_pct": {"background": 84.92, "drivable_direct": 4.73, "drivable_alternative": 6.37, "lane_marking": 3.98}}
+{"frame": 712, "pixel_pct": {"background": 85.01, "drivable_direct": 4.66, "drivable_alternative": 6.38, "lane_marking": 3.95}}
+{"frame": 713, "pixel_pct": {"background": 84.99, "drivable_direct": 4.76, "drivable_alternative": 6.26, "lane_marking": 3.99}}
+{"frame": 714, "pixel_pct": {"background": 84.98, "drivable_direct": 5.06, "drivable_alternative": 5.96, "lane_marking": 4.0}}
+{"frame": 715, "pixel_pct": {"background": 84.82, "drivable_direct": 6.03, "drivable_alternative": 5.08, "lane_marking": 4.07}}
+{"frame": 716, "pixel_pct": {"background": 84.95, "drivable_direct": 5.94, "drivable_alternative": 5.13, "lane_marking": 3.98}}
+{"frame": 717, "pixel_pct": {"background": 84.9, "drivable_direct": 5.31, "drivable_alternative": 5.82, "lane_marking": 3.97}}
+{"frame": 718, "pixel_pct": {"background": 84.75, "drivable_direct": 5.74, "drivable_alternative": 5.43, "lane_marking": 4.08}}
+{"frame": 719, "pixel_pct": {"background": 84.84, "drivable_direct": 6.05, "drivable_alternative": 5.01, "lane_marking": 4.1}}
+{"frame": 720, "pixel_pct": {"background": 85.05, "drivable_direct": 5.99, "drivable_alternative": 5.07, "lane_marking": 3.88}}
+{"frame": 721, "pixel_pct": {"background": 85.08, "drivable_direct": 5.91, "drivable_alternative": 5.05, "lane_marking": 3.96}}
+{"frame": 722, "pixel_pct": {"background": 84.99, "drivable_direct": 5.97, "drivable_alternative": 4.98, "lane_marking": 4.05}}
+{"frame": 723, "pixel_pct": {"background": 85.1, "drivable_direct": 5.8, "drivable_alternative": 5.18, "lane_marking": 3.92}}
+{"frame": 724, "pixel_pct": {"background": 84.97, "drivable_direct": 5.78, "drivable_alternative": 5.18, "lane_marking": 4.07}}
+{"frame": 725, "pixel_pct": {"background": 84.94, "drivable_direct": 5.74, "drivable_alternative": 5.3, "lane_marking": 4.02}}
+{"frame": 726, "pixel_pct": {"background": 84.94, "drivable_direct": 5.15, "drivable_alternative": 5.81, "lane_marking": 4.11}}
+{"frame": 727, "pixel_pct": {"background": 84.93, "drivable_direct": 4.74, "drivable_alternative": 6.35, "lane_marking": 3.98}}
+{"frame": 728, "pixel_pct": {"background": 84.98, "drivable_direct": 4.76, "drivable_alternative": 6.36, "lane_marking": 3.9}}
+{"frame": 729, "pixel_pct": {"background": 85.07, "drivable_direct": 4.74, "drivable_alternative": 6.32, "lane_marking": 3.87}}
+{"frame": 730, "pixel_pct": {"background": 85.05, "drivable_direct": 4.72, "drivable_alternative": 6.33, "lane_marking": 3.9}}
+{"frame": 731, "pixel_pct": {"background": 85.0, "drivable_direct": 5.75, "drivable_alternative": 5.2, "lane_marking": 4.05}}
+{"frame": 732, "pixel_pct": {"background": 85.27, "drivable_direct": 6.01, "drivable_alternative": 4.85, "lane_marking": 3.88}}
+{"frame": 733, "pixel_pct": {"background": 85.29, "drivable_direct": 6.22, "drivable_alternative": 4.7, "lane_marking": 3.79}}
+{"frame": 734, "pixel_pct": {"background": 85.24, "drivable_direct": 5.88, "drivable_alternative": 5.09, "lane_marking": 3.79}}
+{"frame": 735, "pixel_pct": {"background": 85.19, "drivable_direct": 6.25, "drivable_alternative": 4.78, "lane_marking": 3.79}}
+{"frame": 736, "pixel_pct": {"background": 85.19, "drivable_direct": 5.94, "drivable_alternative": 5.1, "lane_marking": 3.78}}
+{"frame": 737, "pixel_pct": {"background": 85.09, "drivable_direct": 6.29, "drivable_alternative": 4.74, "lane_marking": 3.87}}
+{"frame": 738, "pixel_pct": {"background": 85.12, "drivable_direct": 5.85, "drivable_alternative": 5.17, "lane_marking": 3.86}}
+{"frame": 739, "pixel_pct": {"background": 85.12, "drivable_direct": 6.33, "drivable_alternative": 4.74, "lane_marking": 3.82}}
+{"frame": 740, "pixel_pct": {"background": 85.0, "drivable_direct": 6.05, "drivable_alternative": 5.08, "lane_marking": 3.87}}
+{"frame": 741, "pixel_pct": {"background": 84.89, "drivable_direct": 5.17, "drivable_alternative": 5.97, "lane_marking": 3.97}}
+{"frame": 742, "pixel_pct": {"background": 84.79, "drivable_direct": 6.23, "drivable_alternative": 4.93, "lane_marking": 4.06}}
+{"frame": 743, "pixel_pct": {"background": 84.65, "drivable_direct": 6.22, "drivable_alternative": 5.04, "lane_marking": 4.1}}
+{"frame": 744, "pixel_pct": {"background": 84.61, "drivable_direct": 5.69, "drivable_alternative": 5.57, "lane_marking": 4.13}}
+{"frame": 745, "pixel_pct": {"background": 84.51, "drivable_direct": 5.26, "drivable_alternative": 6.05, "lane_marking": 4.18}}
+{"frame": 746, "pixel_pct": {"background": 84.42, "drivable_direct": 5.22, "drivable_alternative": 6.16, "lane_marking": 4.2}}
+{"frame": 747, "pixel_pct": {"background": 84.36, "drivable_direct": 5.97, "drivable_alternative": 5.45, "lane_marking": 4.22}}
+{"frame": 748, "pixel_pct": {"background": 84.3, "drivable_direct": 6.35, "drivable_alternative": 5.05, "lane_marking": 4.3}}
+{"frame": 749, "pixel_pct": {"background": 84.18, "drivable_direct": 5.39, "drivable_alternative": 6.12, "lane_marking": 4.31}}
+{"frame": 750, "pixel_pct": {"background": 84.08, "drivable_direct": 5.21, "drivable_alternative": 6.37, "lane_marking": 4.33}}
+{"frame": 751, "pixel_pct": {"background": 84.14, "drivable_direct": 5.17, "drivable_alternative": 6.42, "lane_marking": 4.27}}
+{"frame": 752, "pixel_pct": {"background": 84.16, "drivable_direct": 5.15, "drivable_alternative": 6.42, "lane_marking": 4.27}}
+{"frame": 753, "pixel_pct": {"background": 84.11, "drivable_direct": 5.36, "drivable_alternative": 6.13, "lane_marking": 4.4}}
+{"frame": 754, "pixel_pct": {"background": 84.19, "drivable_direct": 5.18, "drivable_alternative": 6.26, "lane_marking": 4.37}}
+{"frame": 755, "pixel_pct": {"background": 84.06, "drivable_direct": 5.2, "drivable_alternative": 6.4, "lane_marking": 4.34}}
+{"frame": 756, "pixel_pct": {"background": 84.08, "drivable_direct": 5.17, "drivable_alternative": 6.41, "lane_marking": 4.34}}
+{"frame": 757, "pixel_pct": {"background": 84.12, "drivable_direct": 5.12, "drivable_alternative": 6.44, "lane_marking": 4.32}}
+{"frame": 758, "pixel_pct": {"background": 84.27, "drivable_direct": 5.06, "drivable_alternative": 6.43, "lane_marking": 4.24}}
+{"frame": 759, "pixel_pct": {"background": 84.24, "drivable_direct": 5.04, "drivable_alternative": 6.41, "lane_marking": 4.3}}
+{"frame": 760, "pixel_pct": {"background": 84.42, "drivable_direct": 5.01, "drivable_alternative": 6.4, "lane_marking": 4.17}}
+{"frame": 761, "pixel_pct": {"background": 84.54, "drivable_direct": 4.91, "drivable_alternative": 6.4, "lane_marking": 4.15}}
+{"frame": 762, "pixel_pct": {"background": 84.54, "drivable_direct": 4.88, "drivable_alternative": 6.33, "lane_marking": 4.25}}
+{"frame": 763, "pixel_pct": {"background": 84.49, "drivable_direct": 4.87, "drivable_alternative": 6.34, "lane_marking": 4.29}}
+{"frame": 764, "pixel_pct": {"background": 84.74, "drivable_direct": 4.75, "drivable_alternative": 6.38, "lane_marking": 4.12}}
+{"frame": 765, "pixel_pct": {"background": 84.78, "drivable_direct": 4.73, "drivable_alternative": 6.4, "lane_marking": 4.08}}
+{"frame": 766, "pixel_pct": {"background": 84.81, "drivable_direct": 4.87, "drivable_alternative": 6.19, "lane_marking": 4.12}}
+{"frame": 767, "pixel_pct": {"background": 84.87, "drivable_direct": 4.78, "drivable_alternative": 6.22, "lane_marking": 4.13}}
+{"frame": 768, "pixel_pct": {"background": 84.84, "drivable_direct": 4.66, "drivable_alternative": 6.41, "lane_marking": 4.09}}
+{"frame": 769, "pixel_pct": {"background": 84.77, "drivable_direct": 5.0, "drivable_alternative": 6.04, "lane_marking": 4.2}}
+{"frame": 770, "pixel_pct": {"background": 84.93, "drivable_direct": 4.62, "drivable_alternative": 6.33, "lane_marking": 4.12}}
+{"frame": 771, "pixel_pct": {"background": 84.81, "drivable_direct": 4.57, "drivable_alternative": 6.46, "lane_marking": 4.15}}
+{"frame": 772, "pixel_pct": {"background": 84.97, "drivable_direct": 4.51, "drivable_alternative": 6.43, "lane_marking": 4.09}}
+{"frame": 773, "pixel_pct": {"background": 84.98, "drivable_direct": 4.9, "drivable_alternative": 5.97, "lane_marking": 4.15}}
+{"frame": 774, "pixel_pct": {"background": 84.89, "drivable_direct": 4.85, "drivable_alternative": 6.07, "lane_marking": 4.19}}
+{"frame": 775, "pixel_pct": {"background": 84.85, "drivable_direct": 4.87, "drivable_alternative": 6.09, "lane_marking": 4.19}}
+{"frame": 776, "pixel_pct": {"background": 84.88, "drivable_direct": 4.91, "drivable_alternative": 6.02, "lane_marking": 4.19}}
+{"frame": 777, "pixel_pct": {"background": 84.82, "drivable_direct": 4.49, "drivable_alternative": 6.46, "lane_marking": 4.23}}
+{"frame": 778, "pixel_pct": {"background": 84.82, "drivable_direct": 4.48, "drivable_alternative": 6.5, "lane_marking": 4.2}}
+{"frame": 779, "pixel_pct": {"background": 84.78, "drivable_direct": 4.54, "drivable_alternative": 6.44, "lane_marking": 4.24}}
+{"frame": 780, "pixel_pct": {"background": 84.64, "drivable_direct": 4.86, "drivable_alternative": 6.22, "lane_marking": 4.28}}
+{"frame": 781, "pixel_pct": {"background": 84.68, "drivable_direct": 5.26, "drivable_alternative": 5.8, "lane_marking": 4.26}}
+{"frame": 782, "pixel_pct": {"background": 84.63, "drivable_direct": 5.21, "drivable_alternative": 6.02, "lane_marking": 4.15}}
+{"frame": 783, "pixel_pct": {"background": 84.55, "drivable_direct": 5.53, "drivable_alternative": 5.67, "lane_marking": 4.25}}
+{"frame": 784, "pixel_pct": {"background": 84.41, "drivable_direct": 4.64, "drivable_alternative": 6.69, "lane_marking": 4.26}}
+{"frame": 785, "pixel_pct": {"background": 84.28, "drivable_direct": 4.7, "drivable_alternative": 6.75, "lane_marking": 4.27}}
+{"frame": 786, "pixel_pct": {"background": 84.35, "drivable_direct": 4.69, "drivable_alternative": 6.81, "lane_marking": 4.15}}
+{"frame": 787, "pixel_pct": {"background": 84.24, "drivable_direct": 4.72, "drivable_alternative": 6.76, "lane_marking": 4.28}}
+{"frame": 788, "pixel_pct": {"background": 84.14, "drivable_direct": 4.75, "drivable_alternative": 6.84, "lane_marking": 4.27}}
+{"frame": 789, "pixel_pct": {"background": 83.96, "drivable_direct": 4.76, "drivable_alternative": 6.97, "lane_marking": 4.31}}
+{"frame": 790, "pixel_pct": {"background": 83.94, "drivable_direct": 4.79, "drivable_alternative": 7.03, "lane_marking": 4.24}}
+{"frame": 791, "pixel_pct": {"background": 83.81, "drivable_direct": 4.78, "drivable_alternative": 6.98, "lane_marking": 4.43}}
+{"frame": 792, "pixel_pct": {"background": 83.85, "drivable_direct": 4.78, "drivable_alternative": 7.04, "lane_marking": 4.33}}
+{"frame": 793, "pixel_pct": {"background": 84.04, "drivable_direct": 4.77, "drivable_alternative": 6.95, "lane_marking": 4.25}}
+{"frame": 794, "pixel_pct": {"background": 84.25, "drivable_direct": 4.77, "drivable_alternative": 6.72, "lane_marking": 4.26}}
+{"frame": 795, "pixel_pct": {"background": 83.98, "drivable_direct": 4.8, "drivable_alternative": 6.87, "lane_marking": 4.35}}
+{"frame": 796, "pixel_pct": {"background": 84.31, "drivable_direct": 4.79, "drivable_alternative": 6.76, "lane_marking": 4.14}}
+{"frame": 797, "pixel_pct": {"background": 84.41, "drivable_direct": 4.83, "drivable_alternative": 6.66, "lane_marking": 4.09}}
+{"frame": 798, "pixel_pct": {"background": 84.25, "drivable_direct": 4.97, "drivable_alternative": 6.64, "lane_marking": 4.14}}
+{"frame": 799, "pixel_pct": {"background": 84.02, "drivable_direct": 4.79, "drivable_alternative": 6.91, "lane_marking": 4.28}}
+{"frame": 800, "pixel_pct": {"background": 84.03, "drivable_direct": 5.0, "drivable_alternative": 6.58, "lane_marking": 4.39}}
+{"frame": 801, "pixel_pct": {"background": 83.73, "drivable_direct": 5.59, "drivable_alternative": 6.23, "lane_marking": 4.45}}
+{"frame": 802, "pixel_pct": {"background": 83.89, "drivable_direct": 4.93, "drivable_alternative": 6.77, "lane_marking": 4.41}}
+{"frame": 803, "pixel_pct": {"background": 83.6, "drivable_direct": 4.95, "drivable_alternative": 7.07, "lane_marking": 4.38}}
+{"frame": 804, "pixel_pct": {"background": 83.86, "drivable_direct": 4.97, "drivable_alternative": 6.87, "lane_marking": 4.3}}
+{"frame": 805, "pixel_pct": {"background": 83.83, "drivable_direct": 5.01, "drivable_alternative": 6.82, "lane_marking": 4.34}}
+{"frame": 806, "pixel_pct": {"background": 84.22, "drivable_direct": 5.01, "drivable_alternative": 6.76, "lane_marking": 4.01}}
+{"frame": 807, "pixel_pct": {"background": 84.07, "drivable_direct": 4.95, "drivable_alternative": 6.83, "lane_marking": 4.16}}
+{"frame": 808, "pixel_pct": {"background": 84.43, "drivable_direct": 4.84, "drivable_alternative": 6.56, "lane_marking": 4.17}}
+{"frame": 809, "pixel_pct": {"background": 84.18, "drivable_direct": 4.79, "drivable_alternative": 6.48, "lane_marking": 4.55}}
+{"frame": 810, "pixel_pct": {"background": 84.54, "drivable_direct": 4.76, "drivable_alternative": 6.48, "lane_marking": 4.22}}
+{"frame": 811, "pixel_pct": {"background": 83.76, "drivable_direct": 4.74, "drivable_alternative": 7.01, "lane_marking": 4.5}}
+{"frame": 812, "pixel_pct": {"background": 84.5, "drivable_direct": 4.7, "drivable_alternative": 6.62, "lane_marking": 4.18}}
+{"frame": 813, "pixel_pct": {"background": 84.11, "drivable_direct": 4.68, "drivable_alternative": 6.79, "lane_marking": 4.42}}
+{"frame": 814, "pixel_pct": {"background": 84.15, "drivable_direct": 4.62, "drivable_alternative": 6.85, "lane_marking": 4.38}}
+{"frame": 815, "pixel_pct": {"background": 85.48, "drivable_direct": 4.69, "drivable_alternative": 5.66, "lane_marking": 4.18}}
+{"frame": 816, "pixel_pct": {"background": 85.74, "drivable_direct": 4.5, "drivable_alternative": 5.78, "lane_marking": 3.98}}
+{"frame": 817, "pixel_pct": {"background": 85.88, "drivable_direct": 4.51, "drivable_alternative": 5.68, "lane_marking": 3.93}}
+{"frame": 818, "pixel_pct": {"background": 85.79, "drivable_direct": 4.56, "drivable_alternative": 5.73, "lane_marking": 3.93}}
+{"frame": 819, "pixel_pct": {"background": 85.82, "drivable_direct": 4.59, "drivable_alternative": 5.59, "lane_marking": 4.01}}
+{"frame": 820, "pixel_pct": {"background": 84.85, "drivable_direct": 4.52, "drivable_alternative": 6.49, "lane_marking": 4.13}}
+{"frame": 821, "pixel_pct": {"background": 84.63, "drivable_direct": 4.55, "drivable_alternative": 6.73, "lane_marking": 4.09}}
+{"frame": 822, "pixel_pct": {"background": 84.95, "drivable_direct": 4.54, "drivable_alternative": 6.44, "lane_marking": 4.07}}
+{"frame": 823, "pixel_pct": {"background": 85.29, "drivable_direct": 4.58, "drivable_alternative": 5.99, "lane_marking": 4.14}}
+{"frame": 824, "pixel_pct": {"background": 85.52, "drivable_direct": 4.53, "drivable_alternative": 5.99, "lane_marking": 3.96}}
+{"frame": 825, "pixel_pct": {"background": 85.86, "drivable_direct": 4.51, "drivable_alternative": 5.62, "lane_marking": 4.01}}
+{"frame": 826, "pixel_pct": {"background": 85.42, "drivable_direct": 4.54, "drivable_alternative": 6.0, "lane_marking": 4.04}}
+{"frame": 827, "pixel_pct": {"background": 84.7, "drivable_direct": 4.56, "drivable_alternative": 6.52, "lane_marking": 4.22}}
+{"frame": 828, "pixel_pct": {"background": 84.31, "drivable_direct": 4.64, "drivable_alternative": 6.78, "lane_marking": 4.28}}
+{"frame": 829, "pixel_pct": {"background": 84.49, "drivable_direct": 4.59, "drivable_alternative": 6.63, "lane_marking": 4.29}}
+{"frame": 830, "pixel_pct": {"background": 84.25, "drivable_direct": 4.66, "drivable_alternative": 6.67, "lane_marking": 4.41}}
+{"frame": 831, "pixel_pct": {"background": 84.09, "drivable_direct": 4.68, "drivable_alternative": 6.89, "lane_marking": 4.35}}
+{"frame": 832, "pixel_pct": {"background": 84.24, "drivable_direct": 4.71, "drivable_alternative": 6.57, "lane_marking": 4.49}}
+{"frame": 833, "pixel_pct": {"background": 84.08, "drivable_direct": 4.64, "drivable_alternative": 6.83, "lane_marking": 4.45}}
+{"frame": 834, "pixel_pct": {"background": 83.84, "drivable_direct": 4.71, "drivable_alternative": 6.95, "lane_marking": 4.5}}
+{"frame": 835, "pixel_pct": {"background": 83.75, "drivable_direct": 4.74, "drivable_alternative": 7.11, "lane_marking": 4.41}}
+{"frame": 836, "pixel_pct": {"background": 83.93, "drivable_direct": 4.72, "drivable_alternative": 7.03, "lane_marking": 4.32}}
+{"frame": 837, "pixel_pct": {"background": 83.63, "drivable_direct": 4.71, "drivable_alternative": 7.16, "lane_marking": 4.5}}
+{"frame": 838, "pixel_pct": {"background": 83.53, "drivable_direct": 4.75, "drivable_alternative": 7.23, "lane_marking": 4.49}}
+{"frame": 839, "pixel_pct": {"background": 83.32, "drivable_direct": 4.74, "drivable_alternative": 7.08, "lane_marking": 4.85}}
+{"frame": 840, "pixel_pct": {"background": 83.41, "drivable_direct": 4.72, "drivable_alternative": 7.09, "lane_marking": 4.77}}
+{"frame": 841, "pixel_pct": {"background": 83.69, "drivable_direct": 4.79, "drivable_alternative": 6.99, "lane_marking": 4.54}}
+{"frame": 842, "pixel_pct": {"background": 83.56, "drivable_direct": 4.82, "drivable_alternative": 6.95, "lane_marking": 4.68}}
+{"frame": 843, "pixel_pct": {"background": 83.69, "drivable_direct": 4.77, "drivable_alternative": 7.03, "lane_marking": 4.5}}
+{"frame": 844, "pixel_pct": {"background": 83.72, "drivable_direct": 4.73, "drivable_alternative": 7.12, "lane_marking": 4.42}}
+{"frame": 845, "pixel_pct": {"background": 84.81, "drivable_direct": 4.75, "drivable_alternative": 6.41, "lane_marking": 4.03}}
+{"frame": 846, "pixel_pct": {"background": 84.06, "drivable_direct": 4.72, "drivable_alternative": 6.93, "lane_marking": 4.29}}
+{"frame": 847, "pixel_pct": {"background": 84.08, "drivable_direct": 4.72, "drivable_alternative": 6.9, "lane_marking": 4.3}}
+{"frame": 848, "pixel_pct": {"background": 86.0, "drivable_direct": 4.68, "drivable_alternative": 5.38, "lane_marking": 3.94}}
+{"frame": 849, "pixel_pct": {"background": 83.7, "drivable_direct": 4.69, "drivable_alternative": 7.01, "lane_marking": 4.59}}
+{"frame": 850, "pixel_pct": {"background": 83.65, "drivable_direct": 4.75, "drivable_alternative": 7.17, "lane_marking": 4.43}}
+{"frame": 851, "pixel_pct": {"background": 85.37, "drivable_direct": 4.73, "drivable_alternative": 5.72, "lane_marking": 4.18}}
+{"frame": 852, "pixel_pct": {"background": 85.57, "drivable_direct": 4.68, "drivable_alternative": 5.66, "lane_marking": 4.08}}
+{"frame": 853, "pixel_pct": {"background": 86.08, "drivable_direct": 4.62, "drivable_alternative": 5.45, "lane_marking": 3.85}}
+{"frame": 854, "pixel_pct": {"background": 86.14, "drivable_direct": 4.59, "drivable_alternative": 5.45, "lane_marking": 3.82}}
+{"frame": 855, "pixel_pct": {"background": 86.24, "drivable_direct": 4.52, "drivable_alternative": 5.53, "lane_marking": 3.72}}
+{"frame": 856, "pixel_pct": {"background": 84.9, "drivable_direct": 4.55, "drivable_alternative": 6.49, "lane_marking": 4.07}}
+{"frame": 857, "pixel_pct": {"background": 84.6, "drivable_direct": 4.53, "drivable_alternative": 6.65, "lane_marking": 4.23}}
+{"frame": 858, "pixel_pct": {"background": 83.44, "drivable_direct": 4.54, "drivable_alternative": 7.75, "lane_marking": 4.27}}
+{"frame": 859, "pixel_pct": {"background": 83.56, "drivable_direct": 4.53, "drivable_alternative": 7.75, "lane_marking": 4.17}}
+{"frame": 860, "pixel_pct": {"background": 85.86, "drivable_direct": 4.49, "drivable_alternative": 5.89, "lane_marking": 3.76}}
+{"frame": 861, "pixel_pct": {"background": 85.37, "drivable_direct": 4.61, "drivable_alternative": 5.97, "lane_marking": 4.05}}
+{"frame": 862, "pixel_pct": {"background": 85.1, "drivable_direct": 4.55, "drivable_alternative": 6.37, "lane_marking": 3.98}}
+{"frame": 863, "pixel_pct": {"background": 83.19, "drivable_direct": 4.63, "drivable_alternative": 7.94, "lane_marking": 4.24}}
+{"frame": 864, "pixel_pct": {"background": 85.33, "drivable_direct": 4.73, "drivable_alternative": 5.87, "lane_marking": 4.07}}
+{"frame": 865, "pixel_pct": {"background": 85.04, "drivable_direct": 5.06, "drivable_alternative": 5.69, "lane_marking": 4.21}}
+{"frame": 866, "pixel_pct": {"background": 85.66, "drivable_direct": 4.63, "drivable_alternative": 5.69, "lane_marking": 4.01}}
+{"frame": 867, "pixel_pct": {"background": 85.23, "drivable_direct": 4.65, "drivable_alternative": 6.02, "lane_marking": 4.1}}
+{"frame": 868, "pixel_pct": {"background": 84.91, "drivable_direct": 4.63, "drivable_alternative": 6.38, "lane_marking": 4.08}}
+{"frame": 869, "pixel_pct": {"background": 83.86, "drivable_direct": 4.67, "drivable_alternative": 7.43, "lane_marking": 4.04}}
+{"frame": 870, "pixel_pct": {"background": 82.55, "drivable_direct": 4.69, "drivable_alternative": 8.39, "lane_marking": 4.36}}
+{"frame": 871, "pixel_pct": {"background": 82.4, "drivable_direct": 4.54, "drivable_alternative": 8.6, "lane_marking": 4.46}}
+{"frame": 872, "pixel_pct": {"background": 82.34, "drivable_direct": 4.63, "drivable_alternative": 8.26, "lane_marking": 4.76}}
+{"frame": 873, "pixel_pct": {"background": 82.37, "drivable_direct": 4.6, "drivable_alternative": 8.45, "lane_marking": 4.58}}
+{"frame": 874, "pixel_pct": {"background": 82.17, "drivable_direct": 4.62, "drivable_alternative": 8.6, "lane_marking": 4.61}}
+{"frame": 875, "pixel_pct": {"background": 82.12, "drivable_direct": 4.5, "drivable_alternative": 8.99, "lane_marking": 4.39}}
+{"frame": 876, "pixel_pct": {"background": 81.81, "drivable_direct": 4.88, "drivable_alternative": 8.46, "lane_marking": 4.86}}
+{"frame": 877, "pixel_pct": {"background": 81.49, "drivable_direct": 4.82, "drivable_alternative": 8.99, "lane_marking": 4.71}}
+{"frame": 878, "pixel_pct": {"background": 82.94, "drivable_direct": 4.93, "drivable_alternative": 7.79, "lane_marking": 4.34}}
+{"frame": 879, "pixel_pct": {"background": 82.78, "drivable_direct": 4.87, "drivable_alternative": 7.88, "lane_marking": 4.46}}
+{"frame": 880, "pixel_pct": {"background": 82.47, "drivable_direct": 5.04, "drivable_alternative": 8.1, "lane_marking": 4.39}}
+{"frame": 881, "pixel_pct": {"background": 82.25, "drivable_direct": 4.71, "drivable_alternative": 8.61, "lane_marking": 4.43}}
+{"frame": 882, "pixel_pct": {"background": 83.93, "drivable_direct": 5.14, "drivable_alternative": 7.0, "lane_marking": 3.93}}
+{"frame": 883, "pixel_pct": {"background": 82.71, "drivable_direct": 4.92, "drivable_alternative": 8.13, "lane_marking": 4.23}}
+{"frame": 884, "pixel_pct": {"background": 82.68, "drivable_direct": 4.74, "drivable_alternative": 8.15, "lane_marking": 4.44}}
+{"frame": 885, "pixel_pct": {"background": 82.81, "drivable_direct": 3.81, "drivable_alternative": 8.83, "lane_marking": 4.55}}
+{"frame": 886, "pixel_pct": {"background": 83.14, "drivable_direct": 4.43, "drivable_alternative": 7.99, "lane_marking": 4.44}}
+{"frame": 887, "pixel_pct": {"background": 83.24, "drivable_direct": 4.04, "drivable_alternative": 8.31, "lane_marking": 4.41}}
+{"frame": 888, "pixel_pct": {"background": 82.17, "drivable_direct": 4.41, "drivable_alternative": 8.65, "lane_marking": 4.76}}
+{"frame": 889, "pixel_pct": {"background": 82.03, "drivable_direct": 3.65, "drivable_alternative": 9.6, "lane_marking": 4.72}}
+{"frame": 890, "pixel_pct": {"background": 84.99, "drivable_direct": 3.95, "drivable_alternative": 6.96, "lane_marking": 4.11}}
+{"frame": 891, "pixel_pct": {"background": 87.39, "drivable_direct": 4.72, "drivable_alternative": 4.22, "lane_marking": 3.66}}
+{"frame": 892, "pixel_pct": {"background": 87.46, "drivable_direct": 4.69, "drivable_alternative": 4.18, "lane_marking": 3.68}}
+{"frame": 893, "pixel_pct": {"background": 86.19, "drivable_direct": 4.01, "drivable_alternative": 5.87, "lane_marking": 3.94}}
+{"frame": 894, "pixel_pct": {"background": 86.73, "drivable_direct": 4.33, "drivable_alternative": 4.86, "lane_marking": 4.08}}
+{"frame": 895, "pixel_pct": {"background": 86.14, "drivable_direct": 5.43, "drivable_alternative": 4.38, "lane_marking": 4.05}}
+{"frame": 896, "pixel_pct": {"background": 86.05, "drivable_direct": 5.51, "drivable_alternative": 4.29, "lane_marking": 4.15}}
+{"frame": 897, "pixel_pct": {"background": 83.51, "drivable_direct": 4.73, "drivable_alternative": 6.88, "lane_marking": 4.88}}
+{"frame": 898, "pixel_pct": {"background": 85.45, "drivable_direct": 5.13, "drivable_alternative": 4.97, "lane_marking": 4.45}}
+{"frame": 899, "pixel_pct": {"background": 85.68, "drivable_direct": 5.26, "drivable_alternative": 4.62, "lane_marking": 4.43}}

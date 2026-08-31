@@ -196,43 +196,6 @@ export function GateChart() {
   );
 }
 
-/** Độ chính xác của phần ĐANG CHẠY — nhánh biển báo. */
-const SHIPPING = [
-  ["Bộ dò biển · mAP@50", 0.98741],
-  ["Bộ dò biển · mAP@50-95", 0.83217],
-  ["Bộ đọc số tốc độ · top-1", 0.98254],
-];
-
-export function ShippingAccuracy() {
-  const W = 760, left = 260, rowH = 34, H = SHIPPING.length * rowH + 12;
-  const sx = (v: number) => left + v * (W - left - 90);
-  return (
-    <figure className="m-0">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-        aria-label="Độ chính xác của nhánh biển báo đang chạy">
-        <line x1={left} y1={4} x2={left} y2={H - 8} stroke="var(--surface-3)" strokeWidth={1} />
-        {SHIPPING.map(([label, v], i) => {
-          const y = 8 + i * rowH;
-          return (
-            <g key={label as string}>
-              <text x={0} y={y + 15} fontSize={13} fill="var(--text-hi)">{label}</text>
-              <rect x={left} y={y} width={Math.max(2, sx(v as number) - left)} height={20}
-                rx={4} fill="var(--signal)" />
-              <text x={sx(v as number) + 10} y={y + 15} className={MONO} fill="var(--text-mid)">
-                {(v as number).toFixed(3)}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-      <figcaption className="mt-3 font-mono text-[clamp(0.6875rem,0.62vw,0.9rem)] leading-relaxed text-text-low">
-        Đo trên tập val nội bộ của nhánh biển báo, chưa phải điều kiện triển khai.
-        Nguồn: <code>web_demo/configs/model_registry.json</code>.
-      </figcaption>
-    </figure>
-  );
-}
-
 /* --------------------------------------------------------- dải ảnh ------- */
 
 type BandProps = {
@@ -276,5 +239,166 @@ export function MediaBand({ src, alt, bg, position = "center", children }: BandP
         {children}
       </div>
     </section>
+  );
+}
+
+/* ---------------------------------------------------- sổ cổng chất lượng --- */
+
+/**
+ * Sổ cổng chất lượng, lấy nguyên từ web_demo/evaluation/*.json. Đây là DANH
+ * SÁCH TRẠNG THÁI, không phải đồ thị: sáu cổng không có đại lượng chung nào để
+ * so, nên vẽ thành cột chỉ tạo ra một phép so sánh không tồn tại.
+ *
+ * Cổng trượt và cổng bị chặn được giữ nguyên trên trang. Bỏ chúng đi thì phần
+ * còn lại không còn là bằng chứng nữa.
+ */
+const LEDGER = [
+  {
+    id: "RW-05",
+    name: "Nhận diện chuyển hướng",
+    state: "fail" as const,
+    verdict: "TRƯỢT",
+    detail: "recall 0.44 (8/18) · cổng cần ≥ 0.90",
+    file: "rw05_quality_gate_current.json",
+  },
+  {
+    id: "RW-06",
+    name: "Sự kiện va chạm & phanh gấp",
+    state: "pass" as const,
+    verdict: "ĐẠT · R0",
+    detail: "recall 2/2 · 0.93 cảnh báo thừa/phút · chỉ 2 sự kiện đã xác minh",
+    file: "rw06_quality_gate_v2.json",
+  },
+  {
+    id: "RW-07",
+    name: "Hiệu chỉnh camera",
+    state: "block" as const,
+    verdict: "BỊ CHẶN",
+    detail: "thiếu artifact hiệu chỉnh · metric_ttc_alerting_allowed = false",
+    file: "rw07_calibration_gate.json",
+  },
+  {
+    id: "RW-10",
+    name: "Nhãn làn đường",
+    state: "wip" as const,
+    verdict: "ĐANG LÀM",
+    detail: "0/3000 khung đã xác minh · training_blocked = true",
+    file: "rw10_lane_review_gate_v2.json",
+  },
+  {
+    id: "RW-11",
+    name: "Trọng tài biển báo",
+    state: "pass" as const,
+    verdict: "ĐẠT",
+    detail: "120 hoán vị · 1 chữ ký đầu ra duy nhất · tất định",
+    file: "rw11_quality_gate.json",
+  },
+  {
+    id: "RW-12",
+    name: "Hàng đợi giọng nói",
+    state: "wip" as const,
+    verdict: "ĐẠT PHẦN MỀM",
+    detail: "100/100 phát trọn · p95 khởi phát 1.0 ms · chờ cổng người trong cabin",
+    file: "rw12_quality_gate.json",
+  },
+];
+
+const STATE_COLOR = {
+  pass: "var(--signal)",
+  fail: "var(--state-alert)",
+  block: "var(--state-alert)",
+  wip: "var(--text-low)",
+} as const;
+
+export function GateLedger() {
+  return (
+    <div className="border-t border-border">
+      {LEDGER.map((g) => (
+        <div
+          key={g.id}
+          className="grid grid-cols-1 gap-1 border-b border-border py-[clamp(0.875rem,1.2vw,1.5rem)] md:grid-cols-[7rem_minmax(0,1fr)_10rem] md:items-baseline md:gap-x-6"
+        >
+          <div className={`${MONO} tracking-[0.14em] text-text-low`}>{g.id}</div>
+          <div>
+            <div className="text-[clamp(0.95rem,1.1vw,1.5rem)] font-light leading-snug">
+              {g.name}
+            </div>
+            <div className={`mt-1 ${MONO} leading-relaxed text-text-low`}>{g.detail}</div>
+          </div>
+          <div
+            className={`${MONO} tracking-[0.12em]`}
+            style={{ color: STATE_COLOR[g.state] }}
+          >
+            {g.state === "pass" ? "✓ " : g.state === "wip" ? "· " : "✕ "}
+            {g.verdict}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------- độ trễ suy luận --- */
+
+/**
+ * Vì sao baseline vẫn ở lại: độ trễ CPU trên cùng 72 khung, cùng ngưỡng.
+ * Nguồn: web_demo/reports/LAYER1_TEST_MODELS_BENCHMARK_20260828.md
+ *
+ * Một tông duy nhất cho độ lớn; p95 mã hoá bằng vạch VỊ TRÍ, không phải sắc độ
+ * thứ hai. Hàng của ứng viên để nhạt hơn vì nó chưa được triển khai.
+ */
+const LATENCY = [
+  { branch: "Vật thể", running: true, name: "yolo11n", p50: 38.764, p95: 55.204 },
+  { branch: "", running: false, name: "BEST_detection_bdd7", p50: 139.111, p95: 202.281 },
+  { branch: "Biển báo", running: true, name: "roadwatch_detector_v2", p50: 71.374, p95: 101.795 },
+  { branch: "", running: false, name: "BEST_signs_vn27", p50: 256.816, p95: 322.250 },
+  { branch: "Làn", running: true, name: "YOLOP ONNX", p50: 197.640, p95: 264.659 },
+  { branch: "", running: false, name: "YOLOPv2 TorchScript", p50: 303.935, p95: 473.677 },
+];
+
+export function LatencyChart() {
+  const W = 760, left = 300, right = 96, rowH = 30, H = LATENCY.length * rowH + 26;
+  const max = 480;
+  const sx = (v: number) => left + (v / max) * (W - left - right);
+  return (
+    <figure className="m-0">
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
+        aria-label="Độ trễ suy luận CPU của model đang chạy so với ứng viên, đo trên cùng 72 khung">
+        <line x1={left} y1={2} x2={left} y2={H - 22} stroke="var(--surface-3)" strokeWidth={1} />
+        {LATENCY.map((r, i) => {
+          const y = 4 + i * rowH;
+          return (
+            <g key={r.name}>
+              {r.branch && (
+                <text x={0} y={y + 14} className={MONO} fill="var(--text-low)">{r.branch}</text>
+              )}
+              <text x={92} y={y + 14} fontSize={12}
+                fill={r.running ? "var(--text-hi)" : "var(--text-low)"}>{r.name}</text>
+              <rect x={left} y={y + 2} width={Math.max(2, sx(r.p50) - left)} height={14} rx={4}
+                fill="var(--signal)" fillOpacity={r.running ? 1 : 0.34} />
+              {/* p95 mã hoá bằng vị trí: vạch đứng, không phải sắc độ thứ hai */}
+              <line x1={sx(r.p95)} y1={y} x2={sx(r.p95)} y2={y + 18}
+                stroke="var(--signal)" strokeOpacity={r.running ? 0.9 : 0.4} strokeWidth={2} />
+              {/* Số đặt ở cột cố định bên phải: khi p50 và p95 sát nhau, nhãn
+                  đặt cạnh vạch sẽ chồng lên nhau. */}
+              <text x={W - right + 8} y={y + 14} className={MONO} fill="var(--text-mid)">
+                {r.p50.toFixed(0)} / {r.p95.toFixed(0)}
+              </text>
+            </g>
+          );
+        })}
+        <text x={left} y={H - 6} className={MONO} fill="var(--text-low)">
+          thanh = p50 · vạch đứng = p95 · thang 0–480 ms
+        </text>
+        <text x={W - right + 8} y={H - 6} className={MONO} fill="var(--text-low)">
+          p50 / p95 ms
+        </text>
+      </svg>
+      <figcaption className="mt-3 font-mono text-[clamp(0.6875rem,0.62vw,0.9rem)] leading-relaxed text-text-low">
+        Hàng đậm là model đang chạy, hàng nhạt là ứng viên. Cả ba ứng viên đều
+        chậm hơn 1.5–3.6 lần trên cùng 72 khung, cùng ngưỡng, cùng CPU. Nguồn:{" "}
+        <code>web_demo/reports/LAYER1_TEST_MODELS_BENCHMARK_20260828.md</code>.
+      </figcaption>
+    </figure>
   );
 }

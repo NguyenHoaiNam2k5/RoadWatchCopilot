@@ -189,6 +189,7 @@ const TOKENS = [
   "--object-marker",
   "--surface-0", "--surface-1", "--surface-2",
   "--surface-3", "--surface-4", "--surface-5", "--road",
+  "--car-body", "--car-roof", "--car-edge", "--car-glass",
   "--text-hi", "--text-mid", "--text-low",
 ];
 
@@ -485,9 +486,13 @@ function drawCarTop(
   skin: "light" | "dark",
   g: GradCache,
 ) {
-  const bodyC = skin === "light" ? p["--surface-4"] : p["--surface-5"];
-  const roofC = skin === "light" ? p["--surface-2"] : p["--surface-3"];
-  const glassC = skin === "light" ? p["--surface-5"] : p["--surface-4"];
+  // Mọi xe cùng sơn trắng, kính đen. `skin` chỉ còn điều chỉnh độ đậm viền:
+  // xe chủ viền rõ hơn một chút để tách khỏi nền ở mép dưới khung.
+  const bodyC = p["--car-body"];
+  const roofC = p["--car-roof"];
+  const glassC = p["--car-glass"];
+  const edgeC = p["--car-edge"];
+  const edgeW = skin === "dark" ? 1.6 : 1.2;
   const frontY = rearY - len;
   const at = (t: number) => frontY + len * t; // t: 0 = đầu xe, 1 = đuôi
 
@@ -503,10 +508,13 @@ function drawCarTop(
 
   const simple = halfW < 7 || len < 16;
 
-  // thân
+  // thân — tô trắng rồi kẻ viền để silhouette không tan vào mặt đường
   ctx.fillStyle = rgba(bodyC, 1);
   roundRect(ctx, cx - halfW, frontY, halfW * 2, len, Math.min(halfW * 0.42, len * 0.16));
   ctx.fill();
+  ctx.strokeStyle = rgba(edgeC, 1);
+  ctx.lineWidth = edgeW;
+  ctx.stroke();
 
   if (simple) {
     ctx.fillStyle = rgba(p["--state-alert"], 0.9);

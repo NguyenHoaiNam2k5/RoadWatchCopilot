@@ -4,7 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import AdasHero from "@/components/AdasHero";
 import FullscreenToggle from "@/components/FullscreenToggle";
-import { ActiveStack, ArchitectureDiagram, GateChart, MediaBand, ShippingAccuracy } from "@/components/Figures";
+import VoiceList from "@/components/VoiceList";
+import { ActiveStack, ArchitectureDiagram, GateChart, GateLedger, LatencyChart, MediaBand } from "@/components/Figures";
 
 gsap.registerPlugin(useGSAP);
 
@@ -17,20 +18,125 @@ const NAV_ITEMS = [
   ["Kiến trúc", "#architecture"],
   ["Nhận thức", "#perception"],
   ["Bằng chứng", "#evidence"],
-  ["An toàn", "#safety"],
 ];
 
-/** Catalog vNext — banner và loa cùng dùng canonical message. */
+/**
+ * Catalog vNext — banner và loa cùng dùng canonical message. `slug` trỏ tới
+ * file trong public/voice, do tools/gen_voice.py sinh bằng chính Piper của
+ * web_demo; `seconds` là độ dài thật của file đó.
+ */
 const ALERTS = [
-  { event: "Va chạm phía trước · nguy cấp", line: "Cảnh báo va chạm", channel: "BÍP KHẨN + GIỌNG NÓI", mode: "voice", danger: true },
-  { event: "Người đi bộ cắt vào quỹ đạo", line: "Người đi bộ phía trước; giảm tốc độ.", channel: "GIỌNG NÓI", mode: "voice", danger: true },
-  { event: "Xe nhập làn từ bên phải", line: "Ô tô nhập làn từ bên phải. Hãy chú ý.", channel: "GIỌNG NÓI", mode: "voice", danger: false },
-  { event: "Cắt ngang trước mũi xe", line: "Xe máy cắt ngang từ bên trái.", channel: "GIỌNG NÓI", mode: "voice", danger: false },
-  { event: "Xe trước giảm tốc nhanh", line: "Ô tô phía trước đang giảm tốc. Hãy chú ý.", channel: "GIỌNG NÓI", mode: "voice", danger: false },
-  { event: "Lệch làn đã xác nhận", line: "Cảnh báo lệch làn bên trái.", channel: "GIỌNG NÓI", mode: "voice", danger: false },
-  { event: "Biển giới hạn tốc độ đã gắn làn", line: "Giới hạn 80 ki-lô-mét/giờ phía trước.", channel: "GIỌNG NÓI", mode: "voice", danger: false },
-  { event: "Biển cấm đi vào chưa rõ hướng", line: "Biển cấm đi vào; kiểm tra hướng.", channel: "HUD · CHỜ XÁC NHẬN HƯỚNG", mode: "conditional", danger: false },
-  { event: "Nhiều biển tốc độ, chưa gắn được làn", line: "Nhiều biển giới hạn tốc độ; xem làn mình.", channel: "HUD · KHÔNG ĐỌC SỐ", mode: "hud", danger: false },
+  { slug: "fcw", event: "Va chạm phía trước · nguy cấp", line: "Cảnh báo va chạm", channel: "BÍP KHẨN + GIỌNG NÓI", mode: "voice" as const, danger: true, seconds: 0.78 },
+  { slug: "vru", event: "Người đi bộ cắt vào quỹ đạo", line: "Người đi bộ phía trước; giảm tốc độ.", channel: "GIỌNG NÓI", mode: "voice" as const, danger: true, seconds: 1.56 },
+  { slug: "cutin", event: "Xe nhập làn từ bên phải", line: "Ô tô nhập làn từ bên phải. Hãy chú ý.", channel: "GIỌNG NÓI", mode: "voice" as const, danger: false, seconds: 1.87 },
+  { slug: "cross", event: "Cắt ngang trước mũi xe", line: "Xe máy cắt ngang từ bên trái.", channel: "GIỌNG NÓI", mode: "voice" as const, danger: false, seconds: 1.46 },
+  { slug: "brake", event: "Xe trước giảm tốc nhanh", line: "Ô tô phía trước đang giảm tốc. Hãy chú ý.", channel: "GIỌNG NÓI", mode: "voice" as const, danger: false, seconds: 1.96 },
+  { slug: "ldw", event: "Lệch làn đã xác nhận", line: "Cảnh báo lệch làn bên trái.", channel: "GIỌNG NÓI", mode: "voice" as const, danger: false, seconds: 1.4 },
+  { slug: "speed", event: "Biển giới hạn tốc độ đã gắn làn", line: "Giới hạn 80 ki-lô-mét/giờ phía trước.", channel: "GIỌNG NÓI", mode: "voice" as const, danger: false, seconds: 2.05 },
+  { slug: null, event: "Biển cấm đi vào chưa rõ hướng", line: "Biển cấm đi vào; kiểm tra hướng.", channel: "HUD · CHỜ XÁC NHẬN HƯỚNG", mode: "conditional" as const, danger: false, seconds: 0 },
+  { slug: null, event: "Nhiều biển tốc độ, chưa gắn được làn", line: "Nhiều biển giới hạn tốc độ; xem làn mình.", channel: "HUD · KHÔNG ĐỌC SỐ", mode: "hud" as const, danger: false, seconds: 0 },
+];
+
+/**
+ * Hai khung hình cùng chỉ số, chạy qua hai bộ model khác nhau. Số vật thể lấy
+ * trực tiếp từ đầu ra: index.json của tools/render_webdemo_frames.py và
+ * tv3_layer1.jsonl của tools/render_layer1v2_frames.py.
+ */
+const COMPARE = [
+  {
+    time: "13:26:11",
+    note: "khung 1545 — đoạn có giá long môn và cụm biển báo bên phải",
+    panes: [
+      {
+        src: "/evidence/tv3-shipping-a.jpg",
+        alt: "Khung dashcam với ba hộp bao xe và vạch kẻ đứt quãng do bộ model đang chạy sinh ra",
+        label: "ĐANG CHẠY",
+        stack: "yolo11n · YOLOP",
+        found: "3 vật thể · 0 biển báo",
+        shipping: true,
+      },
+      {
+        src: "/evidence/tv3-research-a.jpg",
+        alt: "Cùng khung hình, dòng nghiên cứu bắt được nhiều xe, người đi bộ và hai biển báo",
+        label: "NGHIÊN CỨU",
+        stack: "yolo26s · YOLOPv2",
+        found: "18 vật thể · 2 biển báo",
+        shipping: false,
+      },
+    ],
+  },
+  {
+    time: "13:26:24",
+    note: "khung 1920 — đường thoáng, hai xe cùng làn",
+    panes: [
+      {
+        src: "/evidence/tv3-shipping-b.jpg",
+        alt: "Khung dashcam đường thoáng với bốn hộp bao xe",
+        label: "ĐANG CHẠY",
+        stack: "yolo11n · YOLOP",
+        found: "4 vật thể",
+        shipping: true,
+      },
+      {
+        src: "/evidence/tv3-research-b.jpg",
+        alt: "Cùng khung hình, dòng nghiên cứu bắt thêm xe ở xa và người đi xe máy bên phải",
+        label: "NGHIÊN CỨU",
+        stack: "yolo26s · YOLOPv2",
+        found: "13 vật thể",
+        shipping: false,
+      },
+    ],
+  },
+];
+
+/** RW-05 qua bốn lần siết ngưỡng, 21/08/2026. Nguồn: web_demo/evaluation/. */
+/**
+ * Giá phải trả của dòng nghiên cứu, lấy từ README và report của
+ * training/layer1_pipeline_v2. Độ phủ làn là số của chính pipeline đó đo trên
+ * test_video3 — lý do thật khiến nó chưa thay được bản đang chạy, và nó không
+ * có lợi cho dòng nghiên cứu.
+ */
+/**
+ * Hai ảnh đêm chạy qua layer1_pipeline_v2. Số lấy từ jsonl và report của chính
+ * lần chạy đó — xem tools/render_layer1v2_frames.py.
+ */
+const NIGHT = [
+  {
+    src: "/evidence/night-marked.jpg",
+    alt: "Đường đêm có vạch kẻ rõ: sáu hộp bao phương tiện, dải vạch kẻ đỏ bám hai bên làn",
+    label: "ĐƯỜNG CÓ VẠCH",
+    objects: "6 vật thể",
+    lane: "làn 65% — nhưng 60% là giữ tạm",
+    laneOk: true,
+  },
+  {
+    src: "/evidence/night-vn.jpg",
+    alt: "Giao thông hỗn hợp ban đêm ở Việt Nam: mười ba hộp bao gồm ô tô, xe máy và người đi bộ, không có vạch kẻ nào",
+    label: "HỖN HỢP · VIỆT NAM",
+    objects: "13 vật thể · 4 người · 3 xe máy",
+    lane: "làn 0%",
+    laneOk: false,
+  },
+];
+
+const RESEARCH_COST = [
+  {
+    label: "ĐỘ PHỦ LÀN",
+    value: "38.9% so với 69.9%",
+    note: "đo trên chính test_video3",
+  },
+  {
+    label: "NGÂN SÁCH ORIN",
+    value: "chỉ lọt ở ≤ 480px, ≤ 10 Hz",
+    note: "ngoại suy, chưa đo trên Orin thật",
+  },
+];
+
+const RW05 = [
+  { time: "15:36", recall: 0.9444, fp: 15.4639, dir: 0.5882, dup: 0.2212 },
+  { time: "16:11", recall: 0.4444, fp: 1.5464, dir: 1.0, dup: 0.0367 },
+  { time: "16:28", recall: 0.4444, fp: 0.0, dir: 1.0, dup: 0.0326 },
+  { time: "17:07", recall: 0.4444, fp: 0.0, dir: 1.0, dup: 0.0345 },
 ];
 
 const STATUS = [
@@ -54,15 +160,6 @@ const STATUS = [
     value: "WARNING-ONLY",
     body: "Không gửi lệnh phanh, ga, vô lăng hay ghi dữ liệu lên ECU.",
   },
-];
-
-const BOUNDARIES = [
-  "Không gửi lệnh tới phanh, chân ga, vô lăng hay bất kỳ ECU nào.",
-  "Không ghi lên CAN/OBD; adapter trong tương lai cũng chỉ đọc.",
-  "Không dùng mô hình ngôn ngữ để phát cảnh báo nguy cấp hay đổi ngưỡng khi đang chạy.",
-  "Không công bố TTC theo giây tuyệt đối khi chưa hiệu chỉnh camera và chưa có tốc độ xe tin cậy.",
-  "Một khung hình đơn lẻ không đủ để phát cảnh báo.",
-  "Chất lượng làn xuống thấp thì khoá cảnh báo lệch làn thay vì đoán.",
 ];
 
 /** Lề ngang và nhịp dọc co theo bề rộng màn, để trang lấp đầy mọi kích thước. */
@@ -163,7 +260,7 @@ export default function App() {
             </p>
             <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-4">
               <a
-                href="#capabilities"
+                href="#architecture"
                 className={`border border-signal bg-signal px-5 py-3 font-mono ${MICRO} tracking-[0.12em] text-background no-underline transition-opacity hover:opacity-85`}
               >
                 KHÁM PHÁ HỆ THỐNG
@@ -268,61 +365,108 @@ export default function App() {
 
         <figure data-reveal className="m-0 mt-[clamp(2.5rem,4vw,5rem)]">
           <img
-            src="/evidence/layer1-street.jpg"
-            alt="Đầu ra Tầng 1 trên phố Việt Nam: hộp bao phương tiện, vạch làn và vùng chạy được"
+            src="/evidence/tv3-shipping-wide.jpg"
+            alt="Nút giao đông xe: bộ model đang chạy bắt được mười phương tiện, một người đi xe máy và một biển cấm đi vào"
             className="-mx-[clamp(1.5rem,3.2vw,5.5rem)] w-[calc(100%+2*clamp(1.5rem,3.2vw,5.5rem))] max-w-none"
             loading="lazy"
-            width={1280}
-            height={720}
+            width={2000}
+            height={1125}
           />
           <figcaption className={`mt-3 font-mono ${MICRO} leading-relaxed text-text-low`}>
-            Đầu ra Tầng 1 của edge agent (module YOLOPv2) trên một khung
-            test_video_01_hd: hộp bao phương tiện, vạch làn, vùng chạy được.
+            test_video3.mp4 · 13:28:04 · bộ model đang chạy — 10 vật thể, 1 biển
+            cấm đi vào. Vạch kẻ đứt quãng: giới hạn thật ở nút giao rộng.
           </figcaption>
         </figure>
 
         <div data-reveal className={`mt-[clamp(3rem,5vw,6rem)] font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
-          DÒNG NGHIÊN CỨU · CHƯA TRIỂN KHAI
+          CÙNG MỘT KHUNG HÌNH · test_video3.mp4
         </div>
-        <div className="mt-6 grid gap-[clamp(1.5rem,2.5vw,3rem)] rounded-lg bg-surface-2 p-[clamp(1.25rem,2vw,2.5rem)] md:grid-cols-2">
-          <figure data-reveal className="m-0">
-            <img
-              src="/evidence/lane-frames.jpg"
-              alt="Phân vùng làn và vùng chạy được trên sáu khung hình liên tiếp"
-              className="w-full rounded-sm"
-              loading="lazy"
-              width={1400}
-              height={562}
-            />
-            <figcaption className={`mt-3 font-mono ${MICRO} leading-relaxed text-text-low`}>
-              sem_yolo26s giữ vùng làn ổn định qua các khung. Đây là ứng viên đang
-              thử, không phải nhánh làn đang chạy.
-            </figcaption>
-          </figure>
-          <figure data-reveal className="m-0">
-            <img
-              src="/evidence/sign-detections.jpg"
-              alt="Biển báo Việt Nam nhận diện được, kèm điểm tin cậy"
-              className="w-full rounded-sm"
-              loading="lazy"
-              width={1360}
-              height={800}
-            />
-            <figcaption className={`mt-3 font-mono ${MICRO} leading-relaxed text-text-low`}>
-              yolo26s-signs trên biển thật, kèm điểm tin cậy. Bản đang chạy là
-              roadwatch_detector_v2, không phải model này.
-            </figcaption>
-          </figure>
-        </div>
+        <h3 data-reveal className="mt-3 max-w-[26ch] text-[clamp(1.25rem,1.9vw,2.5rem)] font-bold leading-tight tracking-[-0.02em]">
+          Bản đang chạy so với dòng nghiên cứu
+        </h3>
+        <p data-reveal className={`mt-4 max-w-[52ch] ${BODY}`}>
+          Cùng một giây, hai bộ model. Xanh là vật thể đã bám, đỏ là vạch kẻ.
+        </p>
 
-        <div data-reveal className="mt-[clamp(3rem,5vw,6rem)]">
-          <h3 className={`font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
-            BỘ MODEL ĐANG CHẠY
-          </h3>
-          <div className="mt-6">
-            <ActiveStack />
+        {COMPARE.map((c) => (
+          <div
+            key={c.time}
+            data-reveal
+            className="mt-[clamp(1.5rem,2.4vw,2.5rem)] overflow-hidden rounded-lg bg-surface-2 p-[clamp(0.75rem,1.1vw,1.5rem)]"
+          >
+            <div className="grid gap-[clamp(0.75rem,1.1vw,1.5rem)] md:grid-cols-2">
+              {c.panes.map((pane) => (
+                <figure key={pane.src} className="m-0">
+                  <img
+                    src={pane.src}
+                    alt={pane.alt}
+                    className="w-full rounded-sm ring-1 ring-border"
+                    loading="lazy"
+                    width={1600}
+                    height={900}
+                  />
+                  <figcaption className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className={`font-mono ${MICRO} tracking-[0.14em] ${pane.shipping ? "text-signal" : "text-text-low"}`}>
+                      {pane.label}
+                    </span>
+                    <span className={`font-mono ${MICRO} text-text-low`}>{pane.stack}</span>
+                    <span className={`font-mono ${MICRO} text-text-mid`}>{pane.found}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className={`mt-4 font-mono ${MICRO} text-text-low`}>
+              {c.time} · {c.note}
+            </div>
           </div>
+        ))}
+
+        <h3 data-reveal className={`mt-[clamp(3rem,5vw,6rem)] font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
+          BAN ĐÊM · NƠI NHÁNH LÀN GÃY
+        </h3>
+        <p data-reveal className={`mt-4 max-w-[50ch] ${BODY}`}>
+          Hai ảnh đêm, cùng pipeline. Vật thể vẫn bắt được;{" "}
+          <span className="text-foreground">làn thì không</span>.
+        </p>
+        <div data-reveal className="mt-6 grid gap-[clamp(0.75rem,1.1vw,1.5rem)] rounded-lg bg-surface-2 p-[clamp(0.75rem,1.1vw,1.5rem)] md:grid-cols-2">
+          {NIGHT.map((n) => (
+            <figure key={n.src} className="m-0">
+              <img src={n.src} alt={n.alt} className="w-full rounded-sm ring-1 ring-border"
+                loading="lazy" width={1600} height={900} />
+              <figcaption className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className={`font-mono ${MICRO} tracking-[0.14em] text-text-low`}>{n.label}</span>
+                <span className={`font-mono ${MICRO} text-text-mid`}>{n.objects}</span>
+                <span className={`font-mono ${MICRO}`} style={{ color: n.laneOk ? "var(--text-mid)" : "var(--state-alert)" }}>
+                  {n.lane}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
+        <p data-reveal className={`mt-4 max-w-[54ch] font-mono ${MICRO} leading-relaxed text-text-low`}>
+          Ảnh quảng cáo trong <code>data/test/test_im</code>, không phải footage
+          của dự án · ảnh tĩnh lặp 60 khung.
+        </p>
+
+        <p data-reveal className={`mt-[clamp(1.5rem,2.4vw,2.5rem)] max-w-[50ch] ${BODY}`}>
+          Nhiều hộp hơn không phải chính xác hơn.{" "}
+          <span className="text-foreground">
+            Dòng nghiên cứu chưa qua được cổng biên nên vẫn chưa được triển khai
+          </span>.
+        </p>
+
+        <dl data-reveal className={`mt-[clamp(1.5rem,2.4vw,2.5rem)] grid gap-x-10 gap-y-6 font-mono ${MICRO} sm:grid-cols-2`}>
+          {RESEARCH_COST.map((r) => (
+            <div key={r.label}>
+              <dt className="tracking-[0.14em] text-text-low">{r.label}</dt>
+              <dd className="mt-1 ml-0 text-[clamp(0.95rem,1.1vw,1.35rem)] font-light text-foreground">
+                {r.value}
+              </dd>
+              <dd className="mt-1 ml-0 leading-relaxed text-text-low">{r.note}</dd>
+            </div>
+          ))}
+        </dl>
+
       </section>
 
       {/* ==================== DẢI: PHẦN CỨNG ==================== */}
@@ -352,33 +496,84 @@ export default function App() {
         <h2 data-reveal className={`mt-3 max-w-[18ch] ${H2}`}>
           Những gì đã đo được
         </h2>
-        <div data-reveal className="mt-[clamp(2.5rem,4vw,5rem)] overflow-x-auto">
-          <div className="min-w-[560px]">
-            <ShippingAccuracy />
-          </div>
-        </div>
-        <h3 data-reveal className={`mt-[clamp(3rem,5vw,6rem)] font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
-          CỔNG KIỂM ĐỊNH MODEL
+        <h3 data-reveal className={`mt-[clamp(2.5rem,4vw,5rem)] font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
+          CỔNG THĂNG HẠNG MODEL
         </h3>
         <div data-reveal className="mt-6 overflow-x-auto">
           <div className="min-w-[560px]">
             <GateChart />
           </div>
         </div>
-        <figure data-reveal className="m-0 mt-[clamp(3rem,5vw,6rem)]">
-          <img
-            src="/evidence/sign-classes.jpg"
-            alt="Bảng 27 lớp biển báo Việt Nam kèm số mẫu mỗi lớp"
-            className="w-full rounded-sm"
-            loading="lazy"
-            width={880}
-            height={676}
-          />
-          <figcaption className={`mt-3 font-mono ${MICRO} leading-relaxed text-text-low`}>
-            27 lớp biển báo trong tập huấn luyện, kèm số mẫu mỗi lớp. Phân bố lệch
-            rõ — lớp hiếm còn ít mẫu và đó là giới hạn hiện tại.
-          </figcaption>
-        </figure>
+        <p data-reveal className={`mt-6 max-w-[56ch] font-mono ${MICRO} leading-relaxed text-text-low`}>
+          Cùng nguồn: mAP@50-95 <span className="text-text-mid">0.832</span>, bộ
+          đọc số tốc độ top-1 <span className="text-text-mid">0.983</span> — tập
+          val nội bộ.
+        </p>
+        <h3 data-reveal className={`mt-[clamp(3rem,5vw,6rem)] font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
+          SỔ CỔNG CHẤT LƯỢNG
+        </h3>
+        <p data-reveal className={`mt-4 max-w-[54ch] ${BODY}`}>
+          Sáu cổng trong <code className="font-mono">web_demo/evaluation/</code>,
+          có ngày và ký băm.{" "}
+          <span className="text-foreground">
+            Cổng trượt nằm lại đây cùng cổng đạt
+          </span>.
+        </p>
+        <div data-reveal className="mt-[clamp(1.5rem,2.4vw,2.5rem)]">
+          <GateLedger />
+        </div>
+
+        <h3 data-reveal className={`mt-[clamp(3rem,5vw,6rem)] font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
+          RW-05 · CÁI GIÁ CỦA VIỆC SIẾT NGƯỠNG
+        </h3>
+        <p data-reveal className={`mt-4 max-w-[54ch] ${BODY}`}>
+          Cùng một đoạn 388 giây. Cảnh báo nguy cấp sai về 0, nhưng recall rơi
+          một nửa và không lấy lại được.
+        </p>
+        <div data-reveal className="mt-6 overflow-x-auto">
+          <table className="w-full min-w-[520px] border-collapse text-left">
+            <thead>
+              <tr className={`border-b border-border font-mono ${MICRO} tracking-[0.12em] text-text-low`}>
+                <th className="py-2 pr-4 font-normal">GIỜ</th>
+                <th className="py-2 pr-4 font-normal">RECALL</th>
+                <th className="py-2 pr-4 font-normal">NGUY CẤP SAI/PHÚT</th>
+                <th className="py-2 pr-4 font-normal">ĐÚNG HƯỚNG</th>
+                <th className="py-2 font-normal">TRÙNG LẶP</th>
+              </tr>
+            </thead>
+            <tbody className={`font-mono ${MICRO}`}>
+              {RW05.map((r) => (
+                <tr key={r.time} className="border-b border-border">
+                  <td className="py-3 pr-4 text-text-low">{r.time}</td>
+                  <td className="py-3 pr-4" style={{ color: r.recall >= 0.9 ? "var(--signal)" : "var(--state-alert)" }}>
+                    {r.recall.toFixed(3)}
+                  </td>
+                  <td className="py-3 pr-4" style={{ color: r.fp > 1 ? "var(--state-alert)" : "var(--signal)" }}>
+                    {r.fp.toFixed(2)}
+                  </td>
+                  <td className="py-3 pr-4 text-text-mid">{r.dir.toFixed(3)}</td>
+                  <td className="py-3 text-text-mid">{(r.dup * 100).toFixed(1)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p data-reveal className={`mt-4 max-w-[54ch] font-mono ${MICRO} leading-relaxed text-text-low`}>
+          Nguồn: rw05_quality_gate.json, _v3, _v4 và _current, 21/08/2026.
+        </p>
+
+        <h3 data-reveal className={`mt-[clamp(3rem,5vw,6rem)] font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
+          VÌ SAO BASELINE VẪN Ở LẠI
+        </h3>
+        <p data-reveal className={`mt-4 max-w-[54ch] ${BODY}`}>
+          Cùng 72 khung, cùng ngưỡng, cùng CPU.
+        </p>
+        <div data-reveal className="mt-6 overflow-x-auto">
+          <div className="min-w-[560px]">
+            <LatencyChart />
+          </div>
+        </div>
+
       </section>
 
 
@@ -396,126 +591,47 @@ export default function App() {
           Một câu thay cho một tiếng bíp
         </h2>
         <p data-reveal className="mt-6 max-w-[44ch] text-[clamp(1rem,1.22vw,1.85rem)] font-light leading-relaxed text-on-dark-mid">
-          Mỗi cảnh báo nói rõ đối tượng, vị trí và hành động cần làm, để tài xế
-          xử lý mà không rời mắt khỏi đường. Banner trên màn hình và câu phát ra
-          loa lấy từ cùng một chuỗi.
+          Mỗi câu nói rõ đối tượng, vị trí và việc cần làm. Banner trên màn hình
+          và câu ra loa dùng chung một chuỗi.
         </p>
       </MediaBand>
 
       <section id="voice" className={`${PAD} ${SECTION}`}>
-        <div className="border-t border-border">
-          {ALERTS.map((a) => (
-            <div
-              key={a.event}
-              data-reveal
-              className="grid grid-cols-1 gap-2 border-b border-border py-[clamp(1rem,1.4vw,1.75rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_minmax(8rem,0.55fr)] md:items-baseline md:gap-x-[clamp(1.5rem,2.6vw,3.5rem)]"
-            >
-              <div className={`flex items-center gap-3 font-mono ${MICRO} tracking-[0.14em] text-text-low`}>
-                <span
-                  className={
-                    "inline-block size-1.5 shrink-0 rounded-full " +
-                    (a.danger ? "bg-state-alert" : "bg-signal")
-                  }
-                />
-                {a.event.toUpperCase()}
-              </div>
-              <div
-                className={
-                  "text-[clamp(1.0625rem,1.35vw,2rem)] font-light leading-snug " +
-                  (a.danger ? "text-state-alert" : "text-foreground")
-                }
-              >
-                “{a.line}”
-              </div>
-              <div
-                className={
-                  `font-mono ${MICRO} tracking-[0.12em] ` +
-                  (a.mode === "voice"
-                    ? "text-signal"
-                    : a.mode === "conditional"
-                      ? "text-text-mid"
-                      : "text-text-low")
-                }
-              >
-                {a.channel}
-              </div>
-            </div>
-          ))}
-        </div>
+        <p data-reveal className={`mb-[clamp(1.5rem,2.4vw,3rem)] max-w-[56ch] ${BODY}`}>
+          Bấm để nghe —{" "}
+          <span className="text-foreground">file do chính Piper trong web_demo sinh ra</span>{" "}
+          (<span className="font-mono">vi_VN-vais1000-medium</span>). Hai dòng
+          cuối không có nút phát: chúng chỉ hiện trên HUD.
+        </p>
+
+        <VoiceList alerts={ALERTS} />
 
         <p data-reveal className={`mt-[clamp(2rem,3vw,3.5rem)] max-w-[52ch] ${BODY}`}>
-          Một cổng duy nhất được quyền mở loa. Nó xếp hạng mức độ, chờ đủ khung
-          xác nhận, chặn câu trùng, giữ khoảng nghỉ giữa hai lần nói, và tại mỗi
-          thời điểm chỉ cho đúng một câu phát ra.{" "}
-          <span className="text-foreground">
-            Mọi tình huống nguy hiểm trong hero đều hiện rõ câu đang phát;
-            tình huống an toàn hiển thị lý do kênh loa đang im lặng.
-          </span>
+          Một cổng duy nhất mở loa: xếp hạng mức độ, chờ đủ khung xác nhận,
+          chặn câu trùng, và mỗi lúc chỉ cho một câu ra.
         </p>
-      </section>
-
-      {/* ==================== RANH GIỚI AN TOÀN ==================== */}
-      <section id="safety" className={`border-t border-border ${PAD} ${SECTION}`}>
-        <div data-reveal className={`font-mono ${MICRO} tracking-[0.18em] text-state-alert`}>
-          RANH GIỚI AN TOÀN
-        </div>
-        <h2 data-reveal className={`mt-3 max-w-[18ch] ${H2}`}>
-          RoadWatch chỉ cảnh báo
-        </h2>
-        <p data-reveal className={`mt-6 max-w-[52ch] ${BODY}`}>
-          Hệ thống không thay thế người lái và không được thiết kế để làm việc
-          đó. Ranh giới dưới đây là lựa chọn kỹ thuật có chủ ý, không phải hạn
-          chế tạm thời của bản thử nghiệm.
-        </p>
-        <ul className="mt-[clamp(2rem,3vw,3.5rem)] border-t border-border">
-          {BOUNDARIES.map((b) => (
-            <li
-              key={b}
-              data-reveal
-              className="flex items-baseline gap-4 border-b border-border py-[clamp(0.875rem,1.2vw,1.5rem)]"
-            >
-              <span aria-hidden="true" className="font-mono text-state-alert">
-                —
-              </span>
-              <span className="text-[clamp(1rem,1.22vw,1.85rem)] font-light leading-relaxed">
-                {b}
-              </span>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* ==================== CTA ==================== */}
-      <section id="cta" className={`border-t border-border ${PAD} py-[clamp(6rem,9vw,14rem)]`}>
-        <a
-          data-reveal
-          href={DEMO_URL}
-          className="group inline-flex flex-col gap-3 no-underline"
-        >
-          <span className={`font-mono ${MICRO} tracking-[0.18em] text-text-low`}>
-            {HAS_TECHNICAL_DEMO ? "SITE KỸ THUẬT" : "BẰNG CHỨNG KỸ THUẬT"}
-          </span>
-          <span className="flex items-baseline gap-[clamp(1rem,1.6vw,2.5rem)] text-[clamp(2rem,5.2vw,6.5rem)] font-light leading-none tracking-[-0.02em] transition-colors group-hover:text-signal">
-            {HAS_TECHNICAL_DEMO
-              ? "Mở bảng điều khiển trực tiếp"
-              : "Xem số đo và giới hạn đã công bố"}
-            <span
-              aria-hidden="true"
-              className="text-signal transition-transform duration-300 group-hover:translate-x-2"
-            >
-              →
+      {/* Khi chưa cấu hình VITE_DEMO_URL, CTA cũ trỏ ngược lên #evidence — tức
+          mời người đọc quay lại phần họ vừa đọc xong. Bản standalone vì vậy chỉ
+          còn dải chân trang; CTA lớn chỉ xuất hiện khi thật sự có dashboard. */}
+      <section id="cta" className={`border-t border-border ${PAD} py-[clamp(3rem,5vw,7rem)]`}>
+        {HAS_TECHNICAL_DEMO && (
+          <a data-reveal href={DEMO_URL} className="group mb-[clamp(2.5rem,4vw,5rem)] inline-flex flex-col gap-3 no-underline">
+            <span className={`font-mono ${MICRO} tracking-[0.18em] text-text-low`}>SITE KỸ THUẬT</span>
+            <span className="flex items-baseline gap-[clamp(1rem,1.6vw,2.5rem)] text-[clamp(2rem,5.2vw,6.5rem)] font-light leading-none tracking-[-0.02em] transition-colors group-hover:text-signal">
+              Mở bảng điều khiển trực tiếp
+              <span aria-hidden="true" className="text-signal transition-transform duration-300 group-hover:translate-x-2">
+                →
+              </span>
             </span>
-          </span>
-          <span className="mt-[clamp(0.5rem,1vw,1.5rem)] max-w-[56ch] text-[clamp(1rem,1.22vw,1.85rem)] font-light text-text-mid">
-            {HAS_TECHNICAL_DEMO
-              ? "Luồng video trực tiếp, nhật ký sự kiện, số liệu từng khung hình và câu cảnh báo phát ra theo thời gian thực."
-              : "Bản standalone trình bày các kết quả đã đo, quyết định giữ baseline và ranh giới an toàn của bản thử nghiệm."}
-          </span>
-        </a>
+          </a>
+        )}
 
         <div
           data-reveal
-          className={`mt-[clamp(2.5rem,4vw,5rem)] grid gap-x-[clamp(2rem,3.5vw,5rem)] gap-y-5 border-t border-border pt-6 font-mono ${MICRO} tracking-[0.12em] md:grid-cols-[1fr_1fr_auto]`}
+          className={`grid gap-x-[clamp(2rem,3.5vw,5rem)] gap-y-5 font-mono ${MICRO} tracking-[0.12em] md:grid-cols-[1fr_1fr_auto]`}
         >
           {HAS_TECHNICAL_DEMO ? (
             <>

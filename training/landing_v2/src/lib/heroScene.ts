@@ -13,7 +13,7 @@
  * Không vẽ text trong canvas — mọi chữ do lớp DOM ở AdasHero đảm nhiệm.
  */
 
-export const LOOP = 16; // giây; cảnh VRU giữ đủ lâu để đọc hết câu cảnh báo
+export const LOOP = 30; // giây; tám cảnh, mỗi cảnh đủ lâu để đọc hết câu
 const LANE_W = 3.5; // bề rộng làn (mét)
 const VIEW_DEPTH = 50; // mét nhìn thấy phía trước
 /**
@@ -32,7 +32,10 @@ const LIGHT = { shadowX: 0.30, shadowY: 0.075, blur: 0.75 };
 
 const DASH_PERIOD = 9; // chu kỳ vạch đứt (mét)
 const DASH_LEN = 3;
-export const WORLD_SPAN = 306; // 34 × DASH_PERIOD → lặp liền mạch trong 14s
+// 68 × DASH_PERIOD và 12 × BUILD_SPAN → vạch kẻ lẫn dãy nhà đều khớp khi lặp.
+// Phải là bội của lcm(9, 51) = 153. Với LOOP = 30 s, tốc độ biểu kiến
+// ≈ 20.4 m/s (~73 km/h).
+export const WORLD_SPAN = 612;
 
 /** Chu kỳ lặp của dãy nhà. WORLD_SPAN / 6 nên khớp đúng một vòng cuộn. */
 const BUILD_SPAN = 51;
@@ -121,7 +124,7 @@ export type Tone = 0 | 1 | 2; // 0 = xanh (đã bám) · 1, 2 = đỏ (nguy hi�
 
 export type Actor = {
   id: string;
-  kind: "car" | "ped" | "cone";
+  kind: "car" | "ped" | "cone" | "bike";
   x: number; // mét, lệch ngang so với tâm làn chủ
   z: number; // đơn vị không gian nội bộ; UI không hiển thị như phép đo mét
   w: number; // bề ngang (mét)
@@ -145,7 +148,13 @@ export type HeroState = {
   worldOffset: number;
   fade: number;
   trajectory: { curve: number; length: number; tone: Tone; alpha: number };
-  ego: { x: number };
+  /** Xe chủ. `kind` đổi giữa các cảnh: kịch bản xe con và xe tải xen kẽ. */
+  ego: { x: number; kind: 0 | 1; swerve: number };
+  /** Màn mưa/sương/loá phủ lên toàn cảnh; 0 = trời quang. */
+  /** kind 0 = mưa (có vệt), 1 = sương mù (chỉ màn đục). */
+  veil: { alpha: number; kind: 0 | 1 };
+  /** Vùng camera trước không nhìn tới — vẽ gạch chéo hai bên xe chủ. */
+  blind: { alpha: number };
   boxes: Actor[];
   hud: { riskAlpha: number };
   voice: Voice;
@@ -157,12 +166,17 @@ export function createState(): HeroState {
     worldOffset: 0,
     fade: 1,
     trajectory: { curve: 0, length: 1, tone: 0, alpha: 1 },
-    ego: { x: 0 },
+    ego: { x: 0, kind: 0, swerve: 0 },
+    veil: { alpha: 0, kind: 0 },
+    blind: { alpha: 0 },
     boxes: [
       { id: "lead", kind: "car", x: 0, z: 48, w: 1.9, len: 4.5, alpha: 0, box: 0, tone: 0, label: "ô tô phía trước", labelAlpha: 0 },
       { id: "cutin", kind: "car", x: 3.5, z: 26, w: 1.9, len: 4.5, alpha: 0, box: 0, tone: 0, label: "ô tô bên phải", labelAlpha: 0 },
       { id: "ped", kind: "ped", x: 6.6, z: 22, w: 0.62, len: 0.72, alpha: 0, box: 0, tone: 0, label: "người đi bộ", labelAlpha: 0 },
       { id: "cone", kind: "cone", x: 6.2, z: 16, w: 0.68, len: 0.92, alpha: 0, box: 0, tone: 0, label: "cọc tiêu · lề phải", labelAlpha: 0 },
+      // z âm = phía sau xe chủ. Đây là chỗ camera trước không thấy.
+      { id: "bike", kind: "bike", x: 3.4, z: 2.2, w: 0.8, len: 1.9, alpha: 0, box: 0, tone: 0, label: "xe máy bên phải", labelAlpha: 0 },
+      { id: "slow", kind: "car", x: 0, z: 44, w: 1.9, len: 4.5, alpha: 0, box: 0, tone: 0, label: "ô tô phía trước", labelAlpha: 0 },
     ],
     hud: { riskAlpha: 0 },
     voice: { alpha: 0, index: 0, status: 0, tone: 0 },
@@ -432,16 +446,18 @@ export function draw(
   }
 
   /* --- 6. Xe chủ ---------------------------------------------------------- */
-  drawCarTop(
-    ctx,
-    v.cx + state.ego.x * v.lat,
-    v.baseY,
-    (1.9 / 2) * v.lat,
-    4.6 * v.lat,
-    p,
-    "dark",
-    g,
-  );
+  const egoX = v.cx + (state.ego.x + state.ego.swerve) * v.lat;
+  if (state.ego.kind === 1) {
+    drawTruckTop(ctx, egoX, v.baseY, (2.5 / 2) * v.lat, 9.5 * v.lat, p, g);
+  } else {
+    drawCarTop(ctx, egoX, v.baseY, (1.9 / 2) * v.lat, 4.6 * v.lat, p, "dark", g);
+  }
+
+  /* --- 6b. Vùng camera trước không nhìn tới ------------------------------- */
+  if (state.blind.alpha > 0.001) drawBlindZone(ctx, state, v, p);
+
+  /* --- 6c. Màn mưa/sương/loá ---------------------------------------------- */
+  if (state.veil.alpha > 0.001) drawVeil(ctx, state, W, H, v, p);
 
   /* --- 7. HUD: khung bao (chữ nằm ở lớp DOM) ------------------------------ */
   for (const actor of sorted) {
@@ -658,6 +674,21 @@ function drawActor(
 
   if (a.kind === "car") {
     drawCarTop(ctx, f.x + f.w / 2, f.y + f.h, f.w / 2, f.h, p, "light", g);
+  } else if (a.kind === "bike") {
+    // Xe máy nhìn từ trên: thân hẹp, người ngồi rộng hơn xe — đúng tỉ lệ mà
+    // một hộp bao nhìn thấy, và là hình dạng chiếm phần lớn giao thông VN.
+    const cx = f.x + f.w / 2;
+    const w = f.w;
+    ctx.fillStyle = rgba(p["--surface-4"], 0.92);
+    roundRect(ctx, cx - w * 0.3, f.y, w * 0.6, f.h, w * 0.28);
+    ctx.fill();
+    ctx.fillStyle = rgba(p["--surface-5"], 1);
+    ctx.beginPath();
+    ctx.ellipse(cx, f.y + f.h * 0.42, w * 0.62, f.h * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, f.y + f.h * 0.3, w * 0.3, 0, Math.PI * 2);
+    ctx.fill();
   } else if (a.kind === "ped") {
     // Nhìn từ trên: vai là ellipse, đầu là hình tròn ở giữa.
     const cx = f.x + f.w / 2;
@@ -701,6 +732,186 @@ function drawActor(
     ctx.strokeStyle = rgba(p["--surface-5"], 0.45);
     ctx.lineWidth = 1;
     ctx.strokeRect(f.x + f.w * 0.08, f.y + f.h * 0.88, f.w * 0.84, Math.max(2, f.h * 0.12));
+  }
+  ctx.restore();
+}
+
+/**
+ * Xe tải nhìn từ trên xuống, cùng thủ pháp 2.5D với xe con nhưng chia hai khối:
+ * ca-bin ngắn phía trước và thùng dài phía sau, chừa một khe hở giữa hai khối.
+ * Chính cái khe đó là thứ đọc ra "xe tải" chứ không phải một hộp dài.
+ */
+function drawTruckTop(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  rearY: number,
+  halfW: number,
+  len: number,
+  p: Palette,
+  g: GradCache,
+) {
+  const cabLen = len * 0.28;
+  const gap = len * 0.04;
+  const boxLen = len - cabLen - gap;
+  const frontY = rearY - len;
+
+  // bóng tiếp đất: một khối, ôm cả ca-bin lẫn thùng
+  ctx.save();
+  ctx.globalAlpha *= 0.5;
+  ctx.translate(cx, rearY - len / 2);
+  ctx.scale(halfW * 1.5, len * 0.52);
+  ctx.fillStyle = g.shadow;
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const slab = (y: number, h: number, w: number, roofStop: number) => {
+    // mặt sàn + bóng đổ theo hướng đèn chung
+    ctx.save();
+    ctx.shadowColor = rgba(p["--shadow-cast"], 0.3);
+    ctx.shadowBlur = Math.max(6, w * LIGHT.blur);
+    ctx.shadowOffsetX = w * LIGHT.shadowX;
+    ctx.shadowOffsetY = h * LIGHT.shadowY * 0.5;
+    const wall = ctx.createLinearGradient(cx - w, 0, cx + w, 0);
+    wall.addColorStop(0, rgba(p["--car-shade"], 1));
+    wall.addColorStop(1, rgba(p["--car-edge"], 1));
+    ctx.fillStyle = wall;
+    roundRect(ctx, cx - w, y, w * 2, h, Math.min(w * 0.22, h * 0.12));
+    ctx.fill();
+    ctx.restore();
+
+    // mặt nóc: thu vào và nhấc về phía đèn -> lộ vách hông ở cạnh khuất
+    const ins = w * 0.07;
+    const dx = -w * 0.12;
+    const dy = -h * 0.02;
+    const deck = ctx.createLinearGradient(cx - w, 0, cx + w, 0);
+    deck.addColorStop(0, rgba(p["--car-spec"], 1));
+    deck.addColorStop(roofStop, rgba(p["--car-body"], 1));
+    deck.addColorStop(1, rgba(p["--car-shade"], 1));
+    ctx.fillStyle = deck;
+    roundRect(ctx, cx - w + ins + dx, y + ins + dy, (w - ins) * 2, h - ins * 2,
+      Math.min(w * 0.18, h * 0.1));
+    ctx.fill();
+    return { dx, dy, ins };
+  };
+
+  const box = slab(frontY + cabLen + gap, boxLen, halfW, 0.55);
+  // gân ngang trên nóc thùng: thùng hàng phẳng trơn trông như một viên gạch
+  ctx.save();
+  ctx.strokeStyle = rgba(p["--car-edge"], 0.5);
+  ctx.lineWidth = Math.max(1, halfW * 0.05);
+  const ribs = 5;
+  for (let i = 1; i < ribs; i++) {
+    const y = frontY + cabLen + gap + (boxLen * i) / ribs + box.dy;
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW * 0.8 + box.dx, y);
+    ctx.lineTo(cx + halfW * 0.8 + box.dx, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  const cab = slab(frontY, cabLen, halfW * 0.96, 0.5);
+  // kính lái của ca-bin
+  ctx.fillStyle = rgba(p["--car-glass"], 0.92);
+  roundRect(ctx, cx - halfW * 0.66 + cab.dx, frontY + cabLen * 0.22 + cab.dy,
+    halfW * 1.32, cabLen * 0.34, halfW * 0.1);
+  ctx.fill();
+
+  // đèn hậu ở đuôi thùng
+  ctx.fillStyle = rgba(p["--state-alert"], 0.9);
+  for (const sx of [-1, 1]) {
+    roundRect(ctx, cx + sx * halfW * 0.72 - halfW * 0.16 + box.dx,
+      rearY - len * 0.028 + box.dy, halfW * 0.32, len * 0.016, halfW * 0.06);
+    ctx.fill();
+  }
+}
+
+/**
+ * Vùng camera trước KHÔNG nhìn tới: hai dải gạch chéo hai bên và phía sau xe
+ * chủ. Đây là điểm mù thật của một hệ chỉ có một camera hướng trước, nên nó
+ * được vẽ ra thay vì giấu đi.
+ */
+function drawBlindZone(
+  ctx: CanvasRenderingContext2D,
+  state: HeroState,
+  v: View,
+  p: Palette,
+) {
+  const cx = v.cx + (state.ego.x + state.ego.swerve) * v.lat;
+  const halfW = (state.ego.kind === 1 ? 2.5 : 1.9) * 0.5 * v.lat;
+  const len = (state.ego.kind === 1 ? 9.5 : 4.6) * v.lat;
+  const top = v.baseY - len * 0.85;
+  const bottom = v.baseY + len * 1.1;
+
+  ctx.save();
+  ctx.globalAlpha *= state.blind.alpha;
+  ctx.beginPath();
+  ctx.rect(cx - halfW * 4.6, top, halfW * 3.4, bottom - top);
+  ctx.rect(cx + halfW * 1.2, top, halfW * 3.4, bottom - top);
+  ctx.clip();
+  ctx.fillStyle = rgba(p["--state-alert"], 0.06);
+  ctx.fillRect(cx - halfW * 5, top, halfW * 10, bottom - top);
+  ctx.strokeStyle = rgba(p["--state-alert"], 0.34);
+  ctx.lineWidth = Math.max(1, v.lat * 0.05);
+  const step = v.lat * 0.7;
+  // Nét chéo 45° đi lên bên phải, nên phải bắt đầu lùi thêm đúng chiều cao dải
+  // thì dải bên TRÁI mới có gạch. Thiếu bước lùi này, bên trái chỉ còn mảng tô.
+  const span = bottom - top;
+  for (let x = cx - halfW * 6 - span; x < cx + halfW * 6; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, bottom);
+    ctx.lineTo(x + (bottom - top), top);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * Màn mưa / sương / loá nắng. Không phải hiệu ứng trang trí: nó che đúng phần
+ * xa của khung — nơi vạch kẻ và xe ở xa biến mất trước tiên — nên người xem
+ * thấy được vì sao nhánh làn tụt chất lượng chứ không chỉ được thông báo.
+ */
+function drawVeil(
+  ctx: CanvasRenderingContext2D,
+  state: HeroState,
+  W: number,
+  H: number,
+  v: View,
+  p: Palette,
+) {
+  ctx.save();
+  ctx.globalAlpha *= state.veil.alpha;
+  const horizon = v.baseY - depthPx(VIEW_DEPTH, v);
+
+  // đục nhất ở xa, loãng dần về phía mũi xe — đúng thứ tự mà tầm nhìn mất đi
+  const haze = ctx.createLinearGradient(0, horizon, 0, v.baseY);
+  haze.addColorStop(0, rgba(p["--surface-2"], 0.92));
+  haze.addColorStop(0.55, rgba(p["--surface-2"], 0.5));
+  haze.addColorStop(1, rgba(p["--surface-2"], 0.12));
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, W, v.baseY);
+
+  if (state.veil.kind === 0) {
+    // vệt mưa: nghiêng theo chiều xe chạy, thưa dần về xa
+    ctx.strokeStyle = rgba(p["--surface-3"], 0.3);
+    ctx.lineWidth = Math.max(1, v.lat * 0.035);
+    // Vị trí sinh từ hạt cố định nhưng ĐƯỢC DỜI theo worldOffset: mưa đứng yên
+    // đọc ra thành vết xước trên ống kính, không phải mưa.
+    const band = H - horizon;
+    const fall = (state.worldOffset * 90) % band;
+    const n = 90;
+    for (let i = 0; i < n; i++) {
+      const seed = (i * 9301 + 49297) % 233280;
+      const rx = (seed / 233280) * W;
+      const base = (((seed * 7) % 233280) / 233280) * band;
+      const ry = horizon + ((base + fall) % band);
+      const l = v.lat * 0.5 + (ry - horizon) * 0.06;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - l * 0.28, ry + l);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }

@@ -48,6 +48,8 @@
     /* --- Token riêng của trang --------------------------------------------- */
     --color-signal: var(--signal);
     --color-state-alert: var(--state-alert);
+    --color-on-dark: var(--on-dark);
+    --color-on-dark-mid: var(--on-dark-mid);
     --color-object-marker: var(--object-marker);
     --color-surface-2: var(--surface-2);
     --color-road: var(--road);
@@ -83,6 +85,20 @@
 
     /* Đỏ — tình huống nguy hiểm: nguy cơ va chạm, người đi bộ, vật cản. */
     --state-alert: oklch(0.575 0.225 27);
+
+    /* Xe: thân trắng, kính đen. Thân trắng trên mặt đường xám cần một đường
+       viền mảnh, nếu không silhouette sẽ tan vào đường. */
+    --car-body: oklch(0.972 0.002 255);
+    --car-roof: oklch(0.930 0.003 255);
+    --car-edge: oklch(0.780 0.007 255);
+    --car-glass: oklch(0.225 0.012 255);
+
+    /* Nền cho dải ảnh tràn viền. Lấy đúng màu trội ở mép ảnh để ảnh hoà vào
+       dải thay vì nằm như một hình chữ nhật dán lên trang. */
+    --band-black: oklch(0 0 0);          /* Jetson trên nền đen tuyệt đối */
+    --band-night: oklch(0.335 0.042 250); /* cabin xe, ~#2b3f58 */
+    --on-dark: oklch(0.975 0.004 250);
+    --on-dark-mid: oklch(0.780 0.012 250);
 
     /* Cam chỉ mô tả cọc tiêu ngoài đường. Trạng thái nguy hiểm vẫn
        dùng duy nhất màu đỏ để không làm người xem hiểu nhầm. */

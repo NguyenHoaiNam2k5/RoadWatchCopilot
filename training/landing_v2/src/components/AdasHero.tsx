@@ -17,11 +17,14 @@ gsap.registerPlugin(useGSAP);
 
 /** danger: cảnh có mối nguy → chỉ báo đổi sang đỏ. */
 const CAPTIONS = [
-  { text: "Theo dõi làn đường", danger: false },
-  { text: "Nhận diện và theo dõi", danger: false },
-  { text: "Nguy cơ va chạm phía trước", danger: true },
-  { text: "Xe nhập làn từ bên phải", danger: true },
-  { text: "Người đi bộ vào quỹ đạo", danger: true },
+  { text: "Theo dõi làn đường", danger: false, ego: "XE CON", live: true },
+  { text: "Nhận diện và theo dõi", danger: false, ego: "XE CON", live: true },
+  { text: "Nguy cơ va chạm phía trước", danger: true, ego: "XE CON", live: true },
+  { text: "Xe nhập làn từ bên phải", danger: true, ego: "XE CON", live: true },
+  { text: "Người đi bộ vào quỹ đạo", danger: true, ego: "XE CON", live: true },
+  { text: "Xe máy trong điểm mù", danger: true, ego: "XE TẢI", live: false },
+  { text: "Xe trước giảm tốc · tài xế chưa phản ứng", danger: true, ego: "XE CON", live: true },
+  { text: "Mưa mù · vẫn thấy xe phía trước", danger: true, ego: "XE TẢI", live: true },
 ];
 
 /**
@@ -33,6 +36,18 @@ const VOICE = [
   "Cảnh báo va chạm",
   "Ô tô nhập làn từ bên phải. Hãy chú ý.",
   "Người đi bộ phía trước; giảm tốc độ.",
+  "Ô tô phía trước đang giảm tốc. Hãy chú ý.",
+];
+
+/**
+ * Ba cảnh cuối cần cảm biến hoặc trạng thái mà bản đang chạy chưa có, nên
+ * chúng KHÔNG mượn câu của Alert Governor. Chữ ở đây mô tả hành vi mong muốn
+ * và luôn đi kèm nhãn cho biết cảnh đó đã chạy được hay chưa.
+ */
+const FUTURE_NOTE = [
+  "Cần cảm biến sau/bên — camera trước không thấy vùng này",
+  "Hệ không biết tài xế đang nhìn đâu; nó chỉ biết xe trước đang phanh",
+  "Hai nhánh hỏng khác nhau: làn khoá lại, vật thể vẫn chạy",
 ];
 
 /** Lý do kênh loa đang im lặng — im lặng cũng phải giải thích được. */
@@ -40,6 +55,10 @@ const VOICE_STATUS = [
   "Đang theo dõi · chưa có mối nguy",
   "Đã bám ô tô · chưa phát cảnh báo",
   "Đang theo dõi lề phải · chưa cắt quỹ đạo",
+  "Ngoài tầm nhìn camera trước · không phát được",
+  "Chất lượng làn thấp · đã khoá cảnh báo lệch làn",
+  "Đã bám xe trước · đang theo dõi khoảng cách",
+  "Nhánh làn đã khoá · nhánh vật thể vẫn bám được",
 ];
 
 /** Số cột sóng âm. Biên độ suy ra từ worldOffset nên không cần tween riêng. */
@@ -63,10 +82,17 @@ function proximityLabel(z: number): string {
   return "ĐÃ BÁM";
 }
 
-/** Dựng timeline 16s; cảnh nguy hiểm giữ đủ lâu để người xem đọc hết câu. */
+/**
+ * Dựng timeline 26s, tám cảnh, xe con và xe tải xen kẽ.
+ *
+ * Ba cảnh cuối (điểm mù, tài xế rời mắt, mưa lớn) mô tả tình huống thật trên
+ * đường, nhưng chỉ cảnh mưa là hành vi bản đang chạy làm được. Hai cảnh kia
+ * cần cảm biến chưa có, và nhãn trên khung nói rõ điều đó thay vì diễn như
+ * thể hệ đã xử lý được.
+ */
 function buildTimeline(state: HeroState) {
   const tl = gsap.timeline({ repeat: -1, defaults: { ease: "none" } });
-  const [lead, cutin, ped, cone] = state.boxes;
+  const [lead, cutin, ped, cone, bike, slow] = state.boxes;
 
   // Thế giới trôi liên tục; WORLD_SPAN là bội số chu kỳ vạch nên lặp liền mạch.
   tl.to(state, { worldOffset: WORLD_SPAN, duration: LOOP }, 0);
@@ -79,9 +105,14 @@ function buildTimeline(state: HeroState) {
   tl.set(cutin, { alpha: 0, box: 0, x: 3.5, z: 26, tone: 0, labelAlpha: 0 }, 0);
   tl.set(ped, { alpha: 0, box: 0, x: 6.6, z: 22, tone: 0, labelAlpha: 0 }, 0);
   tl.set(cone, { alpha: 0, box: 0, z: 16, tone: 0, labelAlpha: 0 }, 0);
+  tl.set(bike, { alpha: 0, box: 0, x: 3.4, z: 2.2, tone: 0, labelAlpha: 0 }, 0);
+  tl.set(slow, { alpha: 0, box: 0, x: 0, z: 44, tone: 0, labelAlpha: 0 }, 0);
+  tl.set(state.ego, { kind: 0, swerve: 0 }, 0);
+  tl.set(state.veil, { alpha: 0, kind: 0 }, 0);
+  tl.set(state.blind, { alpha: 0 }, 0);
   tl.set(state.hud, { riskAlpha: 0 }, 0);
   tl.set(state.voice, { alpha: 0, index: 0, status: 0, tone: 0 }, 0);
-  tl.set(state.captions, { 0: 1, 1: 0, 2: 0, 3: 0, 4: 0 }, 0);
+  tl.set(state.captions, { 0: 1, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 }, 0);
 
   /* ---- detect · 3–6 · box vẽ dần, nhãn đếm 48m → 32m ---- */
   tl.addLabel("detect", 3);
@@ -157,23 +188,118 @@ function buildTimeline(state: HeroState) {
   tl.to(state.voice, { alpha: 1, duration: 0.18 }, 12.8);
 
   /* ---- giữ câu VRU đủ lâu, rồi crossfade 0.6s về lane ---- */
-  tl.to(state.voice, { alpha: 0, duration: 0.3 }, 14.9);
-  tl.to(state, { fade: 0, duration: 0.3, ease: "power1.in" }, 15.4);
-  tl.to(ped, { alpha: 0, box: 0, labelAlpha: 0, duration: 0.15 }, 15.7);
-  tl.to(cone, { alpha: 0, box: 0, labelAlpha: 0, duration: 0.15 }, 15.7);
-  // câu cuối tắt trong lúc màn đã đen — không có cú nhảy nào nhìn thấy được
-  tl.set(state.voice, { alpha: 0 }, 15.7);
-  tl.set(state.trajectory, { curve: 0, length: 1 }, 15.7);
-  tl.to(state, { fade: 1, duration: 0.3, ease: "power1.out" }, 15.7);
+  tl.to(state.voice, { alpha: 0, duration: 0.3 }, 14.4);
+  tl.to(ped, { alpha: 0, box: 0, labelAlpha: 0, duration: 0.3 }, 14.5);
+  tl.to(cone, { alpha: 0, box: 0, labelAlpha: 0, duration: 0.3 }, 14.5);
+  tl.to(state.trajectory, { curve: 0, duration: 0.4 }, 14.5);
+
+  /* ---- 6. ĐIỂM MÙ · xe tải (14.8–18.6) --------------------------------------
+   * Xe chủ đổi thành xe tải và bắt đầu tạt sang phải. Xe máy nằm ở z âm — tức
+   * NGANG VÀ SAU ca-bin — nên camera trước không hề thấy nó. Vùng gạch chéo vẽ
+   * đúng phần khuất đó; hộp bao KHÔNG hiện, vì hệ không có gì để bám.
+   */
+  tl.addLabel("blindspot", 14.8);
+  tl.set(state.ego, { kind: 1 }, 14.7);
+  tl.set(state.voice, { alpha: 0, status: 3, tone: 1 }, 14.7);
+  tl.to(state.blind, { alpha: 1, duration: 0.5 }, 14.9);
+  tl.set(bike, { x: 3.4, z: 2.2 }, 14.9);
+  tl.to(bike, { alpha: 1, duration: 0.4 }, 14.9);
+  tl.to(bike, { z: 7.4, duration: 2.6, ease: "none" }, 15.2);
+  // xe tải bắt đầu chuyển làn về phía xe máy — mối nguy nằm ở chỗ không thấy
+  tl.to(state.ego, { swerve: 1.5, duration: 1.6, ease: "power1.inOut" }, 16.2);
+  tl.to(state.trajectory, { curve: 1.4, duration: 1.6, ease: "power1.inOut" }, 16.2);
+  tl.set(state.trajectory, { tone: 1 }, 16.6);
+  tl.to(state.hud, { riskAlpha: 1, duration: 0.3 }, 16.6);
+
+  /* ---- 7. TÀI XẾ RỜI MẮT · xe con (18.6–22) ---------------------------------
+   * Xe phía trước chậm dần trong khi xe chủ giữ nguyên tốc độ. Không có gì
+   * trong khung báo rằng tài xế đang nhìn chỗ khác — đó chính là vấn đề, và là
+   * lý do cảnh này cần một camera hướng tài xế mà bản đang chạy không có.
+   */
+  tl.addLabel("distract", 18.6);
+  tl.to(state.blind, { alpha: 0, duration: 0.4 }, 18.3);
+  tl.to(bike, { alpha: 0, duration: 0.3 }, 18.3);
+  tl.to(state.ego, { swerve: 0, duration: 0.6 }, 18.3);
+  tl.to(state.trajectory, { curve: 0, duration: 0.6 }, 18.3);
+  tl.set(state.ego, { kind: 0 }, 18.5);
+  tl.set(state.trajectory, { tone: 0 }, 18.5);
+  tl.to(state.hud, { riskAlpha: 0, duration: 0.3 }, 18.4);
+  tl.set(slow, { x: 0, z: 44, tone: 0, box: 0 }, 18.5);
+  tl.set(state.voice, { alpha: 0, status: 5, tone: 0 }, 18.5);
+  tl.to(slow, { alpha: 1, duration: 0.4 }, 18.6);
+  tl.to(slow, { box: 1, duration: 0.35 }, 19.0);
+  tl.to(slow, { labelAlpha: 1, duration: 0.3 }, 19.1);
+  // khoảng cách đóng lại đều đặn: xe trước phanh, xe chủ chưa phản ứng
+  tl.to(slow, { z: 13, duration: 2.4, ease: "power1.in" }, 19.2);
+  tl.set(slow, { tone: 2 }, 20.5);
+  tl.set(state.trajectory, { tone: 1 }, 20.5);
+  tl.to(state.trajectory, { length: 0.5, duration: 0.7, ease: "power2.out" }, 20.5);
+  tl.to(state.hud, { riskAlpha: 1, duration: 0.3 }, 20.5);
+  // Câu này CÓ THẬT trong alert_copy.py. Hệ không biết tài xế đang nhìn đâu,
+  // nhưng cảnh báo hướng trước vẫn nổ — và đó mới là thứ cứu tình huống này.
+  tl.set(state.voice, { index: 3, tone: 2 }, 20.55);
+  tl.to(state.voice, { alpha: 1, duration: 0.18 }, 20.55);
+  tl.to(state.voice, { alpha: 0, duration: 0.3 }, 21.6);
+
+  /* ---- 8. MƯA LỚN · xe tải (22–25.6) ----------------------------------------
+   * Màn mưa che phần xa trước tiên. Vạch kẻ ở xa mất theo, chất lượng làn tụt,
+   * và cổng `lane_quality_min` khoá cảnh báo lệch làn — hành vi này CÓ THẬT
+   * trong risk.py, nên đây là cảnh duy nhất trong ba cảnh mới được gắn nhãn
+   * đang chạy.
+   */
+  tl.addLabel("weather", 22.0);
+  tl.to(slow, { alpha: 0, box: 0, labelAlpha: 0, duration: 0.4 }, 21.7);
+  tl.to(state.hud, { riskAlpha: 0, duration: 0.3 }, 21.7);
+  tl.set(state.ego, { kind: 1 }, 21.9);
+  tl.set(state.trajectory, { tone: 0 }, 21.9);
+  tl.to(state.trajectory, { length: 1, duration: 0.5 }, 21.9);
+  tl.set(state.veil, { kind: 0 }, 21.9);
+  tl.set(state.voice, { alpha: 0, status: 6, tone: 1 }, 21.9);
+  tl.to(state.veil, { alpha: 1, duration: 1.2 }, 22.0);
+
+  // (a) Nhánh LÀN hỏng trước: quỹ đạo co lại và nhạt đi theo đúng cái mất đi
+  //     là tầm nhìn xa. Cổng chất lượng làn khoá cảnh báo lệch làn.
+  tl.to(state.trajectory, { length: 0.34, duration: 1.2, ease: "power1.inOut" }, 22.4);
+  tl.to(state.trajectory, { alpha: 0.4, duration: 1.0 }, 22.6);
+
+  // (b) Nhánh VẬT THỂ thì KHÔNG hỏng theo. Xe phía trước hiện ra rất mờ trong
+  //     màn sương — mờ vì nó bị màn sương phủ lên, đúng như mắt người thấy —
+  //     nhưng hộp bao vẽ SAU màn sương nên vẫn sắc nét. Chính khoảng cách giữa
+  //     hai thứ đó là lợi ích của hệ trong điều kiện này.
+  tl.set(lead, { x: 0, z: 40, tone: 0, box: 0, labelAlpha: 0 }, 23.4);
+  tl.to(lead, { alpha: 1, duration: 1.0 }, 23.5);
+  tl.to(lead, { z: 15, duration: 4.0, ease: "power1.in" }, 23.6);
+  tl.to(lead, { box: 1, duration: 0.4 }, 24.6);
+  tl.to(lead, { labelAlpha: 1, duration: 0.3 }, 24.8);
+  tl.set(state.voice, { status: 6 }, 24.6);
+
+  // (c) Khi xe đã quá gần: cảnh báo va chạm nổ, dù làn vẫn đang bị khoá.
+  tl.set(lead, { tone: 2 }, 27.0);
+  tl.set(state.trajectory, { tone: 1 }, 27.0);
+  tl.to(state.hud, { riskAlpha: 1, duration: 0.3 }, 27.0);
+  tl.set(state.voice, { index: 0, tone: 2 }, 27.05);
+  tl.to(state.voice, { alpha: 1, duration: 0.18 }, 27.05);
+  tl.to(state.voice, { alpha: 0, duration: 0.3 }, 28.85);
+
+  /* ---- vòng lặp: mờ về rồi dựng lại trạng thái cảnh 1 --------------------- */
+  tl.to(state, { fade: 0, duration: 0.35, ease: "power1.in" }, 29.1);
+  tl.set(state.veil, { alpha: 0, kind: 0 }, 29.5);
+  tl.set(state.ego, { kind: 0, swerve: 0 }, 29.5);
+  tl.set(state.blind, { alpha: 0 }, 29.5);
+  tl.set(lead, { alpha: 0, box: 0, labelAlpha: 0, z: 48, tone: 0 }, 29.5);
+  tl.set(state.hud, { riskAlpha: 0 }, 29.5);
+  tl.set(state.voice, { alpha: 0, status: 0, tone: 0 }, 29.5);
+  tl.set(state.trajectory, { curve: 0, length: 1, tone: 0, alpha: 1 }, 29.5);
+  tl.to(state, { fade: 1, duration: 0.35, ease: "power1.out" }, 29.5);
 
   /* ---- caption crossfade ở mỗi mốc cảnh ---- */
-  const marks = [0, 3, 6, 9, 12];
+  const marks = [0, 3, 6, 9, 12, 14.8, 18.6, 22.0];
   for (let i = 1; i < marks.length; i++) {
     tl.to(state.captions, { [i - 1]: 0, duration: 0.35 }, marks[i] - 0.2);
     tl.to(state.captions, { [i]: 1, duration: 0.35 }, marks[i] + 0.05);
   }
-  tl.to(state.captions, { 4: 0, duration: 0.25 }, 15.55);
-  tl.to(state.captions, { 0: 1, duration: 0.25 }, 15.75);
+  tl.to(state.captions, { 7: 0, duration: 0.25 }, 29.25);
+  tl.to(state.captions, { 0: 1, duration: 0.25 }, 29.55);
 
   return tl;
 }
@@ -433,7 +559,15 @@ export default function AdasHero() {
                   (cap.danger ? "bg-state-alert" : "bg-signal")
                 }
               />
+              <span className="text-text-low">{cap.ego}</span>
               {cap.text.toUpperCase()}
+              {/* Cảnh cần cảm biến chưa có phải tự khai báo ngay tại chỗ —
+                  không để người xem tưởng hệ đã làm được việc này. */}
+              {!cap.live && (
+                <span className="border border-border px-2 py-0.5 text-text-low">
+                  KỊCH BẢN MỤC TIÊU
+                </span>
+              )}
             </div>
           ))}
         </div>

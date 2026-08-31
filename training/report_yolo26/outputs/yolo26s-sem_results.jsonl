@@ -1,0 +1,900 @@
+{"frame": 900, "n": 11, "classes": {"road": 34.07, "sidewalk": 1.63, "building": 3.12, "vegetation": 42.14, "terrain": 3.03, "sky": 9.87, "car": 5.85}}
+{"frame": 901, "n": 11, "classes": {"road": 34.58, "sidewalk": 1.63, "building": 2.58, "vegetation": 42.16, "terrain": 2.88, "sky": 9.88, "car": 5.81}}
+{"frame": 902, "n": 10, "classes": {"road": 34.2, "sidewalk": 1.89, "building": 3.1, "vegetation": 41.9, "terrain": 3.21, "sky": 9.7, "car": 5.74}}
+{"frame": 903, "n": 10, "classes": {"road": 34.2, "sidewalk": 0.81, "building": 2.72, "vegetation": 41.43, "terrain": 4.97, "sky": 9.61, "car": 6.16}}
+{"frame": 904, "n": 11, "classes": {"road": 34.13, "sidewalk": 1.13, "building": 2.45, "vegetation": 40.88, "terrain": 5.63, "sky": 9.72, "car": 5.93}}
+{"frame": 905, "n": 10, "classes": {"road": 35.69, "sidewalk": 0.77, "building": 2.53, "vegetation": 41.43, "terrain": 4.59, "sky": 9.62, "car": 5.24}}
+{"frame": 906, "n": 10, "classes": {"road": 36.15, "sidewalk": 0.8, "building": 2.53, "vegetation": 42.16, "terrain": 3.79, "sky": 9.29, "car": 4.94}}
+{"frame": 907, "n": 11, "classes": {"road": 36.15, "building": 2.96, "vegetation": 41.01, "terrain": 4.54, "sky": 9.61, "car": 4.94}}
+{"frame": 908, "n": 11, "classes": {"road": 35.51, "sidewalk": 1.94, "building": 2.64, "vegetation": 41.95, "terrain": 3.06, "sky": 9.48, "car": 5.07}}
+{"frame": 909, "n": 10, "classes": {"road": 35.3, "sidewalk": 0.94, "building": 2.1, "vegetation": 42.32, "terrain": 4.07, "sky": 9.37, "car": 5.73}}
+{"frame": 910, "n": 10, "classes": {"road": 35.29, "sidewalk": 1.2, "building": 2.66, "vegetation": 42.42, "terrain": 3.97, "sky": 9.08, "car": 5.24}}
+{"frame": 911, "n": 11, "classes": {"road": 34.49, "sidewalk": 2.87, "building": 2.78, "vegetation": 42.18, "terrain": 2.67, "sky": 9.35, "car": 5.39}}
+{"frame": 912, "n": 11, "classes": {"road": 31.45, "sidewalk": 4.37, "building": 2.73, "vegetation": 42.13, "terrain": 3.95, "sky": 9.53, "car": 5.58}}
+{"frame": 913, "n": 11, "classes": {"road": 32.24, "sidewalk": 4.08, "building": 2.86, "vegetation": 42.58, "terrain": 3.35, "sky": 9.31, "car": 5.38}}
+{"frame": 914, "n": 11, "classes": {"road": 32.39, "sidewalk": 4.53, "building": 2.66, "vegetation": 42.91, "terrain": 2.9, "sky": 9.36, "car": 4.98}}
+{"frame": 915, "n": 11, "classes": {"road": 34.44, "sidewalk": 1.81, "building": 2.54, "vegetation": 43.43, "terrain": 3.75, "sky": 9.18, "car": 4.74}}
+{"frame": 916, "n": 9, "classes": {"road": 33.43, "sidewalk": 3.86, "building": 3.29, "vegetation": 42.26, "terrain": 2.69, "sky": 10.0, "car": 4.38}}
+{"frame": 917, "n": 13, "classes": {"road": 34.9, "sidewalk": 0.95, "building": 2.15, "vegetation": 42.55, "terrain": 3.61, "sky": 10.6, "car": 5.04}}
+{"frame": 918, "n": 12, "classes": {"road": 34.6, "sidewalk": 2.27, "building": 2.24, "vegetation": 42.15, "terrain": 2.48, "sky": 11.05, "car": 4.96}}
+{"frame": 919, "n": 12, "classes": {"road": 35.4, "sidewalk": 1.22, "building": 2.49, "vegetation": 41.46, "terrain": 3.01, "sky": 11.27, "car": 4.84}}
+{"frame": 920, "n": 12, "classes": {"road": 34.77, "sidewalk": 1.66, "building": 2.54, "vegetation": 41.61, "terrain": 2.9, "sky": 11.19, "car": 5.01}}
+{"frame": 921, "n": 12, "classes": {"road": 35.39, "sidewalk": 1.18, "building": 2.73, "vegetation": 41.48, "terrain": 2.86, "sky": 10.9, "car": 5.0}}
+{"frame": 922, "n": 12, "classes": {"road": 35.78, "sidewalk": 0.92, "building": 2.26, "vegetation": 42.97, "terrain": 2.68, "sky": 9.98, "car": 5.23}}
+{"frame": 923, "n": 11, "classes": {"road": 36.09, "sidewalk": 1.55, "building": 2.1, "vegetation": 43.06, "terrain": 1.85, "sky": 10.28, "car": 4.85}}
+{"frame": 924, "n": 11, "classes": {"road": 35.26, "sidewalk": 0.79, "building": 1.96, "vegetation": 43.01, "terrain": 2.85, "sky": 10.46, "car": 5.48}}
+{"frame": 925, "n": 12, "classes": {"road": 35.01, "sidewalk": 0.6, "building": 1.78, "wall": 0.82, "vegetation": 42.71, "terrain": 2.74, "sky": 10.35, "car": 5.82}}
+{"frame": 926, "n": 11, "classes": {"road": 34.69, "building": 1.05, "vegetation": 45.13, "terrain": 3.01, "sky": 9.06, "car": 6.38}}
+{"frame": 927, "n": 10, "classes": {"road": 35.35, "sidewalk": 0.86, "building": 1.68, "vegetation": 44.49, "terrain": 2.5, "sky": 9.24, "car": 5.78}}
+{"frame": 928, "n": 12, "classes": {"road": 36.03, "sidewalk": 1.3, "building": 2.14, "vegetation": 43.73, "terrain": 1.66, "sky": 9.55, "car": 5.02}}
+{"frame": 929, "n": 11, "classes": {"road": 35.48, "sidewalk": 1.58, "building": 1.99, "vegetation": 44.03, "terrain": 1.67, "sky": 9.55, "car": 5.55}}
+{"frame": 930, "n": 11, "classes": {"road": 36.46, "sidewalk": 1.25, "building": 1.67, "vegetation": 44.7, "terrain": 2.13, "sky": 8.93, "car": 4.61}}
+{"frame": 931, "n": 12, "classes": {"road": 35.86, "sidewalk": 1.03, "building": 1.64, "vegetation": 44.39, "terrain": 2.26, "sky": 9.16, "car": 5.3}}
+{"frame": 932, "n": 10, "classes": {"road": 35.66, "sidewalk": 1.12, "building": 1.92, "wall": 0.78, "vegetation": 44.13, "terrain": 1.77, "sky": 9.54, "car": 5.06}}
+{"frame": 933, "n": 11, "classes": {"road": 35.81, "building": 1.34, "wall": 0.89, "vegetation": 44.97, "terrain": 2.06, "sky": 8.92, "car": 5.47}}
+{"frame": 934, "n": 13, "classes": {"road": 36.67, "sidewalk": 1.62, "building": 1.76, "vegetation": 44.24, "terrain": 1.84, "sky": 9.07, "car": 4.51}}
+{"frame": 935, "n": 12, "classes": {"road": 36.41, "sidewalk": 1.04, "building": 1.33, "wall": 0.51, "vegetation": 45.04, "terrain": 2.1, "sky": 8.75, "car": 4.69}}
+{"frame": 936, "n": 12, "classes": {"road": 36.3, "sidewalk": 1.62, "building": 1.56, "vegetation": 44.03, "terrain": 2.05, "sky": 9.48, "car": 4.75}}
+{"frame": 937, "n": 11, "classes": {"road": 36.77, "sidewalk": 1.22, "building": 1.45, "vegetation": 44.13, "terrain": 2.1, "sky": 9.24, "car": 4.62}}
+{"frame": 938, "n": 11, "classes": {"road": 36.73, "sidewalk": 1.31, "building": 1.65, "vegetation": 44.51, "terrain": 1.81, "sky": 8.8, "car": 4.79}}
+{"frame": 939, "n": 12, "classes": {"road": 36.76, "sidewalk": 0.85, "building": 2.4, "wall": 0.98, "vegetation": 43.3, "terrain": 1.85, "sky": 9.18, "car": 4.66}}
+{"frame": 940, "n": 12, "classes": {"road": 36.58, "sidewalk": 0.78, "building": 2.08, "wall": 1.24, "vegetation": 43.86, "terrain": 1.44, "sky": 9.05, "car": 4.8}}
+{"frame": 941, "n": 12, "classes": {"road": 36.9, "sidewalk": 1.22, "building": 0.69, "vegetation": 45.21, "terrain": 1.85, "sky": 8.81, "car": 4.62}}
+{"frame": 942, "n": 12, "classes": {"road": 36.78, "building": 0.72, "wall": 1.39, "vegetation": 45.18, "terrain": 1.46, "sky": 8.98, "car": 4.67}}
+{"frame": 943, "n": 11, "classes": {"road": 37.01, "sidewalk": 1.26, "building": 1.35, "vegetation": 44.69, "terrain": 2.14, "sky": 8.55, "car": 4.77}}
+{"frame": 944, "n": 11, "classes": {"road": 36.41, "sidewalk": 0.5, "building": 1.62, "wall": 0.61, "vegetation": 44.27, "terrain": 2.18, "sky": 8.86, "car": 5.24}}
+{"frame": 945, "n": 13, "classes": {"road": 36.61, "sidewalk": 1.39, "building": 1.24, "vegetation": 44.6, "terrain": 1.67, "sky": 8.92, "car": 4.98}}
+{"frame": 946, "n": 11, "classes": {"road": 36.78, "sidewalk": 1.05, "building": 1.74, "vegetation": 43.61, "terrain": 1.93, "sky": 9.62, "car": 4.88}}
+{"frame": 947, "n": 11, "classes": {"road": 36.36, "sidewalk": 1.27, "building": 0.78, "vegetation": 45.46, "terrain": 1.94, "sky": 8.44, "car": 5.49}}
+{"frame": 948, "n": 12, "classes": {"road": 36.99, "sidewalk": 0.69, "building": 1.09, "vegetation": 43.76, "terrain": 1.91, "sky": 10.07, "car": 4.83}}
+{"frame": 949, "n": 12, "classes": {"road": 36.75, "sidewalk": 0.52, "building": 0.92, "wall": 1.17, "vegetation": 43.48, "terrain": 1.56, "sky": 10.15, "car": 5.08}}
+{"frame": 950, "n": 13, "classes": {"road": 37.28, "sidewalk": 1.6, "building": 0.89, "vegetation": 43.15, "terrain": 1.79, "sky": 10.37, "car": 4.4}}
+{"frame": 951, "n": 12, "classes": {"road": 37.0, "sidewalk": 1.15, "building": 0.61, "vegetation": 44.24, "terrain": 1.67, "sky": 9.92, "car": 4.89}}
+{"frame": 952, "n": 12, "classes": {"road": 37.3, "sidewalk": 1.26, "building": 1.1, "vegetation": 43.75, "terrain": 1.63, "sky": 9.3, "car": 4.92}}
+{"frame": 953, "n": 11, "classes": {"road": 37.26, "sidewalk": 1.41, "building": 0.58, "vegetation": 43.66, "terrain": 1.53, "sky": 10.16, "car": 5.07}}
+{"frame": 954, "n": 12, "classes": {"road": 37.07, "sidewalk": 2.05, "building": 0.53, "vegetation": 44.3, "terrain": 1.06, "sky": 9.67, "car": 5.07}}
+{"frame": 955, "n": 11, "classes": {"road": 37.38, "sidewalk": 1.6, "vegetation": 43.62, "terrain": 1.3, "sky": 10.6, "car": 4.65}}
+{"frame": 956, "n": 10, "classes": {"road": 37.53, "sidewalk": 1.84, "building": 0.77, "vegetation": 43.89, "terrain": 0.76, "sky": 10.06, "car": 4.97}}
+{"frame": 957, "n": 11, "classes": {"road": 37.13, "sidewalk": 1.66, "building": 0.9, "vegetation": 43.41, "terrain": 0.96, "sky": 10.4, "car": 5.12}}
+{"frame": 958, "n": 11, "classes": {"road": 37.58, "sidewalk": 1.69, "building": 0.8, "vegetation": 43.93, "terrain": 0.93, "sky": 10.05, "car": 4.69}}
+{"frame": 959, "n": 11, "classes": {"road": 37.72, "sidewalk": 1.77, "building": 0.88, "vegetation": 44.11, "terrain": 1.05, "sky": 9.74, "car": 4.46}}
+{"frame": 960, "n": 10, "classes": {"road": 37.47, "sidewalk": 1.91, "building": 1.11, "vegetation": 44.01, "terrain": 1.15, "sky": 10.04, "car": 4.13}}
+{"frame": 961, "n": 13, "classes": {"road": 37.62, "sidewalk": 1.99, "vegetation": 43.14, "terrain": 1.1, "sky": 11.09, "car": 4.01}}
+{"frame": 962, "n": 14, "classes": {"road": 37.34, "sidewalk": 1.41, "building": 1.43, "vegetation": 42.3, "terrain": 1.36, "sky": 11.09, "car": 4.58}}
+{"frame": 963, "n": 11, "classes": {"road": 37.49, "sidewalk": 1.88, "building": 0.83, "vegetation": 43.03, "terrain": 1.15, "sky": 10.72, "car": 3.84, "truck": 0.69}}
+{"frame": 964, "n": 13, "classes": {"road": 38.07, "sidewalk": 1.63, "building": 1.02, "vegetation": 42.45, "terrain": 1.21, "sky": 11.05, "car": 3.78}}
+{"frame": 965, "n": 13, "classes": {"road": 37.57, "sidewalk": 1.29, "building": 0.82, "vegetation": 42.62, "terrain": 1.55, "sky": 11.22, "car": 4.1}}
+{"frame": 966, "n": 13, "classes": {"road": 38.38, "sidewalk": 1.34, "building": 0.83, "vegetation": 41.96, "terrain": 1.29, "sky": 11.49, "car": 3.71}}
+{"frame": 967, "n": 11, "classes": {"road": 38.12, "sidewalk": 1.35, "building": 1.08, "vegetation": 41.9, "terrain": 1.65, "sky": 11.41, "car": 3.96}}
+{"frame": 968, "n": 12, "classes": {"road": 38.14, "sidewalk": 1.5, "building": 1.13, "vegetation": 42.0, "terrain": 1.18, "sky": 11.29, "car": 4.29}}
+{"frame": 969, "n": 11, "classes": {"road": 38.03, "sidewalk": 1.53, "building": 1.04, "vegetation": 41.81, "terrain": 1.25, "sky": 11.48, "car": 4.19}}
+{"frame": 970, "n": 12, "classes": {"road": 37.98, "sidewalk": 1.51, "building": 0.58, "vegetation": 41.67, "terrain": 1.13, "sky": 11.84, "car": 4.51}}
+{"frame": 971, "n": 14, "classes": {"road": 38.57, "sidewalk": 1.6, "building": 1.06, "vegetation": 41.7, "terrain": 0.9, "sky": 11.73, "car": 3.84}}
+{"frame": 972, "n": 15, "classes": {"road": 38.19, "sidewalk": 2.21, "building": 0.84, "vegetation": 41.36, "terrain": 0.6, "sky": 11.74, "car": 3.84}}
+{"frame": 973, "n": 13, "classes": {"road": 38.57, "sidewalk": 2.03, "building": 0.9, "fence": 1.64, "vegetation": 39.43, "terrain": 0.76, "sky": 12.0, "car": 3.65, "truck": 0.53}}
+{"frame": 974, "n": 15, "classes": {"road": 38.47, "sidewalk": 2.04, "building": 1.51, "vegetation": 39.67, "terrain": 0.87, "sky": 12.06, "car": 3.76}}
+{"frame": 975, "n": 14, "classes": {"road": 38.89, "sidewalk": 2.04, "building": 1.24, "traffic sign": 0.52, "vegetation": 41.01, "terrain": 0.89, "sky": 11.28, "car": 3.58}}
+{"frame": 976, "n": 15, "classes": {"road": 38.36, "sidewalk": 1.51, "building": 1.2, "traffic sign": 0.81, "vegetation": 40.43, "terrain": 1.62, "sky": 11.53, "car": 3.78}}
+{"frame": 977, "n": 15, "classes": {"road": 38.69, "sidewalk": 2.27, "building": 1.45, "traffic sign": 0.6, "vegetation": 39.65, "terrain": 0.87, "sky": 12.18, "car": 3.9}}
+{"frame": 978, "n": 14, "classes": {"road": 38.86, "sidewalk": 2.32, "building": 2.49, "vegetation": 38.55, "terrain": 0.79, "sky": 12.86, "car": 3.64}}
+{"frame": 979, "n": 12, "classes": {"road": 38.71, "sidewalk": 2.21, "building": 2.6, "vegetation": 38.35, "terrain": 0.92, "sky": 13.01, "car": 3.78}}
+{"frame": 980, "n": 12, "classes": {"road": 38.83, "sidewalk": 2.29, "building": 1.95, "vegetation": 38.46, "terrain": 0.75, "sky": 13.08, "car": 3.8}}
+{"frame": 981, "n": 11, "classes": {"road": 38.98, "sidewalk": 2.35, "building": 2.04, "vegetation": 38.79, "terrain": 0.52, "sky": 13.28, "car": 3.77}}
+{"frame": 982, "n": 13, "classes": {"road": 38.81, "sidewalk": 2.01, "building": 2.38, "vegetation": 38.36, "terrain": 0.75, "sky": 13.55, "car": 3.76}}
+{"frame": 983, "n": 12, "classes": {"road": 38.87, "sidewalk": 2.35, "building": 1.74, "fence": 0.51, "vegetation": 38.16, "sky": 13.83, "car": 3.87}}
+{"frame": 984, "n": 11, "classes": {"road": 39.12, "sidewalk": 2.16, "building": 2.24, "vegetation": 37.69, "terrain": 0.53, "sky": 13.85, "car": 3.85}}
+{"frame": 985, "n": 10, "classes": {"road": 39.08, "sidewalk": 2.01, "building": 2.38, "vegetation": 37.6, "sky": 14.03, "car": 3.88}}
+{"frame": 986, "n": 12, "classes": {"road": 39.78, "sidewalk": 1.73, "building": 2.36, "vegetation": 37.29, "sky": 14.18, "car": 3.73}}
+{"frame": 987, "n": 12, "classes": {"road": 39.47, "sidewalk": 1.71, "building": 1.66, "vegetation": 38.19, "terrain": 0.56, "sky": 14.4, "car": 3.31}}
+{"frame": 988, "n": 11, "classes": {"road": 39.71, "sidewalk": 1.41, "building": 1.98, "vegetation": 37.25, "terrain": 0.94, "sky": 14.69, "car": 3.54}}
+{"frame": 989, "n": 12, "classes": {"road": 39.98, "sidewalk": 0.9, "building": 1.5, "vegetation": 37.41, "terrain": 1.06, "sky": 14.82, "car": 3.69}}
+{"frame": 990, "n": 12, "classes": {"road": 40.55, "sidewalk": 0.84, "building": 1.32, "vegetation": 37.92, "terrain": 0.68, "sky": 14.89, "car": 3.52}}
+{"frame": 991, "n": 12, "classes": {"road": 40.76, "sidewalk": 0.84, "building": 2.21, "vegetation": 36.74, "terrain": 0.59, "sky": 15.08, "car": 3.44}}
+{"frame": 992, "n": 11, "classes": {"road": 40.12, "sidewalk": 1.22, "building": 2.87, "vegetation": 35.78, "terrain": 0.62, "sky": 15.16, "car": 3.68}}
+{"frame": 993, "n": 12, "classes": {"road": 39.68, "sidewalk": 1.57, "building": 2.58, "vegetation": 36.02, "terrain": 0.6, "sky": 15.2, "car": 3.87}}
+{"frame": 994, "n": 13, "classes": {"road": 40.41, "sidewalk": 0.83, "building": 2.79, "vegetation": 36.42, "sky": 15.18, "car": 3.0, "truck": 0.75}}
+{"frame": 995, "n": 13, "classes": {"road": 40.81, "sidewalk": 0.85, "building": 2.23, "vegetation": 36.35, "sky": 15.32, "car": 2.74, "truck": 0.92}}
+{"frame": 996, "n": 12, "classes": {"road": 40.41, "sidewalk": 1.23, "building": 2.58, "vegetation": 35.85, "sky": 15.37, "car": 3.6}}
+{"frame": 997, "n": 12, "classes": {"road": 40.88, "sidewalk": 0.71, "building": 2.54, "vegetation": 35.39, "terrain": 0.53, "sky": 15.38, "car": 3.78}}
+{"frame": 998, "n": 13, "classes": {"road": 39.86, "sidewalk": 1.34, "building": 2.62, "vegetation": 35.35, "terrain": 0.63, "sky": 15.47, "car": 4.33}}
+{"frame": 999, "n": 11, "classes": {"road": 40.52, "sidewalk": 0.89, "building": 2.09, "vegetation": 35.49, "terrain": 0.59, "sky": 15.46, "car": 4.23}}
+{"frame": 1000, "n": 11, "classes": {"road": 40.78, "building": 1.6, "vegetation": 36.56, "sky": 15.41, "car": 4.41}}
+{"frame": 1001, "n": 10, "classes": {"road": 40.5, "building": 1.37, "vegetation": 36.96, "terrain": 0.96, "sky": 15.42, "car": 4.28}}
+{"frame": 1002, "n": 10, "classes": {"road": 40.07, "building": 1.05, "vegetation": 37.18, "terrain": 1.2, "sky": 15.29, "car": 4.65}}
+{"frame": 1003, "n": 14, "classes": {"road": 39.43, "building": 0.94, "fence": 0.58, "vegetation": 36.78, "terrain": 1.56, "sky": 15.47, "car": 3.88, "bus": 0.88}}
+{"frame": 1004, "n": 11, "classes": {"road": 40.27, "building": 1.0, "vegetation": 36.29, "terrain": 1.26, "sky": 15.54, "car": 5.03}}
+{"frame": 1005, "n": 11, "classes": {"road": 40.35, "building": 0.79, "vegetation": 36.76, "terrain": 1.48, "sky": 15.5, "car": 4.55}}
+{"frame": 1006, "n": 11, "classes": {"road": 40.16, "building": 1.28, "vegetation": 36.03, "terrain": 1.43, "sky": 15.53, "car": 4.9}}
+{"frame": 1007, "n": 12, "classes": {"road": 40.49, "building": 0.74, "vegetation": 36.8, "terrain": 1.17, "sky": 15.61, "car": 4.43}}
+{"frame": 1008, "n": 11, "classes": {"road": 40.12, "sidewalk": 0.92, "building": 0.57, "vegetation": 36.39, "terrain": 0.98, "sky": 15.53, "car": 4.55}}
+{"frame": 1009, "n": 13, "classes": {"road": 39.04, "building": 0.83, "fence": 0.67, "vegetation": 36.22, "terrain": 1.71, "sky": 15.78, "car": 3.48, "bus": 1.83}}
+{"frame": 1010, "n": 12, "classes": {"road": 39.37, "building": 0.79, "vegetation": 35.45, "terrain": 1.79, "sky": 15.97, "car": 4.12, "bus": 1.47}}
+{"frame": 1011, "n": 12, "classes": {"road": 38.01, "sidewalk": 1.28, "building": 0.87, "fence": 0.62, "vegetation": 35.68, "terrain": 1.57, "sky": 15.95, "car": 3.59, "bus": 2.01}}
+{"frame": 1012, "n": 13, "classes": {"road": 38.6, "sidewalk": 0.8, "building": 0.83, "vegetation": 35.86, "terrain": 1.64, "sky": 15.95, "car": 3.71, "bus": 2.07}}
+{"frame": 1013, "n": 12, "classes": {"road": 38.32, "sidewalk": 0.85, "building": 0.55, "vegetation": 36.17, "terrain": 1.7, "sky": 15.94, "car": 3.66, "bus": 2.01}}
+{"frame": 1014, "n": 12, "classes": {"road": 38.33, "sidewalk": 0.76, "building": 0.75, "fence": 0.65, "vegetation": 35.55, "terrain": 1.73, "sky": 16.03, "car": 3.57, "bus": 2.08}}
+{"frame": 1015, "n": 12, "classes": {"road": 38.34, "sidewalk": 0.83, "building": 0.96, "fence": 0.54, "vegetation": 35.57, "terrain": 1.81, "sky": 16.07, "car": 3.44, "bus": 1.94}}
+{"frame": 1016, "n": 13, "classes": {"road": 38.88, "building": 1.02, "vegetation": 35.59, "terrain": 1.8, "sky": 16.14, "car": 3.88, "bus": 1.69}}
+{"frame": 1017, "n": 14, "classes": {"road": 39.28, "building": 0.9, "vegetation": 36.11, "terrain": 1.74, "sky": 15.95, "car": 3.63, "bus": 1.46}}
+{"frame": 1018, "n": 14, "classes": {"road": 39.29, "building": 0.92, "vegetation": 36.08, "terrain": 1.92, "sky": 15.96, "car": 3.82, "bus": 1.28}}
+{"frame": 1019, "n": 13, "classes": {"road": 39.32, "building": 1.6, "vegetation": 35.21, "terrain": 1.89, "sky": 16.04, "car": 3.78, "bus": 1.15}}
+{"frame": 1020, "n": 13, "classes": {"road": 40.43, "building": 2.35, "vegetation": 34.87, "terrain": 1.38, "sky": 15.87, "car": 3.11, "bus": 0.99}}
+{"frame": 1021, "n": 13, "classes": {"road": 40.46, "sidewalk": 0.75, "building": 2.91, "vegetation": 34.33, "terrain": 0.89, "sky": 15.69, "car": 3.47, "bus": 0.8}}
+{"frame": 1022, "n": 12, "classes": {"road": 39.99, "building": 2.54, "vegetation": 35.53, "terrain": 1.32, "sky": 15.83, "car": 4.06}}
+{"frame": 1023, "n": 12, "classes": {"road": 40.18, "building": 0.94, "vegetation": 36.53, "terrain": 1.49, "sky": 15.87, "car": 4.08}}
+{"frame": 1024, "n": 11, "classes": {"road": 39.87, "building": 1.08, "vegetation": 36.95, "terrain": 1.49, "sky": 15.8, "car": 4.18}}
+{"frame": 1025, "n": 11, "classes": {"road": 39.99, "building": 2.86, "vegetation": 34.36, "terrain": 1.7, "sky": 15.73, "car": 4.39}}
+{"frame": 1026, "n": 12, "classes": {"road": 39.9, "building": 2.89, "vegetation": 34.58, "terrain": 1.74, "sky": 15.83, "car": 4.55}}
+{"frame": 1027, "n": 10, "classes": {"road": 39.88, "building": 2.83, "vegetation": 35.06, "terrain": 1.68, "sky": 15.73, "car": 4.49}}
+{"frame": 1028, "n": 11, "classes": {"road": 40.73, "building": 3.92, "vegetation": 33.75, "terrain": 0.9, "sky": 15.71, "car": 4.39}}
+{"frame": 1029, "n": 10, "classes": {"road": 41.25, "building": 3.98, "vegetation": 33.66, "terrain": 1.02, "sky": 15.57, "car": 4.24}}
+{"frame": 1030, "n": 12, "classes": {"road": 41.8, "building": 2.58, "vegetation": 34.8, "terrain": 0.96, "sky": 15.56, "car": 3.96}}
+{"frame": 1031, "n": 10, "classes": {"road": 40.92, "building": 3.22, "vegetation": 34.04, "terrain": 0.8, "sky": 15.72, "person": 1.07, "car": 4.06}}
+{"frame": 1032, "n": 11, "classes": {"road": 41.2, "building": 3.68, "vegetation": 33.74, "terrain": 1.01, "sky": 15.73, "car": 3.86}}
+{"frame": 1033, "n": 10, "classes": {"road": 40.1, "building": 1.9, "vegetation": 36.11, "terrain": 1.42, "sky": 15.86, "car": 4.07}}
+{"frame": 1034, "n": 13, "classes": {"road": 39.1, "building": 2.12, "vegetation": 35.29, "terrain": 1.5, "sky": 15.99, "rider": 1.58, "car": 3.4}}
+{"frame": 1035, "n": 14, "classes": {"road": 38.7, "building": 2.73, "vegetation": 34.03, "terrain": 1.48, "sky": 16.18, "rider": 1.86, "car": 3.12, "bicycle": 0.52}}
+{"frame": 1036, "n": 15, "classes": {"road": 39.02, "building": 2.37, "vegetation": 34.52, "terrain": 1.37, "sky": 16.34, "rider": 2.01, "car": 3.27}}
+{"frame": 1037, "n": 13, "classes": {"road": 37.01, "sidewalk": 2.59, "building": 2.28, "vegetation": 34.41, "terrain": 1.3, "sky": 16.19, "person": 0.89, "rider": 1.74, "car": 3.2}}
+{"frame": 1038, "n": 13, "classes": {"road": 38.42, "sidewalk": 0.91, "building": 1.99, "vegetation": 34.58, "terrain": 1.27, "sky": 16.25, "person": 0.68, "rider": 1.83, "car": 3.39}}
+{"frame": 1039, "n": 15, "classes": {"road": 36.36, "sidewalk": 3.29, "building": 2.32, "vegetation": 34.72, "terrain": 1.14, "sky": 16.13, "person": 0.6, "rider": 1.5, "car": 3.21}}
+{"frame": 1040, "n": 13, "classes": {"road": 39.28, "building": 2.17, "vegetation": 34.22, "terrain": 1.45, "sky": 16.24, "rider": 1.83, "car": 3.01, "truck": 0.81}}
+{"frame": 1041, "n": 13, "classes": {"road": 38.01, "sidewalk": 1.53, "building": 2.01, "vegetation": 34.5, "terrain": 1.3, "sky": 16.19, "rider": 1.67, "car": 3.15, "truck": 0.63}}
+{"frame": 1042, "n": 15, "classes": {"road": 39.42, "building": 1.49, "vegetation": 35.01, "terrain": 1.19, "sky": 16.28, "person": 0.63, "rider": 1.64, "car": 2.74, "truck": 0.67, "bicycle": 0.59}}
+{"frame": 1043, "n": 15, "classes": {"road": 39.68, "building": 1.36, "vegetation": 35.24, "terrain": 1.22, "sky": 16.26, "rider": 1.55, "car": 2.81, "truck": 0.76}}
+{"frame": 1044, "n": 16, "classes": {"road": 39.27, "building": 1.84, "vegetation": 34.99, "terrain": 1.37, "sky": 16.41, "rider": 1.51, "car": 2.92, "truck": 0.71}}
+{"frame": 1045, "n": 14, "classes": {"road": 39.56, "building": 1.56, "vegetation": 34.13, "terrain": 1.45, "sky": 16.59, "person": 0.76, "rider": 1.4, "car": 3.12, "truck": 0.62}}
+{"frame": 1046, "n": 13, "classes": {"road": 40.42, "building": 1.57, "vegetation": 34.18, "terrain": 0.89, "sky": 16.71, "person": 1.08, "rider": 0.64, "car": 2.93, "truck": 0.84}}
+{"frame": 1047, "n": 14, "classes": {"road": 40.55, "building": 1.52, "vegetation": 34.19, "terrain": 1.17, "sky": 16.81, "person": 1.27, "car": 3.56}}
+{"frame": 1048, "n": 13, "classes": {"road": 40.34, "building": 1.68, "vegetation": 33.86, "terrain": 1.32, "sky": 16.85, "person": 1.82, "car": 3.15, "truck": 0.59}}
+{"frame": 1049, "n": 12, "classes": {"road": 40.95, "building": 1.67, "vegetation": 33.36, "terrain": 0.87, "sky": 16.82, "person": 1.93, "car": 3.86}}
+{"frame": 1050, "n": 14, "classes": {"road": 41.37, "building": 1.52, "vegetation": 33.62, "terrain": 0.73, "sky": 16.94, "person": 1.49, "car": 3.73}}
+{"frame": 1051, "n": 11, "classes": {"road": 40.88, "building": 1.7, "vegetation": 33.39, "terrain": 0.86, "sky": 17.02, "person": 1.81, "car": 3.45, "truck": 0.51}}
+{"frame": 1052, "n": 12, "classes": {"road": 41.01, "building": 1.75, "vegetation": 33.3, "terrain": 0.58, "sky": 17.12, "person": 1.88, "car": 3.88}}
+{"frame": 1053, "n": 12, "classes": {"road": 41.11, "building": 1.34, "vegetation": 34.6, "terrain": 0.62, "sky": 17.06, "person": 1.35, "car": 3.47}}
+{"frame": 1054, "n": 10, "classes": {"road": 40.62, "building": 1.84, "vegetation": 33.59, "terrain": 1.04, "sky": 17.19, "person": 1.6, "car": 3.7}}
+{"frame": 1055, "n": 12, "classes": {"road": 40.88, "building": 2.64, "vegetation": 32.81, "terrain": 0.8, "sky": 17.34, "person": 1.23, "car": 2.92}}
+{"frame": 1056, "n": 14, "classes": {"road": 40.96, "building": 2.95, "vegetation": 32.56, "terrain": 0.67, "sky": 17.36, "person": 1.43, "car": 2.52, "bus": 0.79}}
+{"frame": 1057, "n": 16, "classes": {"road": 40.24, "building": 1.36, "vegetation": 34.07, "terrain": 0.83, "sky": 17.54, "person": 0.74, "rider": 1.11, "car": 2.51, "bus": 1.17}}
+{"frame": 1058, "n": 14, "classes": {"road": 40.03, "sidewalk": 0.67, "building": 2.42, "vegetation": 32.2, "terrain": 0.89, "sky": 17.77, "person": 1.71, "car": 2.43, "bus": 1.48}}
+{"frame": 1059, "n": 13, "classes": {"road": 39.95, "sidewalk": 0.63, "building": 1.81, "vegetation": 33.27, "terrain": 1.02, "sky": 17.61, "person": 1.47, "car": 2.6, "bus": 1.33}}
+{"frame": 1060, "n": 15, "classes": {"road": 39.95, "sidewalk": 0.53, "building": 2.0, "vegetation": 32.86, "terrain": 1.26, "sky": 17.65, "rider": 0.93, "car": 2.35, "bus": 1.43}}
+{"frame": 1061, "n": 15, "classes": {"road": 40.03, "building": 1.63, "vegetation": 33.07, "terrain": 1.54, "sky": 17.73, "rider": 0.83, "car": 2.5, "bus": 1.44}}
+{"frame": 1062, "n": 14, "classes": {"road": 40.11, "building": 1.45, "vegetation": 33.31, "terrain": 1.42, "sky": 17.77, "rider": 0.82, "car": 2.36, "bus": 1.62}}
+{"frame": 1063, "n": 15, "classes": {"road": 40.06, "building": 1.14, "vegetation": 33.13, "terrain": 1.57, "sky": 17.83, "rider": 0.78, "car": 2.62, "bus": 1.67}}
+{"frame": 1064, "n": 14, "classes": {"road": 40.16, "building": 0.85, "vegetation": 33.05, "terrain": 1.61, "sky": 17.94, "person": 0.63, "rider": 0.8, "car": 2.47, "bus": 1.66}}
+{"frame": 1065, "n": 16, "classes": {"road": 40.15, "building": 1.73, "vegetation": 32.16, "terrain": 1.67, "sky": 17.91, "rider": 0.87, "car": 3.23, "bus": 1.25}}
+{"frame": 1066, "n": 14, "classes": {"road": 40.92, "building": 2.55, "vegetation": 31.27, "terrain": 1.19, "sky": 17.91, "person": 1.13, "car": 2.6, "bus": 1.66}}
+{"frame": 1067, "n": 14, "classes": {"road": 40.39, "building": 2.11, "vegetation": 31.61, "terrain": 1.69, "sky": 17.97, "person": 0.67, "car": 2.53, "bus": 2.01}}
+{"frame": 1068, "n": 12, "classes": {"road": 40.88, "building": 2.56, "vegetation": 30.59, "terrain": 1.08, "sky": 18.08, "person": 1.33, "car": 2.54, "bus": 2.12}}
+{"frame": 1069, "n": 14, "classes": {"road": 41.11, "building": 2.65, "vegetation": 30.21, "terrain": 0.99, "sky": 18.22, "person": 0.87, "car": 2.55, "bus": 2.22}}
+{"frame": 1070, "n": 14, "classes": {"road": 40.48, "building": 1.77, "vegetation": 31.35, "terrain": 1.3, "sky": 18.38, "car": 2.46, "bus": 2.37}}
+{"frame": 1071, "n": 15, "classes": {"road": 39.96, "building": 0.9, "vegetation": 31.45, "terrain": 1.54, "sky": 18.63, "rider": 0.74, "car": 2.84, "bus": 2.64}}
+{"frame": 1072, "n": 17, "classes": {"road": 40.64, "building": 1.77, "vegetation": 30.37, "terrain": 1.03, "sky": 18.71, "rider": 0.71, "car": 2.9, "bus": 2.46}}
+{"frame": 1073, "n": 15, "classes": {"road": 40.44, "building": 1.36, "fence": 0.67, "vegetation": 30.79, "terrain": 0.94, "sky": 18.6, "rider": 0.5, "car": 2.8, "bus": 2.84}}
+{"frame": 1074, "n": 15, "classes": {"road": 40.35, "building": 0.92, "fence": 1.64, "vegetation": 30.51, "terrain": 0.91, "sky": 18.56, "rider": 0.62, "car": 2.62, "bus": 3.01}}
+{"frame": 1075, "n": 15, "classes": {"road": 40.14, "building": 0.81, "fence": 1.43, "vegetation": 30.16, "terrain": 0.77, "sky": 18.84, "person": 0.59, "car": 2.52, "bus": 3.54}}
+{"frame": 1076, "n": 14, "classes": {"road": 40.08, "building": 1.32, "fence": 0.83, "vegetation": 30.61, "terrain": 0.89, "sky": 18.84, "car": 2.61, "bus": 3.37}}
+{"frame": 1077, "n": 12, "classes": {"road": 39.96, "sidewalk": 0.72, "building": 1.04, "fence": 1.53, "vegetation": 29.86, "terrain": 0.5, "sky": 18.91, "person": 0.92, "car": 2.96, "bus": 3.37}}
+{"frame": 1078, "n": 15, "classes": {"road": 39.63, "building": 1.68, "fence": 0.56, "vegetation": 30.64, "terrain": 1.13, "sky": 18.96, "rider": 0.51, "car": 2.94, "bus": 3.21}}
+{"frame": 1079, "n": 14, "classes": {"road": 39.79, "building": 2.03, "fence": 1.04, "vegetation": 30.6, "terrain": 0.75, "sky": 19.04, "person": 0.59, "car": 2.74, "bus": 2.74}}
+{"frame": 1080, "n": 15, "classes": {"road": 40.03, "building": 1.29, "vegetation": 31.72, "terrain": 0.66, "sky": 18.7, "person": 0.56, "car": 2.89, "bus": 2.9}}
+{"frame": 1081, "n": 14, "classes": {"road": 39.77, "building": 1.52, "vegetation": 31.58, "terrain": 0.63, "sky": 18.76, "person": 1.1, "car": 2.96, "bus": 2.73}}
+{"frame": 1082, "n": 14, "classes": {"road": 40.66, "building": 1.32, "vegetation": 32.07, "sky": 18.78, "person": 0.92, "car": 3.07, "bus": 2.64}}
+{"frame": 1083, "n": 14, "classes": {"road": 40.74, "building": 1.61, "vegetation": 31.87, "sky": 18.83, "person": 0.94, "car": 2.64, "bus": 2.41}}
+{"frame": 1084, "n": 16, "classes": {"road": 40.85, "building": 1.34, "vegetation": 32.01, "sky": 18.99, "rider": 0.55, "car": 2.97, "bus": 2.0}}
+{"frame": 1085, "n": 14, "classes": {"road": 40.25, "sidewalk": 1.0, "building": 1.02, "vegetation": 32.05, "sky": 18.96, "person": 1.09, "car": 2.92, "bus": 1.74}}
+{"frame": 1086, "n": 14, "classes": {"road": 41.16, "building": 1.44, "vegetation": 30.97, "sky": 19.16, "person": 1.29, "car": 2.55, "bus": 1.96}}
+{"frame": 1087, "n": 14, "classes": {"road": 40.02, "sidewalk": 1.58, "building": 1.53, "vegetation": 31.07, "sky": 19.32, "person": 0.61, "car": 2.89, "truck": 0.53, "bus": 1.53}}
+{"frame": 1088, "n": 14, "classes": {"road": 39.97, "sidewalk": 1.4, "building": 1.67, "vegetation": 31.42, "sky": 19.25, "person": 0.84, "car": 3.84, "bus": 0.63}}
+{"frame": 1089, "n": 13, "classes": {"road": 41.34, "building": 1.16, "vegetation": 31.49, "sky": 19.32, "person": 0.87, "car": 4.05, "truck": 0.55}}
+{"frame": 1090, "n": 12, "classes": {"road": 41.25, "sidewalk": 0.73, "building": 1.43, "vegetation": 31.61, "sky": 19.17, "person": 0.57, "car": 4.06, "truck": 0.54}}
+{"frame": 1091, "n": 11, "classes": {"road": 41.22, "building": 2.03, "vegetation": 31.28, "terrain": 0.51, "sky": 19.53, "person": 0.66, "car": 3.29, "truck": 0.61}}
+{"frame": 1092, "n": 12, "classes": {"road": 40.88, "sidewalk": 0.77, "building": 1.74, "vegetation": 31.62, "sky": 19.63, "person": 0.72, "car": 3.27, "truck": 0.66}}
+{"frame": 1093, "n": 12, "classes": {"road": 41.64, "building": 1.23, "vegetation": 31.72, "terrain": 0.66, "sky": 19.77, "car": 3.36, "truck": 0.51}}
+{"frame": 1094, "n": 13, "classes": {"road": 41.19, "sidewalk": 0.55, "building": 1.64, "vegetation": 31.96, "terrain": 0.55, "sky": 19.75, "person": 0.52, "car": 3.18, "truck": 0.58}}
+{"frame": 1095, "n": 13, "classes": {"road": 40.95, "sidewalk": 0.85, "building": 1.61, "vegetation": 31.72, "terrain": 0.56, "sky": 19.81, "person": 0.82, "car": 2.93, "truck": 0.54}}
+{"frame": 1096, "n": 13, "classes": {"road": 40.55, "sidewalk": 1.21, "building": 1.16, "vegetation": 31.91, "terrain": 0.78, "sky": 19.82, "person": 0.57, "car": 3.13, "truck": 0.63}}
+{"frame": 1097, "n": 12, "classes": {"road": 40.88, "sidewalk": 0.83, "building": 1.5, "vegetation": 31.62, "terrain": 0.7, "sky": 19.87, "person": 0.54, "car": 3.35}}
+{"frame": 1098, "n": 12, "classes": {"road": 41.84, "building": 1.55, "vegetation": 31.04, "terrain": 0.7, "sky": 19.81, "car": 3.6, "truck": 0.62}}
+{"frame": 1099, "n": 13, "classes": {"road": 41.72, "building": 1.5, "vegetation": 30.88, "terrain": 0.81, "sky": 19.79, "person": 0.6, "car": 3.47, "truck": 0.69}}
+{"frame": 1100, "n": 13, "classes": {"road": 41.77, "building": 1.29, "vegetation": 30.44, "terrain": 0.88, "sky": 20.06, "person": 0.59, "car": 3.66, "truck": 0.68}}
+{"frame": 1101, "n": 13, "classes": {"road": 42.04, "building": 1.54, "vegetation": 30.6, "terrain": 0.83, "sky": 20.1, "car": 3.45, "truck": 0.52}}
+{"frame": 1102, "n": 13, "classes": {"road": 41.32, "building": 1.08, "vegetation": 31.15, "terrain": 1.04, "sky": 20.08, "person": 0.69, "car": 3.46, "truck": 0.76}}
+{"frame": 1103, "n": 12, "classes": {"road": 41.37, "building": 1.42, "vegetation": 30.58, "terrain": 0.96, "sky": 20.18, "person": 0.73, "car": 3.32, "truck": 0.81}}
+{"frame": 1104, "n": 11, "classes": {"road": 40.97, "building": 1.7, "vegetation": 30.35, "terrain": 1.27, "sky": 20.24, "person": 0.63, "car": 2.91, "truck": 1.16}}
+{"frame": 1105, "n": 13, "classes": {"road": 41.86, "building": 1.49, "vegetation": 30.7, "terrain": 1.21, "sky": 20.3, "person": 0.58, "car": 2.4, "truck": 0.81}}
+{"frame": 1106, "n": 13, "classes": {"road": 40.98, "building": 2.19, "vegetation": 30.42, "terrain": 1.18, "sky": 20.45, "person": 0.73, "car": 2.31, "truck": 0.87}}
+{"frame": 1107, "n": 13, "classes": {"road": 40.25, "building": 1.73, "vegetation": 30.54, "terrain": 1.23, "sky": 20.52, "person": 0.57, "car": 3.27, "truck": 0.98}}
+{"frame": 1108, "n": 14, "classes": {"road": 39.78, "sidewalk": 1.13, "building": 1.94, "vegetation": 30.43, "terrain": 1.14, "sky": 20.75, "car": 2.6, "truck": 1.16}}
+{"frame": 1109, "n": 14, "classes": {"road": 40.03, "building": 2.06, "vegetation": 30.37, "terrain": 1.31, "sky": 20.94, "person": 0.61, "car": 2.55, "truck": 1.1}}
+{"frame": 1110, "n": 14, "classes": {"road": 39.96, "building": 1.93, "vegetation": 30.11, "terrain": 1.55, "sky": 20.94, "car": 2.96, "truck": 0.8}}
+{"frame": 1111, "n": 16, "classes": {"road": 40.15, "building": 2.04, "vegetation": 29.76, "terrain": 1.66, "sky": 20.94, "person": 0.65, "car": 2.55, "bus": 0.74}}
+{"frame": 1112, "n": 13, "classes": {"road": 40.01, "sidewalk": 0.61, "building": 1.96, "vegetation": 29.62, "terrain": 1.44, "sky": 21.12, "person": 0.76, "car": 2.57, "truck": 1.14}}
+{"frame": 1113, "n": 14, "classes": {"road": 39.96, "sidewalk": 0.63, "building": 1.87, "pole": 0.55, "vegetation": 29.62, "terrain": 1.73, "sky": 21.32, "person": 0.71, "car": 2.37, "bus": 1.01}}
+{"frame": 1114, "n": 14, "classes": {"road": 40.04, "sidewalk": 0.69, "building": 1.78, "vegetation": 29.55, "terrain": 1.76, "sky": 21.38, "person": 0.59, "car": 2.25, "bus": 0.88}}
+{"frame": 1115, "n": 13, "classes": {"road": 39.65, "sidewalk": 0.8, "building": 2.02, "vegetation": 28.96, "terrain": 1.77, "sky": 21.45, "person": 0.85, "car": 2.45, "truck": 1.16}}
+{"frame": 1116, "n": 14, "classes": {"road": 39.98, "sidewalk": 0.67, "building": 1.97, "vegetation": 29.38, "terrain": 1.67, "sky": 21.51, "person": 0.67, "car": 2.22, "truck": 1.14}}
+{"frame": 1117, "n": 13, "classes": {"road": 39.58, "sidewalk": 0.9, "building": 1.61, "vegetation": 29.17, "terrain": 1.89, "sky": 21.66, "person": 0.67, "car": 2.45, "truck": 1.45}}
+{"frame": 1118, "n": 13, "classes": {"road": 39.58, "sidewalk": 0.79, "building": 2.01, "vegetation": 28.87, "terrain": 1.93, "sky": 21.8, "person": 0.66, "car": 2.28, "truck": 1.61}}
+{"frame": 1119, "n": 13, "classes": {"road": 40.09, "sidewalk": 0.54, "building": 2.21, "vegetation": 28.34, "terrain": 1.92, "sky": 21.94, "person": 0.76, "car": 2.32, "truck": 1.45}}
+{"frame": 1120, "n": 15, "classes": {"road": 40.09, "sidewalk": 0.65, "building": 2.1, "vegetation": 27.74, "terrain": 1.94, "sky": 22.09, "person": 0.77, "car": 2.01, "bus": 1.83}}
+{"frame": 1121, "n": 14, "classes": {"road": 40.1, "sidewalk": 0.52, "building": 2.24, "vegetation": 27.62, "terrain": 2.0, "sky": 22.29, "person": 0.95, "car": 2.37, "truck": 1.34}}
+{"frame": 1122, "n": 13, "classes": {"road": 39.95, "sidewalk": 0.66, "building": 2.48, "vegetation": 27.21, "terrain": 1.92, "sky": 22.5, "person": 0.74, "car": 2.4, "truck": 1.63}}
+{"frame": 1123, "n": 13, "classes": {"road": 39.06, "sidewalk": 0.91, "building": 2.45, "vegetation": 27.41, "terrain": 1.84, "sky": 22.32, "person": 0.94, "car": 3.18, "truck": 1.4}}
+{"frame": 1124, "n": 14, "classes": {"road": 40.3, "sidewalk": 0.75, "building": 4.29, "vegetation": 27.2, "terrain": 1.49, "sky": 22.23, "person": 0.87, "car": 2.12}}
+{"frame": 1125, "n": 13, "classes": {"road": 39.95, "sidewalk": 2.06, "building": 2.01, "fence": 0.6, "vegetation": 27.01, "terrain": 0.78, "sky": 22.15, "person": 0.93, "car": 1.92, "bus": 2.12}}
+{"frame": 1126, "n": 12, "classes": {"road": 39.92, "sidewalk": 1.57, "building": 3.67, "vegetation": 27.3, "terrain": 1.01, "sky": 21.99, "person": 1.01, "car": 2.17, "truck": 0.69}}
+{"frame": 1127, "n": 12, "classes": {"road": 39.38, "sidewalk": 2.2, "building": 4.43, "vegetation": 26.98, "terrain": 0.85, "sky": 22.16, "person": 1.3, "car": 1.9}}
+{"frame": 1128, "n": 13, "classes": {"road": 38.29, "sidewalk": 3.07, "building": 4.52, "fence": 0.69, "vegetation": 26.9, "terrain": 0.68, "sky": 22.17, "person": 0.9, "car": 2.14}}
+{"frame": 1129, "n": 12, "classes": {"road": 39.55, "sidewalk": 1.96, "building": 3.99, "fence": 0.54, "vegetation": 27.57, "terrain": 0.74, "sky": 22.17, "person": 0.86, "car": 2.06}}
+{"frame": 1130, "n": 12, "classes": {"road": 39.91, "sidewalk": 1.15, "building": 2.26, "vegetation": 27.08, "terrain": 0.9, "sky": 22.37, "person": 0.77, "car": 2.24, "truck": 2.38}}
+{"frame": 1131, "n": 13, "classes": {"road": 40.31, "sidewalk": 1.07, "building": 1.67, "fence": 0.5, "vegetation": 27.15, "terrain": 0.63, "sky": 22.42, "person": 1.19, "car": 1.99, "truck": 2.68}}
+{"frame": 1132, "n": 13, "classes": {"road": 36.41, "sidewalk": 4.51, "building": 2.12, "vegetation": 26.8, "terrain": 0.92, "sky": 22.42, "person": 1.3, "car": 1.86, "truck": 2.83}}
+{"frame": 1133, "n": 14, "classes": {"road": 36.16, "sidewalk": 4.3, "building": 1.42, "vegetation": 27.75, "terrain": 0.93, "sky": 22.32, "person": 0.95, "car": 2.19, "truck": 2.94}}
+{"frame": 1134, "n": 14, "classes": {"road": 39.88, "sidewalk": 0.6, "building": 1.45, "fence": 0.83, "vegetation": 27.88, "terrain": 0.63, "sky": 22.19, "person": 0.74, "car": 2.05, "bus": 3.21}}
+{"frame": 1135, "n": 13, "classes": {"road": 40.5, "building": 1.68, "fence": 0.51, "vegetation": 26.73, "terrain": 0.67, "sky": 22.16, "person": 1.09, "car": 2.53, "bus": 3.28}}
+{"frame": 1136, "n": 14, "classes": {"road": 39.33, "sidewalk": 1.68, "building": 2.61, "fence": 0.9, "vegetation": 26.29, "sky": 22.06, "person": 0.71, "car": 2.14, "bus": 3.23}}
+{"frame": 1137, "n": 12, "classes": {"road": 38.91, "sidewalk": 1.82, "building": 2.24, "fence": 0.54, "vegetation": 26.93, "terrain": 0.82, "sky": 21.98, "person": 0.61, "car": 2.28, "bus": 3.15}}
+{"frame": 1138, "n": 13, "classes": {"road": 39.88, "sidewalk": 1.31, "building": 2.16, "vegetation": 26.87, "terrain": 0.82, "sky": 21.9, "car": 2.66, "bus": 3.21}}
+{"frame": 1139, "n": 12, "classes": {"road": 41.11, "building": 2.3, "vegetation": 25.9, "sky": 21.87, "person": 1.33, "car": 2.55, "bus": 3.15}}
+{"frame": 1140, "n": 14, "classes": {"road": 40.65, "building": 1.77, "pole": 0.51, "vegetation": 27.21, "terrain": 0.75, "sky": 21.77, "person": 0.9, "car": 2.65, "bus": 3.05}}
+{"frame": 1141, "n": 13, "classes": {"road": 40.95, "building": 1.97, "vegetation": 26.43, "terrain": 0.83, "sky": 21.74, "person": 1.45, "car": 2.66, "bus": 2.86}}
+{"frame": 1142, "n": 14, "classes": {"road": 41.61, "building": 2.37, "pole": 0.57, "vegetation": 26.26, "terrain": 0.53, "sky": 21.68, "person": 1.17, "car": 2.45, "bus": 2.8}}
+{"frame": 1143, "n": 13, "classes": {"road": 41.68, "building": 2.33, "pole": 0.56, "vegetation": 26.3, "terrain": 0.53, "sky": 21.76, "person": 1.1, "car": 2.46, "bus": 2.4}}
+{"frame": 1144, "n": 16, "classes": {"road": 41.2, "building": 2.49, "fence": 0.57, "pole": 0.54, "vegetation": 25.97, "terrain": 0.75, "sky": 21.75, "person": 1.31, "car": 2.17, "bus": 2.36}}
+{"frame": 1145, "n": 16, "classes": {"road": 41.54, "building": 2.51, "pole": 0.76, "vegetation": 26.0, "terrain": 0.7, "sky": 21.74, "person": 1.16, "car": 2.27, "bus": 2.14}}
+{"frame": 1146, "n": 16, "classes": {"road": 41.03, "sidewalk": 0.53, "building": 2.45, "pole": 0.63, "vegetation": 26.9, "terrain": 0.72, "sky": 21.66, "person": 0.56, "car": 2.54, "bus": 2.01}}
+{"frame": 1147, "n": 15, "classes": {"road": 40.5, "building": 2.91, "vegetation": 26.72, "terrain": 0.88, "sky": 21.56, "person": 0.64, "car": 3.44, "bus": 1.83}}
+{"frame": 1148, "n": 15, "classes": {"road": 40.9, "building": 4.08, "pole": 0.55, "vegetation": 26.37, "terrain": 0.91, "sky": 21.38, "car": 3.1, "bus": 1.5}}
+{"frame": 1149, "n": 15, "classes": {"road": 41.26, "sidewalk": 0.54, "building": 3.93, "pole": 0.55, "vegetation": 26.14, "terrain": 0.88, "sky": 21.46, "person": 0.9, "car": 2.61, "bus": 1.4}}
+{"frame": 1150, "n": 13, "classes": {"road": 41.33, "building": 5.1, "vegetation": 26.53, "terrain": 1.0, "sky": 21.47, "person": 0.96, "car": 2.52}}
+{"frame": 1151, "n": 13, "classes": {"road": 38.56, "sidewalk": 3.22, "building": 4.32, "pole": 0.55, "vegetation": 26.71, "terrain": 1.03, "sky": 21.5, "person": 0.98, "car": 2.57}}
+{"frame": 1152, "n": 13, "classes": {"road": 39.42, "sidewalk": 1.69, "building": 4.68, "pole": 0.7, "vegetation": 26.5, "terrain": 1.12, "sky": 21.49, "person": 1.3, "car": 2.72}}
+{"frame": 1153, "n": 14, "classes": {"road": 40.76, "building": 3.77, "pole": 0.71, "vegetation": 27.81, "terrain": 0.87, "sky": 21.7, "person": 0.66, "car": 2.79}}
+{"frame": 1154, "n": 13, "classes": {"road": 41.23, "building": 4.25, "pole": 0.8, "vegetation": 26.66, "terrain": 1.02, "sky": 21.88, "car": 2.37}}
+{"frame": 1155, "n": 11, "classes": {"road": 40.87, "building": 4.67, "pole": 0.66, "vegetation": 26.72, "terrain": 1.2, "sky": 21.93, "car": 2.79}}
+{"frame": 1156, "n": 11, "classes": {"road": 40.71, "building": 3.98, "pole": 0.71, "vegetation": 28.12, "terrain": 1.08, "sky": 21.84, "car": 2.66}}
+{"frame": 1157, "n": 15, "classes": {"road": 41.0, "sidewalk": 0.56, "building": 4.61, "pole": 0.73, "vegetation": 26.74, "terrain": 1.26, "sky": 21.66, "person": 0.64, "car": 2.57}}
+{"frame": 1158, "n": 12, "classes": {"road": 41.14, "building": 3.6, "pole": 0.84, "vegetation": 28.04, "terrain": 1.22, "sky": 21.66, "car": 2.58}}
+{"frame": 1159, "n": 13, "classes": {"road": 39.7, "sidewalk": 1.2, "building": 3.89, "pole": 0.61, "vegetation": 27.67, "terrain": 1.22, "sky": 21.84, "car": 3.25}}
+{"frame": 1160, "n": 10, "classes": {"road": 39.01, "sidewalk": 1.96, "building": 3.18, "pole": 0.62, "vegetation": 28.52, "terrain": 1.3, "sky": 21.88, "person": 0.52, "car": 2.84}}
+{"frame": 1161, "n": 14, "classes": {"road": 40.19, "sidewalk": 1.09, "building": 3.86, "pole": 0.72, "vegetation": 27.4, "terrain": 1.57, "sky": 22.15, "car": 2.45}}
+{"frame": 1162, "n": 14, "classes": {"road": 41.2, "sidewalk": 0.65, "building": 4.09, "pole": 0.82, "vegetation": 26.31, "terrain": 1.37, "sky": 22.32, "car": 2.47}}
+{"frame": 1163, "n": 12, "classes": {"road": 39.54, "sidewalk": 1.5, "building": 3.73, "pole": 0.7, "vegetation": 27.12, "terrain": 1.46, "sky": 22.0, "person": 0.58, "car": 3.17}}
+{"frame": 1164, "n": 12, "classes": {"road": 39.94, "sidewalk": 0.96, "building": 4.17, "pole": 0.62, "vegetation": 26.45, "terrain": 1.64, "sky": 22.22, "car": 3.3}}
+{"frame": 1165, "n": 14, "classes": {"road": 39.5, "sidewalk": 0.84, "building": 4.55, "vegetation": 26.06, "terrain": 1.66, "sky": 22.23, "person": 0.5, "car": 3.87}}
+{"frame": 1166, "n": 13, "classes": {"road": 39.08, "sidewalk": 0.9, "building": 3.92, "vegetation": 25.67, "terrain": 1.83, "sky": 22.53, "person": 0.87, "car": 4.32}}
+{"frame": 1167, "n": 13, "classes": {"road": 39.73, "sidewalk": 1.03, "building": 3.9, "pole": 0.56, "vegetation": 25.67, "terrain": 1.81, "sky": 22.36, "person": 1.13, "car": 3.42}}
+{"frame": 1168, "n": 12, "classes": {"road": 40.29, "sidewalk": 0.63, "building": 4.57, "pole": 0.62, "vegetation": 24.58, "terrain": 1.88, "sky": 22.81, "person": 0.76, "car": 3.67}}
+{"frame": 1169, "n": 13, "classes": {"road": 39.65, "sidewalk": 0.61, "building": 4.36, "vegetation": 25.01, "terrain": 1.96, "sky": 22.93, "person": 0.53, "car": 4.32}}
+{"frame": 1170, "n": 12, "classes": {"road": 40.1, "sidewalk": 0.9, "building": 3.86, "pole": 0.67, "traffic sign": 0.52, "vegetation": 24.22, "terrain": 2.05, "sky": 23.04, "person": 1.11, "car": 3.5}}
+{"frame": 1171, "n": 11, "classes": {"road": 39.79, "sidewalk": 0.86, "building": 3.88, "pole": 0.85, "vegetation": 24.11, "terrain": 1.86, "sky": 23.2, "person": 0.9, "car": 4.06}}
+{"frame": 1172, "n": 14, "classes": {"road": 39.03, "sidewalk": 1.02, "building": 3.89, "pole": 0.69, "traffic sign": 0.5, "vegetation": 23.89, "terrain": 1.96, "sky": 23.68, "person": 0.77, "car": 4.48}}
+{"frame": 1173, "n": 14, "classes": {"road": 38.89, "sidewalk": 0.99, "building": 3.98, "pole": 0.89, "vegetation": 24.18, "terrain": 1.96, "sky": 23.86, "car": 4.5}}
+{"frame": 1174, "n": 14, "classes": {"road": 39.27, "sidewalk": 1.15, "building": 3.13, "pole": 0.68, "vegetation": 23.45, "terrain": 1.78, "sky": 23.96, "person": 1.32, "car": 4.79}}
+{"frame": 1175, "n": 11, "classes": {"road": 38.14, "sidewalk": 1.28, "building": 2.39, "pole": 0.78, "traffic sign": 0.62, "vegetation": 23.91, "terrain": 1.78, "sky": 24.13, "person": 1.52, "car": 5.26}}
+{"frame": 1176, "n": 13, "classes": {"road": 37.76, "sidewalk": 1.58, "building": 3.22, "pole": 0.51, "vegetation": 23.7, "terrain": 1.79, "sky": 24.22, "person": 1.04, "car": 5.69}}
+{"frame": 1177, "n": 13, "classes": {"road": 36.51, "sidewalk": 2.08, "building": 3.91, "pole": 0.7, "vegetation": 23.04, "terrain": 1.82, "sky": 24.46, "person": 0.93, "car": 6.23}}
+{"frame": 1178, "n": 15, "classes": {"road": 38.76, "sidewalk": 1.79, "building": 4.08, "pole": 0.69, "vegetation": 22.53, "terrain": 1.75, "sky": 24.78, "person": 0.72, "car": 4.35}}
+{"frame": 1179, "n": 14, "classes": {"road": 38.11, "sidewalk": 1.44, "building": 4.21, "pole": 0.72, "vegetation": 22.25, "terrain": 1.64, "sky": 24.98, "person": 0.64, "car": 5.27}}
+{"frame": 1180, "n": 15, "classes": {"road": 38.79, "sidewalk": 1.59, "building": 4.2, "pole": 0.85, "vegetation": 22.54, "terrain": 1.88, "sky": 25.1, "person": 0.71, "car": 3.87}}
+{"frame": 1181, "n": 15, "classes": {"road": 39.14, "sidewalk": 1.56, "building": 4.0, "pole": 0.91, "vegetation": 21.84, "terrain": 1.69, "sky": 25.36, "person": 0.54, "car": 4.11}}
+{"frame": 1182, "n": 16, "classes": {"road": 39.72, "sidewalk": 1.71, "building": 4.32, "pole": 1.05, "vegetation": 21.52, "terrain": 1.52, "sky": 25.54, "car": 3.22}}
+{"frame": 1183, "n": 15, "classes": {"road": 39.87, "sidewalk": 1.77, "building": 3.76, "pole": 1.0, "vegetation": 22.58, "terrain": 1.76, "sky": 25.54, "car": 2.74}}
+{"frame": 1184, "n": 13, "classes": {"road": 40.14, "sidewalk": 1.53, "building": 4.21, "pole": 0.9, "vegetation": 21.1, "terrain": 1.9, "sky": 25.92, "person": 0.82, "car": 3.13}}
+{"frame": 1185, "n": 14, "classes": {"road": 40.02, "sidewalk": 1.49, "building": 4.48, "pole": 0.94, "vegetation": 21.27, "terrain": 1.73, "sky": 26.1, "car": 3.04}}
+{"frame": 1186, "n": 14, "classes": {"road": 39.1, "sidewalk": 1.47, "building": 4.22, "pole": 0.94, "vegetation": 21.79, "terrain": 1.77, "sky": 26.26, "car": 3.61}}
+{"frame": 1187, "n": 14, "classes": {"road": 39.35, "sidewalk": 1.54, "building": 4.18, "pole": 1.3, "vegetation": 20.43, "terrain": 1.72, "sky": 26.44, "person": 0.94, "car": 3.55}}
+{"frame": 1188, "n": 14, "classes": {"road": 39.6, "sidewalk": 1.46, "building": 3.99, "pole": 1.15, "vegetation": 20.42, "terrain": 1.67, "sky": 26.77, "car": 3.77}}
+{"frame": 1189, "n": 14, "classes": {"road": 39.87, "sidewalk": 1.25, "building": 5.28, "pole": 1.12, "vegetation": 19.61, "terrain": 1.67, "sky": 27.02, "car": 3.28}}
+{"frame": 1190, "n": 12, "classes": {"road": 40.56, "sidewalk": 1.03, "building": 4.43, "pole": 1.05, "vegetation": 19.62, "terrain": 1.52, "sky": 27.21, "person": 0.51, "car": 3.55}}
+{"frame": 1191, "n": 12, "classes": {"road": 40.99, "sidewalk": 0.83, "building": 4.18, "pole": 1.11, "vegetation": 19.6, "terrain": 1.52, "sky": 27.67, "person": 0.55, "car": 3.06}}
+{"frame": 1192, "n": 13, "classes": {"road": 39.96, "sidewalk": 0.91, "building": 3.84, "pole": 1.21, "vegetation": 19.67, "terrain": 1.43, "sky": 27.79, "car": 4.3}}
+{"frame": 1193, "n": 15, "classes": {"road": 41.06, "sidewalk": 0.62, "building": 4.03, "pole": 1.2, "vegetation": 19.4, "terrain": 1.52, "sky": 28.15, "car": 3.33}}
+{"frame": 1194, "n": 15, "classes": {"road": 39.72, "sidewalk": 0.83, "building": 4.67, "pole": 1.3, "vegetation": 18.42, "terrain": 1.36, "sky": 28.44, "car": 4.23}}
+{"frame": 1195, "n": 14, "classes": {"road": 40.46, "sidewalk": 1.13, "building": 3.99, "pole": 1.16, "vegetation": 17.76, "terrain": 1.51, "sky": 28.72, "person": 0.8, "car": 3.51}}
+{"frame": 1196, "n": 14, "classes": {"road": 40.22, "sidewalk": 0.68, "building": 3.94, "pole": 1.29, "vegetation": 17.7, "terrain": 1.58, "sky": 29.04, "person": 0.55, "car": 4.17}}
+{"frame": 1197, "n": 14, "classes": {"road": 39.95, "sidewalk": 0.85, "building": 4.2, "pole": 1.44, "vegetation": 17.59, "terrain": 1.36, "sky": 29.01, "car": 4.62}}
+{"frame": 1198, "n": 14, "classes": {"road": 39.9, "sidewalk": 0.78, "building": 4.48, "pole": 1.23, "vegetation": 18.04, "terrain": 1.48, "sky": 29.05, "car": 4.25}}
+{"frame": 1199, "n": 14, "classes": {"road": 39.81, "sidewalk": 0.83, "building": 3.33, "pole": 1.54, "vegetation": 18.63, "terrain": 1.58, "sky": 29.21, "car": 4.04}}
+{"frame": 1200, "n": 14, "classes": {"road": 39.96, "sidewalk": 1.23, "building": 4.18, "pole": 1.42, "vegetation": 17.49, "terrain": 1.29, "sky": 29.67, "person": 0.77, "car": 3.61}}
+{"frame": 1201, "n": 15, "classes": {"road": 39.01, "sidewalk": 2.9, "building": 3.63, "pole": 1.55, "vegetation": 17.41, "terrain": 1.11, "sky": 29.9, "car": 3.64}}
+{"frame": 1202, "n": 15, "classes": {"road": 40.38, "sidewalk": 0.88, "building": 3.35, "pole": 1.4, "vegetation": 17.28, "terrain": 1.57, "sky": 30.4, "car": 4.03}}
+{"frame": 1203, "n": 14, "classes": {"road": 39.22, "sidewalk": 1.89, "building": 3.51, "pole": 1.13, "vegetation": 17.38, "terrain": 1.81, "sky": 30.55, "car": 3.76}}
+{"frame": 1204, "n": 15, "classes": {"road": 40.38, "sidewalk": 0.62, "building": 2.72, "pole": 1.6, "vegetation": 17.32, "terrain": 1.77, "sky": 30.78, "car": 3.85}}
+{"frame": 1205, "n": 14, "classes": {"road": 39.55, "sidewalk": 1.17, "building": 3.16, "pole": 1.61, "vegetation": 16.52, "terrain": 1.95, "sky": 31.03, "car": 4.29}}
+{"frame": 1206, "n": 16, "classes": {"road": 36.98, "sidewalk": 4.13, "building": 3.19, "pole": 1.37, "vegetation": 16.28, "terrain": 1.83, "sky": 31.66, "car": 3.81}}
+{"frame": 1207, "n": 14, "classes": {"road": 37.89, "sidewalk": 2.61, "building": 2.6, "pole": 1.42, "vegetation": 16.42, "terrain": 1.84, "sky": 31.98, "car": 4.56}}
+{"frame": 1208, "n": 14, "classes": {"road": 37.13, "sidewalk": 3.48, "building": 2.89, "pole": 1.6, "vegetation": 16.07, "terrain": 1.67, "sky": 32.25, "car": 4.11}}
+{"frame": 1209, "n": 15, "classes": {"road": 40.11, "sidewalk": 0.8, "building": 2.42, "pole": 1.24, "traffic sign": 0.69, "vegetation": 15.77, "terrain": 1.74, "sky": 32.49, "car": 4.08}}
+{"frame": 1210, "n": 15, "classes": {"road": 39.1, "sidewalk": 1.69, "building": 2.14, "pole": 1.46, "traffic sign": 0.53, "vegetation": 15.68, "terrain": 1.76, "sky": 32.89, "car": 4.22}}
+{"frame": 1211, "n": 15, "classes": {"road": 40.0, "sidewalk": 0.71, "building": 2.06, "pole": 1.44, "vegetation": 15.26, "terrain": 1.8, "sky": 33.21, "car": 4.38}}
+{"frame": 1212, "n": 16, "classes": {"road": 38.89, "sidewalk": 1.77, "building": 2.36, "pole": 1.52, "vegetation": 15.26, "terrain": 1.74, "sky": 33.05, "car": 4.4}}
+{"frame": 1213, "n": 16, "classes": {"road": 40.08, "sidewalk": 0.69, "building": 2.35, "pole": 1.4, "vegetation": 15.36, "terrain": 1.79, "sky": 33.08, "car": 4.39}}
+{"frame": 1214, "n": 16, "classes": {"road": 40.3, "sidewalk": 1.08, "building": 2.21, "pole": 1.48, "vegetation": 15.3, "terrain": 1.66, "sky": 33.18, "car": 3.21}}
+{"frame": 1215, "n": 16, "classes": {"road": 40.56, "sidewalk": 0.89, "building": 2.61, "pole": 1.69, "vegetation": 14.65, "terrain": 1.53, "sky": 33.32, "car": 3.26}}
+{"frame": 1216, "n": 17, "classes": {"road": 38.2, "sidewalk": 3.3, "building": 2.59, "pole": 1.41, "vegetation": 15.05, "terrain": 1.6, "sky": 33.42, "car": 3.47}}
+{"frame": 1217, "n": 16, "classes": {"road": 39.01, "sidewalk": 2.57, "building": 2.37, "pole": 1.28, "vegetation": 15.14, "terrain": 1.62, "sky": 33.66, "car": 3.13}}
+{"frame": 1218, "n": 15, "classes": {"road": 38.65, "sidewalk": 3.19, "building": 2.65, "pole": 1.31, "vegetation": 15.13, "terrain": 1.43, "sky": 33.47, "car": 2.78}}
+{"frame": 1219, "n": 16, "classes": {"road": 38.68, "sidewalk": 2.85, "building": 2.19, "fence": 0.62, "pole": 1.53, "vegetation": 14.6, "terrain": 1.94, "sky": 33.38, "car": 3.01}}
+{"frame": 1220, "n": 16, "classes": {"road": 40.24, "sidewalk": 1.26, "building": 2.96, "pole": 1.42, "vegetation": 14.55, "terrain": 1.87, "sky": 33.33, "car": 2.49}}
+{"frame": 1221, "n": 15, "classes": {"road": 39.73, "sidewalk": 2.21, "building": 2.67, "pole": 1.73, "vegetation": 15.31, "terrain": 1.49, "sky": 32.87, "car": 2.93}}
+{"frame": 1222, "n": 16, "classes": {"road": 40.31, "sidewalk": 1.29, "building": 2.85, "pole": 1.71, "vegetation": 14.19, "terrain": 1.87, "sky": 33.07, "car": 3.01}}
+{"frame": 1223, "n": 16, "classes": {"road": 40.8, "sidewalk": 0.81, "building": 2.46, "pole": 1.8, "vegetation": 15.23, "terrain": 1.88, "sky": 32.81, "car": 3.04}}
+{"frame": 1224, "n": 15, "classes": {"road": 40.76, "sidewalk": 0.91, "building": 2.92, "pole": 1.51, "traffic light": 0.61, "vegetation": 14.82, "terrain": 1.79, "sky": 32.9, "car": 3.19}}
+{"frame": 1225, "n": 14, "classes": {"road": 40.32, "sidewalk": 1.18, "building": 1.71, "pole": 1.4, "traffic sign": 0.6, "vegetation": 15.43, "terrain": 1.88, "sky": 32.96, "car": 3.29}}
+{"frame": 1226, "n": 16, "classes": {"road": 40.42, "sidewalk": 1.18, "building": 2.1, "pole": 1.54, "traffic sign": 0.55, "vegetation": 15.55, "terrain": 1.75, "sky": 33.04, "car": 3.27}}
+{"frame": 1227, "n": 16, "classes": {"road": 40.34, "sidewalk": 0.86, "building": 2.77, "pole": 1.7, "vegetation": 14.75, "terrain": 2.08, "sky": 33.02, "car": 3.25}}
+{"frame": 1228, "n": 16, "classes": {"road": 40.16, "sidewalk": 1.04, "building": 1.92, "pole": 1.45, "traffic sign": 0.63, "vegetation": 15.72, "terrain": 1.92, "sky": 32.92, "car": 2.89}}
+{"frame": 1229, "n": 17, "classes": {"road": 40.22, "sidewalk": 0.97, "building": 1.38, "fence": 0.58, "pole": 1.48, "traffic sign": 0.67, "vegetation": 15.22, "terrain": 1.89, "sky": 33.2, "car": 3.23}}
+{"frame": 1230, "n": 17, "classes": {"road": 40.42, "sidewalk": 1.07, "building": 1.01, "pole": 1.46, "traffic sign": 0.66, "vegetation": 15.83, "terrain": 1.65, "sky": 33.07, "car": 2.9, "truck": 0.55}}
+{"frame": 1231, "n": 17, "classes": {"road": 40.4, "sidewalk": 1.23, "building": 1.73, "fence": 0.5, "pole": 1.52, "vegetation": 15.69, "terrain": 1.6, "sky": 32.99, "car": 3.21}}
+{"frame": 1232, "n": 16, "classes": {"road": 40.25, "sidewalk": 1.23, "building": 2.38, "pole": 1.45, "vegetation": 15.75, "terrain": 1.8, "sky": 32.89, "car": 2.92}}
+{"frame": 1233, "n": 17, "classes": {"road": 40.17, "sidewalk": 1.38, "building": 2.17, "pole": 1.28, "traffic sign": 0.52, "vegetation": 15.24, "terrain": 1.79, "sky": 33.0, "car": 3.15}}
+{"frame": 1234, "n": 17, "classes": {"road": 39.89, "sidewalk": 1.47, "building": 2.45, "pole": 1.47, "vegetation": 14.78, "terrain": 1.81, "sky": 33.0, "car": 3.33}}
+{"frame": 1235, "n": 17, "classes": {"road": 39.72, "sidewalk": 1.71, "building": 2.04, "pole": 1.29, "traffic sign": 0.56, "vegetation": 15.01, "terrain": 1.74, "sky": 33.22, "car": 3.58}}
+{"frame": 1236, "n": 16, "classes": {"road": 39.62, "sidewalk": 1.85, "building": 1.35, "pole": 1.46, "traffic sign": 0.59, "vegetation": 15.61, "terrain": 1.58, "sky": 33.07, "car": 3.08}}
+{"frame": 1237, "n": 16, "classes": {"road": 39.86, "sidewalk": 1.4, "building": 1.41, "pole": 1.45, "vegetation": 15.37, "terrain": 1.84, "sky": 33.19, "car": 3.56}}
+{"frame": 1238, "n": 17, "classes": {"road": 39.75, "sidewalk": 1.46, "building": 1.78, "pole": 1.49, "vegetation": 15.37, "terrain": 1.75, "sky": 33.33, "car": 3.65}}
+{"frame": 1239, "n": 18, "classes": {"road": 39.79, "sidewalk": 1.7, "building": 2.56, "pole": 1.61, "vegetation": 14.72, "terrain": 1.37, "sky": 33.5, "car": 2.97}}
+{"frame": 1240, "n": 16, "classes": {"road": 39.46, "sidewalk": 1.57, "building": 2.32, "pole": 1.59, "vegetation": 14.68, "terrain": 1.58, "sky": 33.79, "car": 3.79}}
+{"frame": 1241, "n": 16, "classes": {"road": 39.69, "sidewalk": 1.39, "building": 2.2, "pole": 0.56, "vegetation": 15.32, "terrain": 1.74, "sky": 33.94, "car": 3.89}}
+{"frame": 1242, "n": 16, "classes": {"road": 39.92, "sidewalk": 1.67, "building": 2.51, "vegetation": 14.68, "terrain": 1.18, "sky": 34.29, "rider": 0.51, "car": 3.65}}
+{"frame": 1243, "n": 17, "classes": {"road": 39.55, "sidewalk": 1.55, "building": 1.62, "vegetation": 15.33, "terrain": 1.5, "sky": 34.74, "car": 3.59}}
+{"frame": 1244, "n": 17, "classes": {"road": 39.25, "sidewalk": 1.5, "building": 2.09, "vegetation": 14.86, "terrain": 1.73, "sky": 34.93, "car": 3.1}}
+{"frame": 1245, "n": 17, "classes": {"road": 39.64, "sidewalk": 1.46, "building": 1.65, "vegetation": 15.45, "terrain": 1.34, "sky": 35.05, "car": 3.73}}
+{"frame": 1246, "n": 17, "classes": {"road": 39.4, "sidewalk": 1.63, "building": 1.94, "vegetation": 15.12, "terrain": 1.39, "sky": 35.25, "car": 3.33}}
+{"frame": 1247, "n": 15, "classes": {"road": 39.4, "sidewalk": 1.64, "building": 1.58, "vegetation": 15.68, "terrain": 1.4, "sky": 34.94, "car": 3.43, "bus": 0.62}}
+{"frame": 1248, "n": 16, "classes": {"road": 39.5, "sidewalk": 1.68, "building": 2.71, "vegetation": 14.72, "terrain": 1.37, "sky": 35.24, "car": 2.69, "bus": 0.68}}
+{"frame": 1249, "n": 15, "classes": {"road": 39.38, "sidewalk": 1.65, "building": 2.08, "vegetation": 14.88, "terrain": 1.39, "sky": 34.75, "car": 3.98, "bus": 0.58}}
+{"frame": 1250, "n": 15, "classes": {"road": 39.68, "sidewalk": 1.55, "building": 2.65, "vegetation": 14.79, "terrain": 1.49, "sky": 34.7, "car": 3.18, "bus": 0.87}}
+{"frame": 1251, "n": 14, "classes": {"road": 40.15, "sidewalk": 1.53, "building": 3.36, "vegetation": 14.61, "terrain": 1.34, "sky": 34.31, "car": 3.04, "bus": 0.98}}
+{"frame": 1252, "n": 15, "classes": {"road": 40.36, "sidewalk": 1.58, "building": 2.72, "vegetation": 14.66, "terrain": 1.27, "sky": 34.21, "car": 3.16, "bus": 1.36}}
+{"frame": 1253, "n": 16, "classes": {"road": 40.2, "sidewalk": 1.52, "building": 2.29, "vegetation": 14.86, "terrain": 1.34, "sky": 34.01, "car": 3.69, "bus": 1.46}}
+{"frame": 1254, "n": 15, "classes": {"road": 40.15, "sidewalk": 1.34, "building": 2.59, "vegetation": 14.5, "terrain": 1.44, "sky": 33.82, "car": 3.77, "bus": 1.54}}
+{"frame": 1255, "n": 15, "classes": {"road": 41.0, "sidewalk": 1.3, "building": 2.0, "vegetation": 14.57, "terrain": 1.4, "sky": 33.74, "car": 3.47, "bus": 1.63}}
+{"frame": 1256, "n": 16, "classes": {"road": 41.1, "sidewalk": 1.39, "building": 2.4, "vegetation": 14.06, "terrain": 1.39, "sky": 33.63, "car": 3.55, "bus": 1.57}}
+{"frame": 1257, "n": 15, "classes": {"road": 40.92, "sidewalk": 1.33, "building": 1.78, "vegetation": 14.41, "terrain": 1.27, "sky": 33.73, "car": 3.93, "bus": 1.85}}
+{"frame": 1258, "n": 14, "classes": {"road": 40.87, "sidewalk": 1.37, "building": 2.03, "vegetation": 14.32, "terrain": 1.37, "sky": 33.6, "car": 3.5, "bus": 2.06}}
+{"frame": 1259, "n": 14, "classes": {"road": 41.18, "sidewalk": 1.33, "building": 2.51, "pole": 0.52, "vegetation": 13.53, "terrain": 1.38, "sky": 33.68, "car": 3.28, "bus": 2.2}}
+{"frame": 1260, "n": 16, "classes": {"road": 40.5, "sidewalk": 1.17, "building": 2.35, "vegetation": 14.42, "terrain": 1.36, "sky": 33.43, "car": 3.64, "bus": 2.38}}
+{"frame": 1261, "n": 15, "classes": {"road": 41.24, "sidewalk": 1.13, "building": 1.86, "vegetation": 14.6, "terrain": 1.43, "sky": 33.61, "car": 2.59, "bus": 2.99}}
+{"frame": 1262, "n": 15, "classes": {"road": 41.3, "sidewalk": 1.29, "building": 1.93, "vegetation": 14.88, "terrain": 1.07, "sky": 33.63, "car": 1.9, "bus": 3.42}}
+{"frame": 1263, "n": 15, "classes": {"road": 40.71, "sidewalk": 1.36, "building": 2.32, "vegetation": 14.62, "terrain": 1.03, "sky": 33.74, "car": 2.11, "bus": 3.4}}
+{"frame": 1264, "n": 14, "classes": {"road": 40.8, "sidewalk": 1.18, "building": 2.29, "vegetation": 14.68, "terrain": 1.13, "sky": 33.91, "car": 1.96, "bus": 3.22}}
+{"frame": 1265, "n": 15, "classes": {"road": 40.2, "sidewalk": 1.25, "building": 2.51, "vegetation": 14.97, "terrain": 1.08, "sky": 34.0, "car": 2.45, "bus": 3.09}}
+{"frame": 1266, "n": 13, "classes": {"road": 40.47, "sidewalk": 1.12, "building": 2.71, "vegetation": 14.81, "terrain": 1.12, "sky": 33.99, "car": 2.16, "bus": 2.98}}
+{"frame": 1267, "n": 13, "classes": {"road": 40.3, "sidewalk": 1.2, "building": 2.54, "vegetation": 15.12, "terrain": 1.02, "sky": 34.11, "car": 2.18, "bus": 2.82}}
+{"frame": 1268, "n": 15, "classes": {"road": 40.24, "sidewalk": 1.11, "building": 2.44, "vegetation": 15.45, "terrain": 1.2, "sky": 34.11, "car": 2.0, "bus": 2.67}}
+{"frame": 1269, "n": 15, "classes": {"road": 40.14, "sidewalk": 1.09, "building": 2.64, "vegetation": 15.45, "terrain": 1.09, "sky": 34.16, "car": 2.27, "bus": 2.53}}
+{"frame": 1270, "n": 16, "classes": {"road": 40.02, "sidewalk": 1.17, "building": 2.59, "vegetation": 15.81, "terrain": 1.01, "sky": 33.99, "car": 2.26, "bus": 2.34}}
+{"frame": 1271, "n": 15, "classes": {"road": 40.25, "sidewalk": 1.22, "building": 2.6, "vegetation": 15.52, "terrain": 0.87, "sky": 34.26, "car": 2.2, "bus": 2.19}}
+{"frame": 1272, "n": 16, "classes": {"road": 40.58, "sidewalk": 1.23, "building": 2.61, "vegetation": 15.61, "terrain": 0.83, "sky": 33.94, "car": 2.27, "bus": 2.05}}
+{"frame": 1273, "n": 15, "classes": {"road": 40.58, "sidewalk": 1.22, "building": 2.54, "vegetation": 16.11, "terrain": 0.82, "sky": 33.94, "car": 2.23, "bus": 1.82}}
+{"frame": 1274, "n": 12, "classes": {"road": 40.66, "sidewalk": 1.09, "building": 2.99, "vegetation": 15.24, "terrain": 0.83, "sky": 34.12, "person": 0.6, "car": 2.32, "bus": 1.64}}
+{"frame": 1275, "n": 14, "classes": {"road": 40.13, "sidewalk": 1.15, "building": 2.99, "vegetation": 15.82, "terrain": 0.82, "sky": 33.98, "car": 2.95, "bus": 1.48}}
+{"frame": 1276, "n": 15, "classes": {"road": 40.27, "sidewalk": 1.16, "building": 3.39, "vegetation": 16.12, "terrain": 0.71, "sky": 33.81, "car": 2.76, "bus": 1.24}}
+{"frame": 1277, "n": 16, "classes": {"road": 40.13, "sidewalk": 1.22, "building": 2.76, "vegetation": 16.43, "terrain": 0.7, "sky": 33.7, "car": 3.18, "bus": 0.95}}
+{"frame": 1278, "n": 16, "classes": {"road": 40.31, "sidewalk": 1.05, "building": 3.89, "vegetation": 16.45, "terrain": 0.73, "sky": 33.49, "car": 3.1}}
+{"frame": 1279, "n": 15, "classes": {"road": 40.68, "sidewalk": 1.26, "building": 4.36, "vegetation": 16.18, "terrain": 0.7, "sky": 33.47, "car": 2.62}}
+{"frame": 1280, "n": 14, "classes": {"road": 40.06, "sidewalk": 1.26, "building": 4.35, "vegetation": 15.99, "terrain": 0.63, "sky": 33.45, "car": 3.48}}
+{"frame": 1281, "n": 14, "classes": {"road": 40.38, "sidewalk": 1.14, "building": 3.47, "vegetation": 16.74, "terrain": 0.56, "sky": 33.44, "car": 3.75}}
+{"frame": 1282, "n": 15, "classes": {"road": 40.91, "sidewalk": 1.37, "building": 3.78, "vegetation": 16.3, "terrain": 0.54, "sky": 33.5, "car": 2.81}}
+{"frame": 1283, "n": 16, "classes": {"road": 40.8, "sidewalk": 1.38, "building": 3.17, "vegetation": 15.95, "terrain": 0.58, "sky": 33.54, "person": 0.51, "car": 2.8}}
+{"frame": 1284, "n": 16, "classes": {"road": 41.09, "sidewalk": 1.15, "building": 3.5, "vegetation": 16.49, "terrain": 0.63, "sky": 33.71, "car": 2.79}}
+{"frame": 1285, "n": 13, "classes": {"road": 40.4, "sidewalk": 1.29, "building": 4.08, "vegetation": 16.3, "sky": 33.73, "car": 3.1}}
+{"frame": 1286, "n": 12, "classes": {"road": 40.89, "sidewalk": 1.18, "building": 3.68, "vegetation": 16.68, "sky": 33.7, "car": 2.74}}
+{"frame": 1287, "n": 14, "classes": {"road": 39.76, "sidewalk": 1.17, "building": 3.67, "vegetation": 16.48, "sky": 33.86, "car": 3.93}}
+{"frame": 1288, "n": 15, "classes": {"road": 39.45, "sidewalk": 1.11, "building": 3.63, "vegetation": 16.88, "sky": 33.9, "car": 3.79}}
+{"frame": 1289, "n": 14, "classes": {"road": 39.54, "sidewalk": 1.1, "building": 3.35, "vegetation": 17.27, "sky": 34.06, "car": 3.52}}
+{"frame": 1290, "n": 14, "classes": {"road": 39.58, "sidewalk": 1.08, "building": 3.17, "vegetation": 16.46, "sky": 34.25, "car": 3.82}}
+{"frame": 1291, "n": 13, "classes": {"road": 39.32, "sidewalk": 0.92, "building": 3.39, "vegetation": 16.93, "sky": 34.09, "car": 4.0}}
+{"frame": 1292, "n": 15, "classes": {"road": 39.65, "sidewalk": 0.92, "building": 3.67, "vegetation": 16.68, "sky": 34.09, "car": 3.69}}
+{"frame": 1293, "n": 13, "classes": {"road": 40.02, "sidewalk": 1.01, "building": 3.82, "vegetation": 16.36, "sky": 33.93, "person": 0.56, "car": 3.3}}
+{"frame": 1294, "n": 14, "classes": {"road": 39.97, "sidewalk": 0.94, "building": 3.52, "vegetation": 16.57, "terrain": 0.55, "sky": 33.88, "car": 3.54}}
+{"frame": 1295, "n": 14, "classes": {"road": 40.1, "sidewalk": 0.73, "building": 3.72, "vegetation": 16.81, "terrain": 0.55, "sky": 33.62, "car": 3.76}}
+{"frame": 1296, "n": 12, "classes": {"road": 40.57, "sidewalk": 0.6, "building": 3.24, "vegetation": 17.46, "terrain": 0.54, "sky": 33.31, "car": 3.74}}
+{"frame": 1297, "n": 15, "classes": {"road": 39.83, "sidewalk": 0.6, "building": 3.51, "vegetation": 17.03, "terrain": 0.58, "sky": 33.16, "car": 4.48}}
+{"frame": 1298, "n": 13, "classes": {"road": 40.32, "sidewalk": 0.6, "building": 2.82, "vegetation": 17.3, "terrain": 0.58, "sky": 33.22, "car": 4.38}}
+{"frame": 1299, "n": 13, "classes": {"road": 40.33, "building": 3.31, "vegetation": 17.14, "terrain": 0.58, "sky": 33.14, "car": 4.3}}
+{"frame": 1300, "n": 16, "classes": {"road": 41.1, "sidewalk": 0.5, "building": 3.09, "vegetation": 17.17, "terrain": 0.58, "sky": 33.24, "car": 3.42}}
+{"frame": 1301, "n": 15, "classes": {"road": 41.81, "building": 3.07, "vegetation": 17.15, "terrain": 0.74, "sky": 33.02, "car": 2.55}}
+{"frame": 1302, "n": 13, "classes": {"road": 41.39, "building": 3.61, "vegetation": 17.18, "terrain": 0.62, "sky": 32.95, "car": 3.25}}
+{"frame": 1303, "n": 12, "classes": {"road": 41.17, "building": 3.78, "vegetation": 17.27, "terrain": 0.57, "sky": 33.01, "car": 3.21}}
+{"frame": 1304, "n": 14, "classes": {"road": 40.4, "building": 3.89, "vegetation": 17.06, "terrain": 0.63, "sky": 33.29, "car": 3.85}}
+{"frame": 1305, "n": 14, "classes": {"road": 40.55, "building": 3.63, "vegetation": 17.49, "terrain": 0.71, "sky": 33.15, "car": 3.26}}
+{"frame": 1306, "n": 14, "classes": {"road": 40.44, "building": 3.06, "vegetation": 17.69, "terrain": 0.74, "sky": 33.37, "car": 3.63}}
+{"frame": 1307, "n": 16, "classes": {"road": 40.12, "building": 3.74, "vegetation": 17.51, "terrain": 0.71, "sky": 33.19, "car": 3.8}}
+{"frame": 1308, "n": 15, "classes": {"road": 39.9, "building": 2.75, "vegetation": 18.87, "terrain": 0.71, "sky": 32.85, "car": 3.98}}
+{"frame": 1309, "n": 15, "classes": {"road": 40.57, "building": 2.94, "vegetation": 18.41, "terrain": 0.65, "sky": 33.21, "car": 3.44}}
+{"frame": 1310, "n": 15, "classes": {"road": 41.13, "building": 3.79, "vegetation": 17.41, "terrain": 0.68, "sky": 33.15, "car": 2.88}}
+{"frame": 1311, "n": 14, "classes": {"road": 40.42, "building": 4.62, "vegetation": 16.92, "terrain": 0.76, "sky": 32.93, "car": 3.48}}
+{"frame": 1312, "n": 14, "classes": {"road": 40.87, "building": 4.23, "vegetation": 16.63, "terrain": 0.77, "sky": 33.05, "car": 3.29}}
+{"frame": 1313, "n": 12, "classes": {"road": 41.26, "building": 5.03, "vegetation": 16.55, "terrain": 0.8, "sky": 32.69, "car": 2.85}}
+{"frame": 1314, "n": 13, "classes": {"road": 41.47, "building": 4.49, "vegetation": 16.93, "terrain": 0.74, "sky": 32.57, "car": 2.64}}
+{"frame": 1315, "n": 14, "classes": {"road": 41.44, "building": 4.04, "vegetation": 17.59, "terrain": 0.76, "sky": 32.21, "car": 2.78}}
+{"frame": 1316, "n": 13, "classes": {"road": 41.3, "building": 3.98, "vegetation": 17.49, "terrain": 0.79, "sky": 32.27, "car": 3.0}}
+{"frame": 1317, "n": 15, "classes": {"road": 41.07, "building": 2.88, "vegetation": 18.76, "terrain": 0.81, "sky": 32.32, "car": 3.21}}
+{"frame": 1318, "n": 15, "classes": {"road": 40.8, "building": 3.6, "vegetation": 18.04, "terrain": 0.81, "sky": 32.39, "car": 3.39}}
+{"frame": 1319, "n": 13, "classes": {"road": 41.05, "building": 2.98, "vegetation": 18.85, "terrain": 0.82, "sky": 32.08, "car": 3.12}}
+{"frame": 1320, "n": 16, "classes": {"road": 40.75, "building": 3.16, "vegetation": 19.12, "terrain": 0.8, "sky": 31.56, "car": 3.42}}
+{"frame": 1321, "n": 14, "classes": {"road": 40.78, "building": 3.05, "vegetation": 19.18, "terrain": 0.8, "sky": 31.67, "car": 3.53}}
+{"frame": 1322, "n": 13, "classes": {"road": 40.63, "building": 4.02, "vegetation": 18.03, "terrain": 0.81, "sky": 31.83, "car": 3.64}}
+{"frame": 1323, "n": 14, "classes": {"road": 40.6, "building": 3.79, "vegetation": 18.06, "terrain": 0.91, "sky": 31.45, "car": 3.99}}
+{"frame": 1324, "n": 14, "classes": {"road": 40.63, "building": 3.65, "vegetation": 17.84, "terrain": 0.89, "sky": 31.87, "car": 3.81}}
+{"frame": 1325, "n": 15, "classes": {"road": 41.19, "building": 3.12, "vegetation": 18.31, "terrain": 0.82, "sky": 31.69, "person": 0.65, "car": 3.0}}
+{"frame": 1326, "n": 16, "classes": {"road": 41.1, "building": 4.12, "vegetation": 17.77, "terrain": 0.74, "sky": 31.57, "car": 2.57}}
+{"frame": 1327, "n": 15, "classes": {"road": 41.13, "sidewalk": 0.56, "building": 3.94, "vegetation": 18.08, "terrain": 0.88, "sky": 31.35, "car": 2.97}}
+{"frame": 1328, "n": 13, "classes": {"road": 40.98, "building": 4.36, "vegetation": 18.72, "terrain": 0.88, "sky": 31.13, "car": 2.81}}
+{"frame": 1329, "n": 15, "classes": {"road": 41.0, "sidewalk": 0.5, "building": 4.41, "vegetation": 18.68, "terrain": 0.82, "sky": 31.3, "car": 2.24}}
+{"frame": 1330, "n": 16, "classes": {"road": 40.88, "building": 4.59, "vegetation": 18.85, "terrain": 0.89, "sky": 31.23, "car": 2.35}}
+{"frame": 1331, "n": 16, "classes": {"road": 40.42, "building": 3.88, "vegetation": 19.64, "terrain": 1.03, "sky": 30.94, "car": 2.56}}
+{"frame": 1332, "n": 13, "classes": {"road": 40.12, "sidewalk": 0.63, "building": 3.96, "vegetation": 19.22, "terrain": 0.84, "sky": 31.43, "car": 2.82}}
+{"frame": 1333, "n": 16, "classes": {"road": 40.16, "sidewalk": 0.58, "building": 3.48, "vegetation": 19.75, "terrain": 0.65, "sky": 31.03, "car": 2.72}}
+{"frame": 1334, "n": 14, "classes": {"road": 39.79, "building": 4.25, "vegetation": 19.36, "terrain": 0.74, "sky": 31.08, "car": 3.23}}
+{"frame": 1335, "n": 16, "classes": {"road": 39.8, "sidewalk": 0.63, "building": 3.86, "vegetation": 20.0, "terrain": 1.12, "sky": 30.37, "car": 3.01}}
+{"frame": 1336, "n": 16, "classes": {"road": 40.0, "sidewalk": 0.76, "building": 3.91, "vegetation": 19.33, "terrain": 1.0, "sky": 30.63, "car": 2.81}}
+{"frame": 1337, "n": 17, "classes": {"road": 40.28, "sidewalk": 0.72, "building": 3.98, "vegetation": 19.22, "terrain": 1.04, "sky": 30.35, "person": 0.51, "car": 2.78}}
+{"frame": 1338, "n": 15, "classes": {"road": 40.25, "sidewalk": 0.79, "building": 3.49, "vegetation": 19.52, "terrain": 1.06, "sky": 29.93, "person": 0.63, "car": 2.97}}
+{"frame": 1339, "n": 13, "classes": {"road": 40.83, "sidewalk": 0.59, "building": 3.68, "vegetation": 20.24, "terrain": 1.14, "sky": 29.97, "car": 2.56}}
+{"frame": 1340, "n": 15, "classes": {"road": 41.04, "sidewalk": 0.75, "building": 4.23, "vegetation": 18.85, "terrain": 1.08, "sky": 30.1, "car": 2.66}}
+{"frame": 1341, "n": 15, "classes": {"road": 40.59, "sidewalk": 0.65, "building": 4.13, "vegetation": 19.6, "terrain": 1.09, "sky": 29.9, "car": 3.0}}
+{"frame": 1342, "n": 14, "classes": {"road": 40.43, "sidewalk": 0.74, "building": 4.52, "vegetation": 18.96, "terrain": 1.13, "sky": 30.02, "car": 3.06}}
+{"frame": 1343, "n": 13, "classes": {"road": 39.77, "sidewalk": 0.86, "building": 3.9, "vegetation": 19.81, "terrain": 1.15, "sky": 30.25, "car": 3.48}}
+{"frame": 1344, "n": 15, "classes": {"road": 39.45, "sidewalk": 1.18, "building": 4.15, "vegetation": 19.39, "terrain": 1.19, "sky": 30.27, "car": 3.26}}
+{"frame": 1345, "n": 15, "classes": {"road": 39.38, "sidewalk": 0.92, "building": 5.06, "vegetation": 18.25, "terrain": 1.26, "sky": 30.71, "car": 3.31}}
+{"frame": 1346, "n": 14, "classes": {"road": 39.13, "sidewalk": 1.28, "building": 4.4, "vegetation": 19.08, "terrain": 1.18, "sky": 30.71, "car": 3.41}}
+{"frame": 1347, "n": 14, "classes": {"road": 39.87, "sidewalk": 1.28, "building": 4.25, "vegetation": 18.85, "terrain": 1.14, "sky": 30.87, "car": 2.54}}
+{"frame": 1348, "n": 15, "classes": {"road": 39.39, "sidewalk": 1.42, "building": 4.59, "vegetation": 18.45, "terrain": 1.13, "sky": 30.78, "car": 3.02}}
+{"frame": 1349, "n": 14, "classes": {"road": 39.38, "sidewalk": 1.17, "building": 5.03, "pole": 0.56, "vegetation": 18.11, "terrain": 1.15, "sky": 31.14, "car": 3.03}}
+{"frame": 1350, "n": 15, "classes": {"road": 39.26, "sidewalk": 1.33, "building": 4.4, "pole": 0.55, "vegetation": 18.74, "terrain": 1.14, "sky": 31.13, "car": 3.04}}
+{"frame": 1351, "n": 14, "classes": {"road": 39.41, "sidewalk": 1.17, "building": 5.72, "vegetation": 17.57, "terrain": 0.93, "sky": 31.25, "car": 3.09}}
+{"frame": 1352, "n": 14, "classes": {"road": 39.65, "sidewalk": 1.26, "building": 5.3, "vegetation": 17.82, "terrain": 1.17, "sky": 31.14, "car": 2.63}}
+{"frame": 1353, "n": 14, "classes": {"road": 38.91, "sidewalk": 1.18, "building": 6.08, "pole": 0.56, "vegetation": 16.72, "terrain": 1.17, "sky": 31.3, "car": 3.72}}
+{"frame": 1354, "n": 15, "classes": {"road": 39.32, "sidewalk": 1.67, "building": 5.46, "pole": 0.51, "vegetation": 17.11, "terrain": 1.24, "sky": 31.33, "car": 2.79}}
+{"frame": 1355, "n": 15, "classes": {"road": 38.38, "sidewalk": 1.03, "building": 4.79, "pole": 0.52, "vegetation": 17.53, "terrain": 1.84, "sky": 31.18, "car": 4.18}}
+{"frame": 1356, "n": 14, "classes": {"road": 37.53, "sidewalk": 1.76, "building": 4.35, "pole": 0.54, "vegetation": 17.27, "terrain": 1.88, "sky": 31.0, "person": 0.67, "car": 4.51}}
+{"frame": 1357, "n": 12, "classes": {"road": 37.98, "sidewalk": 1.92, "building": 6.06, "vegetation": 16.16, "terrain": 1.67, "sky": 31.07, "car": 4.05}}
+{"frame": 1358, "n": 14, "classes": {"road": 39.09, "sidewalk": 1.5, "building": 5.15, "pole": 0.55, "vegetation": 17.01, "terrain": 1.94, "sky": 30.85, "car": 3.32}}
+{"frame": 1359, "n": 14, "classes": {"road": 38.7, "sidewalk": 1.96, "building": 5.65, "pole": 0.74, "vegetation": 15.83, "terrain": 1.89, "sky": 30.79, "person": 0.66, "car": 3.41}}
+{"frame": 1360, "n": 15, "classes": {"road": 39.05, "sidewalk": 2.12, "building": 5.94, "pole": 0.54, "vegetation": 15.57, "terrain": 1.86, "sky": 30.89, "person": 0.74, "car": 2.97}}
+{"frame": 1361, "n": 15, "classes": {"road": 37.93, "sidewalk": 1.96, "building": 5.26, "pole": 0.74, "vegetation": 16.19, "terrain": 2.04, "sky": 30.91, "person": 0.5, "car": 4.15}}
+{"frame": 1362, "n": 16, "classes": {"road": 38.73, "sidewalk": 1.92, "building": 5.42, "pole": 0.53, "vegetation": 15.77, "terrain": 1.54, "sky": 31.03, "person": 0.6, "car": 3.26}}
+{"frame": 1363, "n": 12, "classes": {"road": 39.26, "sidewalk": 2.2, "building": 4.24, "fence": 0.63, "pole": 0.69, "vegetation": 16.2, "terrain": 1.86, "sky": 31.29, "person": 0.73, "car": 2.63}}
+{"frame": 1364, "n": 15, "classes": {"road": 38.7, "sidewalk": 2.64, "building": 5.42, "pole": 0.57, "vegetation": 15.51, "terrain": 1.77, "sky": 31.49, "car": 2.67}}
+{"frame": 1365, "n": 13, "classes": {"road": 39.11, "sidewalk": 1.9, "building": 7.17, "fence": 0.83, "pole": 0.52, "vegetation": 13.65, "terrain": 1.81, "sky": 31.55, "car": 2.73}}
+{"frame": 1366, "n": 15, "classes": {"road": 38.59, "sidewalk": 1.94, "building": 7.38, "pole": 0.62, "vegetation": 14.46, "terrain": 1.45, "sky": 31.62, "car": 3.27}}
+{"frame": 1367, "n": 13, "classes": {"road": 38.95, "sidewalk": 1.88, "building": 6.05, "pole": 0.66, "vegetation": 15.47, "terrain": 1.63, "sky": 31.78, "car": 2.7}}
+{"frame": 1368, "n": 15, "classes": {"road": 38.72, "sidewalk": 1.98, "building": 6.53, "fence": 0.6, "pole": 0.63, "vegetation": 14.37, "terrain": 1.36, "sky": 31.88, "car": 2.89}}
+{"frame": 1369, "n": 15, "classes": {"road": 39.14, "sidewalk": 1.68, "building": 5.96, "pole": 0.72, "vegetation": 15.51, "terrain": 1.42, "sky": 32.08, "car": 2.8}}
+{"frame": 1370, "n": 14, "classes": {"road": 39.11, "sidewalk": 1.99, "building": 5.68, "pole": 0.59, "vegetation": 15.87, "terrain": 1.4, "sky": 32.12, "car": 2.64}}
+{"frame": 1371, "n": 14, "classes": {"road": 39.84, "sidewalk": 1.71, "building": 4.93, "vegetation": 16.42, "terrain": 1.66, "sky": 32.07, "car": 2.19}}
+{"frame": 1372, "n": 13, "classes": {"road": 39.49, "sidewalk": 1.77, "building": 4.56, "pole": 0.59, "vegetation": 16.53, "terrain": 1.65, "sky": 32.11, "car": 2.71}}
+{"frame": 1373, "n": 14, "classes": {"road": 39.44, "sidewalk": 1.8, "building": 5.5, "pole": 0.7, "vegetation": 15.8, "terrain": 1.56, "sky": 32.03, "car": 2.5}}
+{"frame": 1374, "n": 14, "classes": {"road": 40.33, "sidewalk": 1.49, "building": 5.68, "pole": 0.57, "vegetation": 15.57, "terrain": 1.33, "sky": 32.16, "car": 2.14}}
+{"frame": 1375, "n": 14, "classes": {"road": 40.12, "sidewalk": 1.78, "building": 5.29, "pole": 0.56, "vegetation": 15.87, "terrain": 1.47, "sky": 32.27, "car": 2.01}}
+{"frame": 1376, "n": 12, "classes": {"road": 40.24, "sidewalk": 1.88, "building": 5.78, "pole": 0.56, "vegetation": 15.41, "terrain": 1.45, "sky": 32.29, "car": 1.87}}
+{"frame": 1377, "n": 15, "classes": {"road": 39.88, "sidewalk": 1.89, "building": 6.08, "pole": 0.65, "vegetation": 14.74, "terrain": 1.61, "sky": 32.26, "car": 2.27}}
+{"frame": 1378, "n": 13, "classes": {"road": 40.45, "sidewalk": 1.66, "building": 6.15, "pole": 0.56, "vegetation": 14.8, "terrain": 1.72, "sky": 32.41, "car": 1.67}}
+{"frame": 1379, "n": 13, "classes": {"road": 40.41, "sidewalk": 1.0, "building": 6.18, "vegetation": 15.3, "terrain": 1.85, "sky": 32.17, "car": 2.12}}
+{"frame": 1380, "n": 14, "classes": {"road": 40.78, "sidewalk": 1.15, "building": 4.84, "pole": 0.59, "vegetation": 16.34, "terrain": 1.8, "sky": 32.16, "car": 1.64}}
+{"frame": 1381, "n": 14, "classes": {"road": 41.67, "sidewalk": 0.58, "building": 4.33, "pole": 0.74, "vegetation": 16.88, "terrain": 1.19, "sky": 32.09, "person": 0.51, "car": 1.45}}
+{"frame": 1382, "n": 15, "classes": {"road": 41.49, "sidewalk": 0.81, "building": 4.09, "pole": 0.61, "vegetation": 17.61, "terrain": 1.05, "sky": 31.98, "car": 1.69}}
+{"frame": 1383, "n": 15, "classes": {"road": 41.03, "sidewalk": 1.05, "building": 4.32, "pole": 0.63, "vegetation": 16.86, "terrain": 1.29, "sky": 32.06, "car": 1.88}}
+{"frame": 1384, "n": 13, "classes": {"road": 40.93, "sidewalk": 1.23, "building": 3.63, "vegetation": 17.5, "terrain": 1.36, "sky": 32.03, "car": 2.04}}
+{"frame": 1385, "n": 13, "classes": {"road": 41.2, "sidewalk": 1.21, "building": 2.1, "pole": 0.65, "vegetation": 18.87, "terrain": 1.29, "sky": 32.03, "person": 0.52, "car": 1.61}}
+{"frame": 1386, "n": 14, "classes": {"road": 42.07, "sidewalk": 0.67, "building": 2.73, "pole": 0.67, "vegetation": 18.09, "terrain": 1.14, "sky": 32.42, "car": 1.47}}
+{"frame": 1387, "n": 14, "classes": {"road": 42.46, "building": 3.22, "pole": 0.53, "vegetation": 17.0, "terrain": 1.79, "sky": 32.26, "car": 1.52}}
+{"frame": 1388, "n": 13, "classes": {"road": 42.72, "sidewalk": 0.64, "building": 2.55, "pole": 0.65, "vegetation": 17.54, "terrain": 1.44, "sky": 32.15, "car": 1.51}}
+{"frame": 1389, "n": 13, "classes": {"road": 43.26, "sidewalk": 0.51, "building": 2.92, "pole": 0.54, "vegetation": 17.17, "terrain": 1.47, "sky": 31.96, "car": 1.37}}
+{"frame": 1390, "n": 15, "classes": {"road": 43.65, "building": 2.85, "pole": 0.61, "vegetation": 17.04, "terrain": 1.33, "sky": 31.86, "car": 1.49}}
+{"frame": 1391, "n": 13, "classes": {"road": 43.79, "building": 3.52, "pole": 0.74, "traffic sign": 0.56, "vegetation": 15.08, "terrain": 1.58, "sky": 32.2, "car": 1.59}}
+{"frame": 1392, "n": 13, "classes": {"road": 43.85, "building": 3.41, "pole": 0.73, "vegetation": 15.07, "terrain": 1.62, "sky": 32.52, "car": 1.46}}
+{"frame": 1393, "n": 13, "classes": {"road": 43.53, "building": 3.51, "pole": 0.65, "vegetation": 14.97, "terrain": 1.74, "sky": 32.77, "car": 1.5}}
+{"frame": 1394, "n": 13, "classes": {"road": 43.21, "building": 3.08, "pole": 0.63, "vegetation": 15.23, "terrain": 1.9, "sky": 33.16, "car": 1.69}}
+{"frame": 1395, "n": 15, "classes": {"road": 42.67, "sidewalk": 0.51, "building": 2.66, "pole": 0.69, "vegetation": 15.31, "terrain": 2.11, "sky": 33.41, "person": 0.57, "car": 1.49}}
+{"frame": 1396, "n": 15, "classes": {"road": 42.32, "sidewalk": 0.55, "building": 2.56, "pole": 0.96, "traffic sign": 0.5, "vegetation": 14.63, "terrain": 2.24, "sky": 33.78, "car": 1.62}}
+{"frame": 1397, "n": 14, "classes": {"road": 41.97, "sidewalk": 0.77, "building": 3.24, "pole": 0.74, "vegetation": 14.49, "terrain": 2.02, "sky": 34.32, "car": 1.44}}
+{"frame": 1398, "n": 15, "classes": {"road": 41.85, "sidewalk": 0.65, "building": 2.73, "pole": 0.92, "vegetation": 15.05, "terrain": 1.78, "sky": 34.64, "person": 0.57, "car": 1.39}}
+{"frame": 1399, "n": 14, "classes": {"road": 41.52, "sidewalk": 0.72, "building": 2.87, "pole": 0.98, "vegetation": 15.11, "terrain": 1.37, "sky": 34.82, "car": 1.31}}
+{"frame": 1400, "n": 14, "classes": {"road": 41.3, "sidewalk": 0.74, "building": 3.52, "pole": 0.91, "vegetation": 13.98, "terrain": 1.94, "sky": 35.21, "car": 1.45}}
+{"frame": 1401, "n": 15, "classes": {"road": 41.28, "sidewalk": 0.75, "building": 3.34, "traffic sign": 0.56, "vegetation": 14.25, "terrain": 1.77, "sky": 35.52, "car": 1.6}}
+{"frame": 1402, "n": 14, "classes": {"road": 40.49, "sidewalk": 0.71, "building": 3.59, "pole": 0.61, "traffic sign": 0.62, "vegetation": 13.8, "terrain": 1.76, "sky": 35.91, "car": 2.15}}
+{"frame": 1403, "n": 16, "classes": {"road": 40.27, "sidewalk": 0.72, "building": 2.95, "pole": 0.96, "traffic sign": 0.53, "vegetation": 14.66, "terrain": 1.93, "sky": 35.47, "car": 2.08}}
+{"frame": 1404, "n": 16, "classes": {"road": 38.7, "sidewalk": 1.09, "building": 2.98, "pole": 0.9, "traffic sign": 0.54, "vegetation": 14.75, "terrain": 1.45, "sky": 35.51, "car": 3.5}}
+{"frame": 1405, "n": 14, "classes": {"road": 39.81, "sidewalk": 1.32, "building": 3.35, "pole": 0.68, "traffic sign": 0.7, "vegetation": 14.22, "terrain": 1.86, "sky": 35.4, "car": 2.1}}
+{"frame": 1406, "n": 14, "classes": {"road": 39.61, "sidewalk": 1.09, "building": 3.63, "pole": 0.56, "vegetation": 14.68, "terrain": 1.59, "sky": 35.18, "car": 2.84}}
+{"frame": 1407, "n": 14, "classes": {"road": 39.54, "sidewalk": 1.23, "building": 3.83, "pole": 0.91, "traffic sign": 0.52, "vegetation": 13.66, "terrain": 2.27, "sky": 34.79, "car": 2.66}}
+{"frame": 1408, "n": 14, "classes": {"road": 40.11, "sidewalk": 0.98, "building": 3.93, "pole": 1.08, "traffic sign": 0.68, "vegetation": 13.33, "terrain": 2.45, "sky": 34.32, "car": 2.58}}
+{"frame": 1409, "n": 15, "classes": {"road": 39.07, "sidewalk": 1.1, "building": 3.68, "pole": 1.08, "traffic sign": 0.59, "vegetation": 13.57, "terrain": 2.38, "sky": 34.17, "car": 3.69}}
+{"frame": 1410, "n": 14, "classes": {"road": 39.23, "sidewalk": 1.03, "building": 3.09, "pole": 1.29, "traffic sign": 0.52, "vegetation": 14.52, "terrain": 2.46, "sky": 33.98, "car": 3.41}}
+{"frame": 1411, "n": 13, "classes": {"road": 38.18, "sidewalk": 1.36, "building": 3.28, "pole": 1.18, "traffic sign": 0.52, "vegetation": 15.16, "terrain": 2.36, "sky": 33.55, "car": 3.78}}
+{"frame": 1412, "n": 15, "classes": {"road": 38.96, "sidewalk": 1.1, "building": 3.03, "pole": 1.14, "traffic sign": 0.58, "vegetation": 14.84, "terrain": 2.59, "sky": 33.68, "car": 3.38}}
+{"frame": 1413, "n": 14, "classes": {"road": 39.34, "sidewalk": 1.05, "building": 2.82, "pole": 1.04, "traffic sign": 0.51, "vegetation": 14.2, "terrain": 3.35, "sky": 34.35, "car": 2.78}}
+{"frame": 1414, "n": 14, "classes": {"road": 38.59, "sidewalk": 1.08, "building": 2.7, "pole": 1.2, "vegetation": 15.21, "terrain": 2.97, "sky": 34.3, "car": 2.84}}
+{"frame": 1415, "n": 13, "classes": {"road": 39.13, "sidewalk": 0.94, "building": 3.6, "pole": 1.18, "vegetation": 14.93, "terrain": 2.85, "sky": 34.69, "car": 1.9}}
+{"frame": 1416, "n": 13, "classes": {"road": 37.96, "sidewalk": 0.92, "building": 3.35, "pole": 0.97, "traffic sign": 0.5, "vegetation": 15.08, "terrain": 2.99, "sky": 35.25, "car": 2.67}}
+{"frame": 1417, "n": 14, "classes": {"road": 37.99, "sidewalk": 0.54, "building": 3.21, "pole": 1.16, "traffic sign": 0.58, "vegetation": 15.0, "terrain": 3.02, "sky": 35.48, "car": 2.8}}
+{"frame": 1418, "n": 13, "classes": {"road": 38.25, "building": 4.28, "pole": 0.98, "vegetation": 14.16, "terrain": 3.09, "sky": 36.12, "car": 2.26}}
+{"frame": 1419, "n": 13, "classes": {"road": 37.92, "building": 3.22, "pole": 0.9, "vegetation": 15.99, "terrain": 2.77, "sky": 35.96, "car": 2.29}}
+{"frame": 1420, "n": 14, "classes": {"road": 36.76, "sidewalk": 1.25, "building": 3.32, "pole": 1.27, "vegetation": 14.99, "terrain": 2.81, "sky": 36.25, "car": 2.83}}
+{"frame": 1421, "n": 14, "classes": {"road": 36.85, "sidewalk": 1.29, "building": 3.06, "pole": 1.07, "vegetation": 15.47, "terrain": 2.63, "sky": 36.22, "car": 2.96}}
+{"frame": 1422, "n": 13, "classes": {"road": 37.23, "sidewalk": 1.35, "building": 2.5, "pole": 1.28, "vegetation": 16.19, "terrain": 2.64, "sky": 35.99, "car": 2.51}}
+{"frame": 1423, "n": 12, "classes": {"road": 37.62, "sidewalk": 1.39, "building": 2.98, "pole": 0.66, "vegetation": 16.08, "terrain": 2.18, "sky": 36.02, "car": 2.73}}
+{"frame": 1424, "n": 14, "classes": {"road": 37.32, "sidewalk": 1.7, "building": 2.0, "pole": 0.77, "vegetation": 16.14, "terrain": 2.3, "sky": 35.92, "person": 0.54, "car": 3.01}}
+{"frame": 1425, "n": 13, "classes": {"road": 38.47, "sidewalk": 1.28, "building": 2.56, "pole": 0.88, "vegetation": 15.46, "terrain": 2.36, "sky": 35.73, "car": 2.71}}
+{"frame": 1426, "n": 15, "classes": {"road": 37.8, "sidewalk": 1.79, "building": 2.81, "pole": 0.85, "vegetation": 15.52, "terrain": 2.21, "sky": 35.35, "car": 3.36}}
+{"frame": 1427, "n": 14, "classes": {"road": 38.03, "sidewalk": 1.77, "building": 2.95, "pole": 0.79, "vegetation": 14.65, "terrain": 2.3, "sky": 35.48, "person": 0.67, "car": 3.08}}
+{"frame": 1428, "n": 15, "classes": {"road": 38.13, "sidewalk": 1.96, "building": 2.28, "pole": 0.86, "vegetation": 15.31, "terrain": 2.8, "sky": 35.05, "car": 3.18}}
+{"frame": 1429, "n": 15, "classes": {"road": 38.55, "sidewalk": 2.05, "building": 2.43, "pole": 0.87, "vegetation": 15.26, "terrain": 2.53, "sky": 34.96, "car": 2.56}}
+{"frame": 1430, "n": 14, "classes": {"road": 38.3, "sidewalk": 1.96, "building": 2.61, "pole": 0.84, "vegetation": 15.14, "terrain": 2.57, "sky": 34.62, "person": 0.53, "car": 3.22}}
+{"frame": 1431, "n": 14, "classes": {"road": 38.19, "sidewalk": 1.92, "building": 2.61, "pole": 0.84, "vegetation": 15.51, "terrain": 2.61, "sky": 34.54, "car": 3.15}}
+{"frame": 1432, "n": 12, "classes": {"road": 38.15, "sidewalk": 1.81, "building": 2.65, "pole": 0.86, "vegetation": 15.57, "terrain": 2.62, "sky": 34.26, "car": 3.75}}
+{"frame": 1433, "n": 15, "classes": {"road": 38.79, "sidewalk": 1.78, "building": 3.05, "pole": 0.8, "vegetation": 15.03, "terrain": 2.8, "sky": 34.23, "car": 2.99}}
+{"frame": 1434, "n": 15, "classes": {"road": 38.79, "sidewalk": 1.78, "building": 2.74, "pole": 0.83, "vegetation": 15.58, "terrain": 2.6, "sky": 34.16, "car": 3.04}}
+{"frame": 1435, "n": 15, "classes": {"road": 38.41, "sidewalk": 1.86, "building": 2.39, "pole": 0.92, "vegetation": 16.01, "terrain": 2.56, "sky": 34.07, "car": 3.29}}
+{"frame": 1436, "n": 15, "classes": {"road": 39.09, "sidewalk": 1.94, "building": 2.77, "pole": 0.74, "vegetation": 16.19, "terrain": 2.44, "sky": 33.63, "car": 2.59}}
+{"frame": 1437, "n": 14, "classes": {"road": 38.64, "sidewalk": 1.76, "building": 2.13, "pole": 0.83, "vegetation": 17.06, "terrain": 2.48, "sky": 33.66, "car": 3.0}}
+{"frame": 1438, "n": 14, "classes": {"road": 39.04, "sidewalk": 1.7, "building": 2.42, "pole": 0.9, "vegetation": 15.96, "terrain": 2.69, "sky": 33.64, "car": 2.93}}
+{"frame": 1439, "n": 13, "classes": {"road": 39.16, "sidewalk": 1.8, "building": 2.62, "pole": 0.91, "vegetation": 16.12, "terrain": 2.61, "sky": 33.42, "person": 0.61, "car": 2.63}}
+{"frame": 1440, "n": 13, "classes": {"road": 39.75, "sidewalk": 1.3, "building": 2.84, "pole": 1.2, "vegetation": 16.48, "terrain": 2.41, "sky": 33.0, "car": 2.38}}
+{"frame": 1441, "n": 15, "classes": {"road": 39.56, "sidewalk": 1.25, "building": 2.21, "pole": 1.01, "vegetation": 17.55, "terrain": 2.4, "sky": 32.88, "car": 2.49}}
+{"frame": 1442, "n": 15, "classes": {"road": 39.43, "sidewalk": 1.27, "building": 3.04, "pole": 0.92, "vegetation": 17.43, "terrain": 2.24, "sky": 32.86, "car": 2.32}}
+{"frame": 1443, "n": 13, "classes": {"road": 39.94, "sidewalk": 0.98, "building": 2.94, "pole": 1.09, "vegetation": 17.11, "terrain": 2.25, "sky": 33.04, "car": 2.23}}
+{"frame": 1444, "n": 13, "classes": {"road": 39.9, "sidewalk": 1.08, "building": 2.96, "pole": 1.12, "vegetation": 17.02, "terrain": 2.16, "sky": 33.17, "car": 2.18}}
+{"frame": 1445, "n": 15, "classes": {"road": 39.31, "sidewalk": 1.46, "building": 2.1, "pole": 1.12, "vegetation": 17.86, "terrain": 2.22, "sky": 33.24, "car": 2.26}}
+{"frame": 1446, "n": 13, "classes": {"road": 38.86, "sidewalk": 1.35, "building": 2.41, "pole": 1.19, "vegetation": 17.92, "terrain": 2.32, "sky": 32.86, "car": 2.66}}
+{"frame": 1447, "n": 13, "classes": {"road": 39.26, "sidewalk": 1.22, "building": 2.97, "pole": 1.31, "vegetation": 17.25, "terrain": 2.21, "sky": 32.98, "car": 2.29}}
+{"frame": 1448, "n": 13, "classes": {"road": 38.99, "sidewalk": 1.24, "building": 3.26, "pole": 0.93, "vegetation": 17.18, "terrain": 2.11, "sky": 33.3, "car": 2.66}}
+{"frame": 1449, "n": 14, "classes": {"road": 38.92, "sidewalk": 1.55, "building": 3.5, "pole": 1.26, "vegetation": 16.52, "terrain": 2.2, "sky": 33.34, "car": 2.24}}
+{"frame": 1450, "n": 13, "classes": {"road": 38.42, "sidewalk": 1.42, "building": 3.33, "pole": 1.01, "vegetation": 17.82, "terrain": 2.12, "sky": 33.2, "car": 2.4}}
+{"frame": 1451, "n": 13, "classes": {"road": 39.02, "sidewalk": 0.91, "building": 3.22, "pole": 1.33, "vegetation": 17.86, "terrain": 2.28, "sky": 32.8, "car": 2.41}}
+{"frame": 1452, "n": 14, "classes": {"road": 38.59, "sidewalk": 1.28, "building": 3.3, "pole": 1.14, "vegetation": 18.09, "terrain": 2.08, "sky": 32.74, "car": 2.46}}
+{"frame": 1453, "n": 13, "classes": {"road": 38.66, "sidewalk": 0.93, "building": 2.62, "pole": 0.98, "vegetation": 19.23, "terrain": 1.98, "sky": 32.68, "car": 2.63}}
+{"frame": 1454, "n": 12, "classes": {"road": 38.6, "sidewalk": 0.99, "building": 3.02, "pole": 1.04, "vegetation": 19.1, "terrain": 2.05, "sky": 32.43, "car": 2.58}}
+{"frame": 1455, "n": 13, "classes": {"road": 38.49, "sidewalk": 1.23, "building": 2.64, "pole": 0.98, "vegetation": 19.46, "terrain": 1.99, "sky": 32.42, "car": 2.59}}
+{"frame": 1456, "n": 12, "classes": {"road": 38.06, "sidewalk": 1.24, "building": 2.13, "pole": 0.8, "vegetation": 20.41, "terrain": 2.16, "sky": 32.4, "car": 2.64}}
+{"frame": 1457, "n": 13, "classes": {"road": 38.28, "sidewalk": 0.91, "building": 2.7, "pole": 1.1, "vegetation": 19.46, "terrain": 2.06, "sky": 32.01, "car": 3.15}}
+{"frame": 1458, "n": 12, "classes": {"road": 38.84, "sidewalk": 1.02, "building": 3.07, "pole": 1.01, "vegetation": 19.38, "terrain": 1.95, "sky": 31.97, "car": 2.58}}
+{"frame": 1459, "n": 12, "classes": {"road": 38.75, "sidewalk": 1.04, "building": 2.66, "pole": 0.93, "vegetation": 20.36, "terrain": 2.02, "sky": 31.37, "car": 2.73}}
+{"frame": 1460, "n": 12, "classes": {"road": 38.89, "sidewalk": 1.22, "building": 2.52, "vegetation": 21.68, "terrain": 2.0, "sky": 30.48, "car": 2.55}}
+{"frame": 1461, "n": 11, "classes": {"road": 39.04, "sidewalk": 0.96, "building": 2.69, "pole": 0.63, "vegetation": 20.84, "terrain": 2.0, "sky": 30.94, "car": 2.71}}
+{"frame": 1462, "n": 13, "classes": {"road": 39.26, "sidewalk": 1.07, "building": 2.05, "pole": 0.54, "vegetation": 21.63, "terrain": 2.06, "sky": 30.61, "car": 2.41}}
+{"frame": 1463, "n": 12, "classes": {"road": 39.44, "sidewalk": 1.14, "building": 1.37, "pole": 0.62, "vegetation": 21.61, "terrain": 1.96, "sky": 30.89, "car": 2.7}}
+{"frame": 1464, "n": 11, "classes": {"road": 38.93, "sidewalk": 0.93, "building": 1.99, "vegetation": 21.47, "terrain": 2.11, "sky": 30.91, "car": 2.99}}
+{"frame": 1465, "n": 12, "classes": {"road": 38.78, "sidewalk": 0.88, "building": 2.42, "vegetation": 21.88, "terrain": 2.2, "sky": 30.45, "car": 3.05}}
+{"frame": 1466, "n": 14, "classes": {"road": 39.17, "sidewalk": 0.7, "building": 2.03, "vegetation": 21.17, "terrain": 2.37, "sky": 30.68, "car": 2.82}}
+{"frame": 1467, "n": 12, "classes": {"road": 38.81, "sidewalk": 0.82, "building": 1.62, "vegetation": 22.45, "terrain": 1.97, "sky": 30.24, "car": 3.41}}
+{"frame": 1468, "n": 12, "classes": {"road": 38.51, "sidewalk": 0.83, "building": 2.31, "vegetation": 21.91, "terrain": 2.26, "sky": 30.46, "car": 3.02}}
+{"frame": 1469, "n": 12, "classes": {"road": 40.14, "sidewalk": 0.59, "building": 1.12, "vegetation": 21.86, "terrain": 2.33, "sky": 30.57, "car": 2.6}}
+{"frame": 1470, "n": 11, "classes": {"road": 39.42, "sidewalk": 0.64, "building": 1.46, "vegetation": 21.74, "terrain": 2.43, "sky": 30.42, "car": 3.08}}
+{"frame": 1471, "n": 12, "classes": {"road": 39.31, "sidewalk": 0.7, "building": 1.73, "vegetation": 23.0, "terrain": 2.26, "sky": 29.76, "car": 2.85}}
+{"frame": 1472, "n": 14, "classes": {"road": 39.56, "sidewalk": 0.6, "building": 0.96, "vegetation": 23.65, "terrain": 2.07, "sky": 29.58, "car": 2.55}}
+{"frame": 1473, "n": 15, "classes": {"road": 39.61, "sidewalk": 0.93, "building": 1.19, "vegetation": 22.43, "terrain": 2.11, "sky": 30.42, "car": 2.64}}
+{"frame": 1474, "n": 16, "classes": {"road": 39.06, "sidewalk": 1.12, "building": 1.82, "vegetation": 22.1, "terrain": 2.24, "sky": 30.34, "car": 2.83}}
+{"frame": 1475, "n": 13, "classes": {"road": 39.25, "sidewalk": 1.05, "building": 0.83, "vegetation": 22.62, "terrain": 2.17, "sky": 30.93, "car": 2.72}}
+{"frame": 1476, "n": 14, "classes": {"road": 39.37, "sidewalk": 1.17, "building": 2.64, "vegetation": 20.47, "terrain": 2.17, "sky": 31.29, "car": 2.4}}
+{"frame": 1477, "n": 14, "classes": {"road": 39.54, "sidewalk": 1.07, "building": 1.94, "vegetation": 20.96, "terrain": 2.33, "sky": 31.15, "car": 2.41}}
+{"frame": 1478, "n": 14, "classes": {"road": 39.52, "sidewalk": 1.34, "building": 2.36, "vegetation": 19.88, "terrain": 2.53, "sky": 31.55, "car": 2.07}}
+{"frame": 1479, "n": 14, "classes": {"road": 39.06, "sidewalk": 1.59, "building": 2.53, "vegetation": 19.72, "terrain": 2.62, "sky": 31.62, "car": 2.1}}
+{"frame": 1480, "n": 15, "classes": {"road": 38.55, "sidewalk": 2.09, "building": 3.2, "vegetation": 19.51, "terrain": 2.63, "sky": 31.72, "car": 1.76}}
+{"frame": 1481, "n": 12, "classes": {"road": 35.9, "sidewalk": 4.69, "building": 1.95, "vegetation": 20.67, "terrain": 2.51, "sky": 31.5, "car": 2.08}}
+{"frame": 1482, "n": 15, "classes": {"road": 39.92, "sidewalk": 0.98, "building": 2.05, "vegetation": 20.2, "terrain": 2.67, "sky": 31.13, "car": 1.94}}
+{"frame": 1483, "n": 15, "classes": {"road": 39.51, "sidewalk": 1.01, "building": 2.67, "vegetation": 20.02, "terrain": 2.61, "sky": 30.83, "car": 2.04}}
+{"frame": 1484, "n": 13, "classes": {"road": 39.54, "sidewalk": 1.25, "building": 2.16, "vegetation": 20.84, "terrain": 2.59, "sky": 30.76, "car": 2.12}}
+{"frame": 1485, "n": 14, "classes": {"road": 39.56, "sidewalk": 0.96, "building": 2.56, "vegetation": 20.73, "terrain": 2.66, "sky": 30.69, "car": 2.29}}
+{"frame": 1486, "n": 14, "classes": {"road": 40.15, "building": 2.58, "vegetation": 20.24, "terrain": 2.54, "sky": 31.05, "car": 2.28}}
+{"frame": 1487, "n": 13, "classes": {"road": 39.47, "sidewalk": 1.35, "building": 2.71, "vegetation": 18.5, "terrain": 2.71, "sky": 31.73, "car": 2.44}}
+{"frame": 1488, "n": 15, "classes": {"road": 39.7, "sidewalk": 1.35, "building": 2.13, "vegetation": 18.52, "terrain": 2.54, "sky": 31.88, "car": 2.28, "bicycle": 0.65}}
+{"frame": 1489, "n": 15, "classes": {"road": 39.59, "sidewalk": 0.8, "building": 2.38, "vegetation": 18.36, "terrain": 2.92, "sky": 31.93, "car": 2.31, "bicycle": 0.61}}
+{"frame": 1490, "n": 14, "classes": {"road": 40.06, "sidewalk": 0.73, "building": 1.98, "vegetation": 18.65, "terrain": 3.07, "sky": 32.07, "car": 1.92, "bicycle": 0.83}}
+{"frame": 1491, "n": 13, "classes": {"road": 39.97, "sidewalk": 0.75, "building": 1.52, "vegetation": 19.08, "terrain": 2.78, "sky": 32.06, "car": 2.17, "bicycle": 0.57}}
+{"frame": 1492, "n": 13, "classes": {"road": 39.95, "sidewalk": 1.14, "building": 0.87, "vegetation": 19.11, "terrain": 2.95, "sky": 32.19, "car": 2.33}}
+{"frame": 1493, "n": 14, "classes": {"road": 40.51, "sidewalk": 1.03, "building": 0.81, "vegetation": 18.77, "terrain": 2.64, "sky": 32.33, "car": 2.34}}
+{"frame": 1494, "n": 15, "classes": {"road": 39.38, "sidewalk": 0.76, "building": 1.41, "vegetation": 18.61, "terrain": 2.95, "sky": 32.35, "car": 2.71, "bicycle": 0.7}}
+{"frame": 1495, "n": 14, "classes": {"road": 39.43, "sidewalk": 0.92, "building": 1.72, "vegetation": 19.11, "terrain": 2.59, "sky": 32.23, "car": 3.12}}
+{"frame": 1496, "n": 15, "classes": {"road": 39.26, "sidewalk": 0.96, "building": 1.75, "vegetation": 18.45, "terrain": 2.74, "sky": 32.26, "car": 2.98}}
+{"frame": 1497, "n": 15, "classes": {"road": 39.41, "sidewalk": 0.96, "building": 1.27, "vegetation": 18.63, "terrain": 3.05, "sky": 32.03, "car": 3.17, "bicycle": 0.58}}
+{"frame": 1498, "n": 15, "classes": {"road": 39.07, "sidewalk": 1.17, "building": 1.88, "vegetation": 18.22, "terrain": 2.68, "sky": 31.92, "car": 3.13}}
+{"frame": 1499, "n": 15, "classes": {"road": 39.36, "sidewalk": 0.91, "building": 2.24, "vegetation": 18.52, "terrain": 2.48, "sky": 31.89, "car": 2.91}}
+{"frame": 1500, "n": 15, "classes": {"road": 38.84, "sidewalk": 1.13, "building": 2.2, "vegetation": 19.12, "terrain": 2.44, "sky": 31.54, "car": 3.61}}
+{"frame": 1501, "n": 12, "classes": {"road": 39.02, "sidewalk": 1.19, "building": 2.2, "vegetation": 19.04, "terrain": 2.55, "sky": 31.63, "car": 3.53}}
+{"frame": 1502, "n": 14, "classes": {"road": 39.25, "sidewalk": 0.87, "building": 2.29, "vegetation": 19.01, "terrain": 2.58, "sky": 31.56, "car": 3.28}}
+{"frame": 1503, "n": 14, "classes": {"road": 39.08, "sidewalk": 1.04, "building": 2.63, "vegetation": 18.78, "terrain": 2.53, "sky": 31.52, "car": 3.04}}
+{"frame": 1504, "n": 15, "classes": {"road": 39.11, "sidewalk": 1.0, "building": 2.67, "vegetation": 19.22, "terrain": 2.88, "sky": 31.62, "car": 2.81}}
+{"frame": 1505, "n": 12, "classes": {"road": 39.21, "sidewalk": 1.14, "building": 2.62, "vegetation": 18.95, "terrain": 2.63, "sky": 31.94, "car": 2.77}}
+{"frame": 1506, "n": 15, "classes": {"road": 39.26, "sidewalk": 0.62, "building": 1.87, "wall": 0.54, "vegetation": 18.66, "terrain": 3.01, "sky": 32.11, "car": 2.72}}
+{"frame": 1507, "n": 14, "classes": {"road": 38.56, "sidewalk": 0.83, "building": 2.22, "vegetation": 19.0, "terrain": 2.84, "sky": 32.24, "car": 3.25}}
+{"frame": 1508, "n": 13, "classes": {"road": 39.34, "sidewalk": 0.66, "building": 2.32, "vegetation": 18.93, "terrain": 2.59, "sky": 32.32, "car": 2.94}}
+{"frame": 1509, "n": 13, "classes": {"road": 39.34, "sidewalk": 0.96, "building": 2.38, "vegetation": 18.89, "terrain": 2.61, "sky": 32.45, "car": 2.78}}
+{"frame": 1510, "n": 13, "classes": {"road": 39.37, "sidewalk": 0.72, "building": 2.43, "vegetation": 18.73, "terrain": 2.56, "sky": 32.53, "car": 2.94}}
+{"frame": 1511, "n": 11, "classes": {"road": 38.69, "sidewalk": 1.15, "building": 1.8, "vegetation": 19.36, "terrain": 2.39, "sky": 32.68, "car": 3.1}}
+{"frame": 1512, "n": 11, "classes": {"road": 38.25, "sidewalk": 1.28, "building": 2.5, "vegetation": 18.79, "terrain": 2.44, "sky": 32.77, "car": 3.24}}
+{"frame": 1513, "n": 12, "classes": {"road": 38.42, "sidewalk": 1.01, "building": 2.75, "vegetation": 18.51, "terrain": 2.56, "sky": 32.84, "car": 3.18}}
+{"frame": 1514, "n": 13, "classes": {"road": 38.94, "sidewalk": 0.87, "building": 3.02, "vegetation": 18.35, "terrain": 2.44, "sky": 32.81, "car": 2.88}}
+{"frame": 1515, "n": 12, "classes": {"road": 38.82, "sidewalk": 1.32, "building": 2.66, "vegetation": 18.56, "terrain": 2.42, "sky": 32.7, "car": 2.86}}
+{"frame": 1516, "n": 11, "classes": {"road": 38.88, "sidewalk": 1.28, "building": 2.08, "vegetation": 19.01, "terrain": 2.7, "sky": 32.56, "car": 2.63}}
+{"frame": 1517, "n": 14, "classes": {"road": 38.39, "sidewalk": 1.17, "building": 2.89, "vegetation": 18.13, "terrain": 2.56, "sky": 32.76, "car": 3.27}}
+{"frame": 1518, "n": 14, "classes": {"road": 38.08, "sidewalk": 1.29, "building": 2.52, "vegetation": 18.33, "terrain": 2.51, "sky": 32.63, "car": 3.75}}
+{"frame": 1519, "n": 12, "classes": {"road": 37.81, "sidewalk": 1.35, "building": 2.96, "vegetation": 17.77, "terrain": 2.45, "sky": 32.6, "car": 4.15}}
+{"frame": 1520, "n": 12, "classes": {"road": 37.86, "sidewalk": 1.52, "building": 3.16, "vegetation": 17.71, "terrain": 2.4, "sky": 32.73, "car": 3.83}}
+{"frame": 1521, "n": 14, "classes": {"road": 38.45, "sidewalk": 1.3, "building": 2.76, "vegetation": 17.89, "terrain": 2.32, "sky": 32.82, "car": 3.39}}
+{"frame": 1522, "n": 14, "classes": {"road": 38.36, "sidewalk": 1.21, "building": 2.93, "vegetation": 17.75, "terrain": 2.47, "sky": 32.7, "car": 3.63}}
+{"frame": 1523, "n": 13, "classes": {"road": 38.53, "sidewalk": 1.3, "building": 3.28, "vegetation": 17.44, "terrain": 2.55, "sky": 32.87, "car": 3.28}}
+{"frame": 1524, "n": 13, "classes": {"road": 38.28, "sidewalk": 1.36, "building": 3.33, "vegetation": 17.38, "terrain": 2.49, "sky": 32.84, "car": 3.49}}
+{"frame": 1525, "n": 11, "classes": {"road": 38.2, "sidewalk": 1.01, "building": 3.42, "vegetation": 17.54, "terrain": 2.53, "sky": 32.63, "car": 3.92}}
+{"frame": 1526, "n": 12, "classes": {"road": 38.31, "sidewalk": 1.12, "building": 3.66, "vegetation": 17.0, "terrain": 2.54, "sky": 32.76, "car": 3.91}}
+{"frame": 1527, "n": 13, "classes": {"road": 38.46, "sidewalk": 0.87, "building": 3.6, "vegetation": 17.19, "terrain": 2.57, "sky": 32.62, "car": 3.84}}
+{"frame": 1528, "n": 13, "classes": {"road": 38.55, "sidewalk": 0.89, "building": 3.76, "vegetation": 17.19, "terrain": 2.64, "sky": 32.57, "car": 3.38}}
+{"frame": 1529, "n": 13, "classes": {"road": 38.8, "sidewalk": 1.03, "building": 3.92, "pole": 0.51, "vegetation": 16.82, "terrain": 2.52, "sky": 32.57, "car": 3.41}}
+{"frame": 1530, "n": 12, "classes": {"road": 38.65, "sidewalk": 0.89, "building": 4.0, "vegetation": 17.05, "terrain": 2.54, "sky": 32.51, "car": 3.45}}
+{"frame": 1531, "n": 12, "classes": {"road": 38.64, "sidewalk": 0.94, "building": 3.62, "pole": 0.5, "vegetation": 17.08, "terrain": 2.44, "sky": 32.51, "car": 3.69}}
+{"frame": 1532, "n": 12, "classes": {"road": 38.89, "sidewalk": 0.78, "building": 2.9, "pole": 0.52, "vegetation": 17.54, "terrain": 2.45, "sky": 32.37, "car": 3.62}}
+{"frame": 1533, "n": 12, "classes": {"road": 39.35, "sidewalk": 1.21, "building": 3.6, "vegetation": 17.22, "terrain": 2.33, "sky": 32.3, "car": 2.93}}
+{"frame": 1534, "n": 10, "classes": {"road": 39.59, "sidewalk": 0.96, "building": 3.92, "pole": 0.7, "vegetation": 17.07, "terrain": 2.26, "sky": 32.09, "car": 3.06}}
+{"frame": 1535, "n": 11, "classes": {"road": 39.73, "sidewalk": 1.0, "building": 3.77, "pole": 0.7, "vegetation": 17.38, "terrain": 2.26, "sky": 31.83, "car": 2.9}}
+{"frame": 1536, "n": 13, "classes": {"road": 39.73, "sidewalk": 0.76, "building": 3.05, "pole": 0.73, "vegetation": 18.02, "terrain": 2.31, "sky": 31.68, "car": 2.88}}
+{"frame": 1537, "n": 12, "classes": {"road": 39.6, "sidewalk": 0.93, "building": 2.5, "vegetation": 18.39, "terrain": 2.25, "sky": 31.62, "car": 3.24}}
+{"frame": 1538, "n": 11, "classes": {"road": 39.4, "sidewalk": 1.07, "building": 3.6, "pole": 0.62, "vegetation": 17.99, "terrain": 2.14, "sky": 31.58, "car": 3.08}}
+{"frame": 1539, "n": 12, "classes": {"road": 39.36, "sidewalk": 1.04, "building": 2.91, "vegetation": 18.93, "terrain": 2.32, "sky": 31.73, "car": 2.81}}
+{"frame": 1540, "n": 12, "classes": {"road": 39.42, "sidewalk": 1.25, "building": 3.34, "vegetation": 18.55, "terrain": 2.15, "sky": 31.72, "car": 2.51}}
+{"frame": 1541, "n": 12, "classes": {"road": 38.83, "sidewalk": 1.18, "building": 3.02, "vegetation": 18.72, "terrain": 2.14, "sky": 31.89, "car": 3.09}}
+{"frame": 1542, "n": 12, "classes": {"road": 38.54, "sidewalk": 1.17, "building": 2.57, "pole": 0.66, "vegetation": 18.96, "terrain": 2.17, "sky": 31.91, "car": 2.96}}
+{"frame": 1543, "n": 11, "classes": {"road": 38.03, "sidewalk": 1.24, "building": 2.99, "vegetation": 19.29, "terrain": 2.02, "sky": 31.89, "car": 3.45}}
+{"frame": 1544, "n": 10, "classes": {"road": 38.5, "sidewalk": 1.01, "building": 3.23, "vegetation": 19.29, "terrain": 2.0, "sky": 32.0, "car": 3.03}}
+{"frame": 1545, "n": 11, "classes": {"road": 37.97, "sidewalk": 1.23, "building": 3.2, "vegetation": 19.14, "terrain": 1.92, "sky": 32.0, "car": 3.59}}
+{"frame": 1546, "n": 13, "classes": {"road": 37.76, "sidewalk": 1.26, "building": 2.52, "vegetation": 19.72, "terrain": 1.88, "sky": 31.74, "car": 3.85}}
+{"frame": 1547, "n": 12, "classes": {"road": 38.06, "sidewalk": 1.39, "building": 1.84, "fence": 1.54, "vegetation": 19.57, "terrain": 1.96, "sky": 31.42, "car": 3.35}}
+{"frame": 1548, "n": 13, "classes": {"road": 38.28, "sidewalk": 1.07, "building": 2.85, "vegetation": 19.64, "terrain": 1.98, "sky": 31.54, "car": 3.53}}
+{"frame": 1549, "n": 12, "classes": {"road": 38.96, "sidewalk": 0.93, "building": 2.86, "pole": 0.5, "vegetation": 19.77, "terrain": 1.96, "sky": 31.31, "car": 3.15}}
+{"frame": 1550, "n": 12, "classes": {"road": 39.59, "sidewalk": 0.63, "building": 1.65, "fence": 0.68, "vegetation": 20.14, "terrain": 2.12, "sky": 31.33, "car": 3.03}}
+{"frame": 1551, "n": 13, "classes": {"road": 39.47, "building": 2.6, "fence": 0.64, "vegetation": 19.83, "terrain": 1.97, "sky": 31.22, "car": 3.04}}
+{"frame": 1552, "n": 12, "classes": {"road": 38.88, "sidewalk": 0.72, "building": 2.1, "vegetation": 19.78, "terrain": 2.21, "sky": 31.16, "car": 3.67}}
+{"frame": 1553, "n": 12, "classes": {"road": 39.6, "sidewalk": 0.72, "building": 2.46, "vegetation": 19.89, "terrain": 2.25, "sky": 30.98, "car": 2.81}}
+{"frame": 1554, "n": 12, "classes": {"road": 38.85, "building": 1.69, "fence": 0.94, "vegetation": 20.2, "terrain": 2.32, "sky": 30.91, "car": 3.76}}
+{"frame": 1555, "n": 12, "classes": {"road": 38.79, "sidewalk": 0.56, "building": 2.38, "vegetation": 20.36, "terrain": 2.36, "sky": 30.88, "car": 3.3}}
+{"frame": 1556, "n": 12, "classes": {"road": 39.1, "sidewalk": 0.54, "building": 1.48, "fence": 0.8, "pole": 0.63, "vegetation": 20.34, "terrain": 2.19, "sky": 30.61, "car": 3.41}}
+{"frame": 1557, "n": 12, "classes": {"road": 39.0, "sidewalk": 0.65, "building": 1.75, "wall": 0.88, "vegetation": 20.28, "terrain": 2.28, "sky": 30.55, "car": 3.47}}
+{"frame": 1558, "n": 12, "classes": {"road": 38.87, "building": 2.03, "wall": 0.65, "pole": 0.58, "vegetation": 19.89, "terrain": 2.05, "sky": 30.73, "car": 4.0}}
+{"frame": 1559, "n": 12, "classes": {"road": 39.04, "sidewalk": 0.57, "building": 1.57, "wall": 0.56, "vegetation": 20.54, "terrain": 2.16, "sky": 30.65, "car": 4.01}}
+{"frame": 1560, "n": 12, "classes": {"road": 39.8, "building": 2.4, "vegetation": 20.29, "terrain": 2.26, "sky": 30.8, "car": 3.13}}
+{"frame": 1561, "n": 12, "classes": {"road": 38.91, "sidewalk": 1.26, "building": 1.53, "wall": 0.66, "vegetation": 20.57, "terrain": 2.17, "sky": 30.91, "car": 2.91}}
+{"frame": 1562, "n": 12, "classes": {"road": 39.92, "sidewalk": 0.53, "building": 1.26, "vegetation": 20.39, "terrain": 2.28, "sky": 31.25, "car": 3.1}}
+{"frame": 1563, "n": 13, "classes": {"road": 39.86, "sidewalk": 0.72, "building": 1.64, "vegetation": 20.03, "terrain": 2.19, "sky": 31.41, "car": 2.3}}
+{"frame": 1564, "n": 11, "classes": {"road": 38.89, "sidewalk": 0.53, "building": 2.87, "traffic sign": 0.5, "vegetation": 20.29, "terrain": 2.21, "sky": 31.39, "car": 2.82}}
+{"frame": 1565, "n": 12, "classes": {"road": 38.88, "sidewalk": 0.55, "building": 2.46, "pole": 0.52, "traffic sign": 0.55, "vegetation": 20.6, "terrain": 2.21, "sky": 31.28, "car": 2.69}}
+{"frame": 1566, "n": 12, "classes": {"road": 38.08, "sidewalk": 0.66, "building": 1.77, "wall": 0.93, "traffic sign": 0.55, "vegetation": 20.29, "terrain": 2.29, "sky": 31.4, "car": 3.34}}
+{"frame": 1567, "n": 12, "classes": {"road": 38.2, "sidewalk": 0.66, "building": 1.88, "wall": 0.7, "fence": 0.79, "traffic sign": 0.57, "vegetation": 20.24, "terrain": 2.09, "sky": 31.13, "car": 3.26}}
+{"frame": 1568, "n": 13, "classes": {"road": 39.07, "building": 3.01, "fence": 0.53, "traffic sign": 0.54, "vegetation": 20.55, "terrain": 2.36, "sky": 30.69, "car": 2.35}}
+{"frame": 1569, "n": 12, "classes": {"road": 39.15, "building": 2.23, "fence": 0.78, "pole": 0.57, "traffic sign": 0.56, "vegetation": 20.45, "terrain": 2.23, "sky": 30.6, "car": 2.79}}
+{"frame": 1570, "n": 14, "classes": {"road": 39.7, "building": 1.73, "fence": 0.55, "pole": 0.52, "traffic sign": 0.53, "vegetation": 21.08, "terrain": 2.32, "sky": 30.27, "car": 2.95}}
+{"frame": 1571, "n": 13, "classes": {"road": 39.2, "building": 1.21, "wall": 1.23, "fence": 0.75, "vegetation": 20.84, "terrain": 2.36, "sky": 30.37, "car": 2.79}}
+{"frame": 1572, "n": 13, "classes": {"road": 39.6, "building": 1.77, "fence": 0.98, "pole": 0.57, "traffic sign": 0.55, "vegetation": 20.73, "terrain": 2.4, "sky": 29.88, "car": 2.9}}
+{"frame": 1573, "n": 13, "classes": {"road": 39.65, "building": 1.35, "fence": 1.89, "pole": 0.65, "traffic sign": 0.51, "vegetation": 20.47, "terrain": 2.41, "sky": 29.79, "car": 2.42}}
+{"frame": 1574, "n": 12, "classes": {"road": 39.94, "building": 2.37, "pole": 0.69, "traffic sign": 0.68, "vegetation": 20.54, "terrain": 2.34, "sky": 29.46, "car": 3.13}}
+{"frame": 1575, "n": 12, "classes": {"road": 39.95, "building": 1.88, "fence": 0.68, "pole": 0.51, "traffic sign": 0.6, "vegetation": 21.05, "terrain": 2.53, "sky": 29.53, "car": 2.79}}
+{"frame": 1576, "n": 12, "classes": {"road": 39.8, "building": 2.64, "pole": 0.75, "traffic sign": 0.65, "vegetation": 20.86, "terrain": 2.34, "sky": 29.36, "car": 2.95}}
+{"frame": 1577, "n": 12, "classes": {"road": 39.64, "sidewalk": 0.61, "building": 2.68, "pole": 0.57, "traffic sign": 0.58, "vegetation": 21.17, "terrain": 2.48, "sky": 29.08, "car": 2.72}}
+{"frame": 1578, "n": 13, "classes": {"road": 39.52, "building": 1.95, "wall": 0.65, "pole": 0.78, "traffic sign": 0.63, "vegetation": 20.95, "terrain": 2.5, "sky": 28.97, "car": 3.41}}
+{"frame": 1579, "n": 12, "classes": {"road": 39.43, "building": 3.11, "pole": 0.7, "traffic sign": 0.67, "vegetation": 20.95, "terrain": 2.41, "sky": 28.94, "car": 3.34}}
+{"frame": 1580, "n": 13, "classes": {"road": 39.37, "sidewalk": 0.77, "building": 3.22, "wall": 0.55, "pole": 0.69, "traffic sign": 0.69, "vegetation": 20.5, "terrain": 2.56, "sky": 28.69, "car": 2.73}}
+{"frame": 1581, "n": 13, "classes": {"road": 39.17, "sidewalk": 0.85, "building": 2.09, "wall": 1.43, "pole": 0.61, "traffic sign": 0.71, "vegetation": 20.79, "terrain": 2.55, "sky": 28.43, "car": 2.84}}
+{"frame": 1582, "n": 12, "classes": {"road": 38.43, "sidewalk": 1.53, "building": 3.25, "wall": 0.9, "traffic sign": 0.73, "vegetation": 20.72, "terrain": 2.59, "sky": 28.49, "car": 2.89}}
+{"frame": 1583, "n": 12, "classes": {"road": 38.14, "sidewalk": 2.38, "building": 3.32, "traffic sign": 0.8, "vegetation": 21.37, "terrain": 2.42, "sky": 28.29, "car": 2.81}}
+{"frame": 1584, "n": 13, "classes": {"road": 37.79, "sidewalk": 2.6, "building": 3.12, "wall": 0.53, "pole": 0.5, "traffic sign": 0.73, "vegetation": 21.13, "terrain": 2.27, "sky": 28.35, "car": 2.77}}
+{"frame": 1585, "n": 11, "classes": {"road": 39.77, "sidewalk": 1.12, "building": 2.22, "wall": 1.42, "traffic sign": 0.65, "vegetation": 21.27, "terrain": 2.3, "sky": 28.22, "car": 2.5}}
+{"frame": 1586, "n": 11, "classes": {"road": 39.33, "sidewalk": 1.28, "building": 3.47, "wall": 0.68, "pole": 0.58, "traffic sign": 0.63, "vegetation": 20.74, "terrain": 2.36, "sky": 28.05, "car": 2.8}}
+{"frame": 1587, "n": 12, "classes": {"road": 39.81, "sidewalk": 1.57, "building": 2.14, "wall": 0.89, "pole": 0.6, "traffic sign": 0.64, "vegetation": 20.82, "terrain": 2.3, "sky": 27.93, "car": 3.16}}
+{"frame": 1588, "n": 13, "classes": {"road": 39.22, "sidewalk": 1.33, "building": 3.18, "traffic sign": 0.79, "vegetation": 21.28, "terrain": 2.56, "sky": 27.64, "car": 2.89}}
+{"frame": 1589, "n": 12, "classes": {"road": 37.51, "sidewalk": 2.97, "building": 2.16, "wall": 0.9, "pole": 0.63, "traffic sign": 0.74, "vegetation": 21.67, "terrain": 2.37, "sky": 27.58, "car": 3.32}}
+{"frame": 1590, "n": 14, "classes": {"road": 39.92, "sidewalk": 1.12, "building": 1.94, "pole": 0.53, "traffic sign": 0.77, "vegetation": 22.0, "terrain": 2.37, "sky": 27.36, "car": 2.89, "truck": 0.51}}
+{"frame": 1591, "n": 14, "classes": {"road": 40.15, "sidewalk": 1.12, "building": 2.35, "pole": 0.57, "traffic sign": 0.98, "vegetation": 21.83, "terrain": 2.28, "sky": 26.98, "car": 2.77}}
+{"frame": 1592, "n": 13, "classes": {"road": 39.48, "sidewalk": 1.17, "building": 2.11, "pole": 0.64, "traffic sign": 1.0, "vegetation": 21.94, "terrain": 2.35, "sky": 27.21, "car": 3.07}}
+{"frame": 1593, "n": 14, "classes": {"road": 39.46, "sidewalk": 1.44, "building": 2.11, "wall": 0.56, "pole": 0.74, "traffic sign": 1.01, "vegetation": 21.96, "terrain": 2.43, "sky": 27.03, "car": 2.56, "truck": 0.57}}
+{"frame": 1594, "n": 12, "classes": {"road": 39.72, "sidewalk": 1.3, "building": 1.12, "wall": 0.75, "fence": 0.77, "pole": 0.71, "traffic sign": 1.11, "vegetation": 21.79, "terrain": 2.64, "sky": 27.09, "car": 2.76}}
+{"frame": 1595, "n": 12, "classes": {"road": 38.84, "sidewalk": 1.62, "building": 2.76, "pole": 0.62, "traffic sign": 0.87, "vegetation": 22.27, "terrain": 2.34, "sky": 27.06, "car": 2.75}}
+{"frame": 1596, "n": 14, "classes": {"road": 39.49, "sidewalk": 0.77, "building": 2.25, "pole": 0.68, "traffic sign": 1.01, "vegetation": 22.39, "terrain": 2.81, "sky": 26.83, "car": 2.54, "truck": 0.69}}
+{"frame": 1597, "n": 12, "classes": {"road": 37.55, "sidewalk": 2.27, "building": 2.9, "pole": 0.74, "traffic sign": 1.25, "vegetation": 22.21, "terrain": 2.45, "sky": 26.68, "car": 2.88, "truck": 0.84}}
+{"frame": 1598, "n": 13, "classes": {"road": 38.65, "sidewalk": 1.62, "building": 2.65, "pole": 0.91, "traffic sign": 1.12, "vegetation": 22.25, "terrain": 2.52, "sky": 26.75, "car": 2.34, "truck": 0.92}}
+{"frame": 1599, "n": 13, "classes": {"road": 38.26, "sidewalk": 2.48, "building": 2.94, "pole": 0.96, "traffic sign": 1.25, "vegetation": 22.1, "terrain": 2.32, "sky": 26.55, "car": 1.98, "truck": 0.95}}
+{"frame": 1600, "n": 14, "classes": {"road": 38.74, "sidewalk": 1.54, "building": 2.74, "pole": 0.79, "traffic sign": 1.44, "vegetation": 22.49, "terrain": 2.47, "sky": 26.3, "car": 2.26, "truck": 0.64}}
+{"frame": 1601, "n": 14, "classes": {"road": 38.39, "sidewalk": 1.9, "building": 2.36, "pole": 1.05, "traffic sign": 1.21, "vegetation": 22.41, "terrain": 2.4, "sky": 26.5, "car": 2.43, "truck": 0.76}}
+{"frame": 1602, "n": 11, "classes": {"road": 38.86, "sidewalk": 1.36, "building": 2.73, "pole": 1.1, "traffic sign": 1.35, "vegetation": 22.7, "terrain": 2.58, "sky": 26.14, "car": 2.48, "truck": 0.51}}
+{"frame": 1603, "n": 11, "classes": {"road": 38.95, "sidewalk": 1.09, "building": 3.53, "pole": 0.93, "traffic sign": 1.36, "vegetation": 22.73, "terrain": 2.61, "sky": 26.02, "car": 2.63}}
+{"frame": 1604, "n": 12, "classes": {"road": 39.06, "sidewalk": 0.99, "building": 3.18, "pole": 0.87, "traffic sign": 1.52, "vegetation": 23.04, "terrain": 2.63, "sky": 25.81, "car": 2.7}}
+{"frame": 1605, "n": 14, "classes": {"road": 39.09, "sidewalk": 1.59, "building": 2.93, "pole": 0.88, "traffic sign": 1.77, "vegetation": 22.77, "terrain": 2.64, "sky": 25.52, "car": 2.37}}
+{"frame": 1606, "n": 10, "classes": {"road": 38.67, "sidewalk": 1.88, "building": 3.04, "pole": 0.92, "traffic sign": 1.84, "vegetation": 23.68, "terrain": 2.45, "sky": 24.93, "car": 2.55}}
+{"frame": 1607, "n": 11, "classes": {"road": 39.19, "sidewalk": 1.85, "building": 2.07, "pole": 1.01, "traffic sign": 1.88, "vegetation": 24.64, "terrain": 2.47, "sky": 24.53, "car": 2.34}}
+{"frame": 1608, "n": 12, "classes": {"road": 39.3, "sidewalk": 1.78, "building": 2.51, "pole": 1.17, "traffic sign": 1.89, "vegetation": 24.18, "terrain": 2.49, "sky": 24.34, "car": 2.21}}
+{"frame": 1609, "n": 11, "classes": {"road": 39.64, "sidewalk": 1.45, "building": 2.59, "pole": 1.22, "traffic sign": 1.78, "vegetation": 24.33, "terrain": 2.5, "sky": 24.34, "car": 2.14}}
+{"frame": 1610, "n": 11, "classes": {"road": 39.41, "sidewalk": 1.77, "building": 1.43, "wall": 0.8, "pole": 1.12, "traffic sign": 2.03, "vegetation": 24.62, "terrain": 2.57, "sky": 24.02, "car": 2.11}}
+{"frame": 1611, "n": 12, "classes": {"road": 39.47, "sidewalk": 1.75, "building": 2.69, "pole": 0.92, "traffic sign": 1.95, "vegetation": 24.53, "terrain": 2.5, "sky": 23.9, "car": 2.01}}
+{"frame": 1612, "n": 10, "classes": {"road": 39.3, "sidewalk": 1.18, "building": 3.13, "pole": 0.8, "traffic sign": 1.96, "vegetation": 25.13, "terrain": 2.79, "sky": 23.43, "car": 2.24}}
+{"frame": 1613, "n": 12, "classes": {"road": 39.07, "sidewalk": 1.59, "building": 3.13, "pole": 0.7, "traffic sign": 2.19, "vegetation": 25.06, "terrain": 2.43, "sky": 23.49, "car": 2.23}}
+{"frame": 1614, "n": 10, "classes": {"road": 39.05, "sidewalk": 1.58, "building": 3.34, "pole": 0.52, "traffic sign": 2.15, "vegetation": 25.14, "terrain": 2.46, "sky": 23.37, "car": 2.23}}
+{"frame": 1615, "n": 11, "classes": {"road": 39.36, "sidewalk": 1.37, "building": 3.31, "traffic sign": 2.21, "vegetation": 25.43, "terrain": 2.53, "sky": 23.17, "car": 2.09}}
+{"frame": 1616, "n": 11, "classes": {"road": 38.63, "sidewalk": 1.46, "building": 3.47, "pole": 0.72, "traffic sign": 2.51, "vegetation": 25.56, "terrain": 2.71, "sky": 22.65, "car": 2.27}}
+{"frame": 1617, "n": 9, "classes": {"road": 38.15, "sidewalk": 2.09, "building": 3.09, "pole": 0.74, "traffic sign": 2.26, "vegetation": 26.33, "terrain": 2.36, "sky": 22.49, "car": 2.48}}
+{"frame": 1618, "n": 10, "classes": {"road": 38.75, "sidewalk": 1.4, "building": 4.03, "pole": 0.82, "traffic sign": 2.11, "vegetation": 25.67, "terrain": 2.63, "sky": 22.15, "car": 2.44}}
+{"frame": 1619, "n": 9, "classes": {"road": 38.74, "sidewalk": 1.45, "building": 3.64, "pole": 0.66, "traffic sign": 2.42, "vegetation": 26.28, "terrain": 2.61, "sky": 21.74, "car": 2.46}}
+{"frame": 1620, "n": 13, "classes": {"road": 37.93, "sidewalk": 1.96, "building": 1.5, "fence": 1.83, "pole": 0.92, "traffic sign": 2.28, "vegetation": 26.83, "terrain": 2.61, "sky": 21.44, "car": 2.45}}
+{"frame": 1621, "n": 14, "classes": {"road": 38.3, "sidewalk": 2.01, "building": 2.75, "pole": 0.86, "traffic sign": 2.56, "vegetation": 27.12, "terrain": 2.35, "sky": 21.07, "car": 2.32}}
+{"frame": 1622, "n": 12, "classes": {"road": 38.89, "sidewalk": 1.64, "building": 3.13, "pole": 0.8, "traffic sign": 2.36, "vegetation": 27.67, "terrain": 2.38, "sky": 20.77, "car": 2.01}}
+{"frame": 1623, "n": 13, "classes": {"road": 38.41, "sidewalk": 1.48, "building": 3.59, "pole": 0.98, "traffic sign": 2.56, "vegetation": 27.27, "terrain": 2.66, "sky": 20.56, "car": 2.38}}
+{"frame": 1624, "n": 12, "classes": {"road": 38.98, "sidewalk": 1.22, "building": 3.36, "pole": 1.07, "traffic sign": 2.65, "vegetation": 27.51, "terrain": 2.68, "sky": 20.3, "car": 2.14}}
+{"frame": 1625, "n": 11, "classes": {"road": 37.31, "sidewalk": 2.46, "building": 2.41, "wall": 1.18, "pole": 1.01, "traffic sign": 2.41, "vegetation": 27.25, "terrain": 2.85, "sky": 20.5, "car": 2.52}}
+{"frame": 1626, "n": 10, "classes": {"road": 37.54, "sidewalk": 2.41, "building": 3.64, "pole": 1.22, "traffic sign": 2.23, "vegetation": 27.87, "terrain": 2.82, "sky": 20.29, "car": 1.98}}
+{"frame": 1627, "n": 12, "classes": {"road": 37.73, "sidewalk": 2.2, "building": 3.01, "wall": 0.56, "pole": 1.38, "traffic sign": 2.92, "vegetation": 27.35, "terrain": 2.58, "sky": 19.87, "car": 2.32}}
+{"frame": 1628, "n": 14, "classes": {"road": 37.31, "sidewalk": 1.4, "building": 3.37, "pole": 1.33, "traffic sign": 3.01, "vegetation": 27.69, "terrain": 2.96, "sky": 19.97, "car": 2.84}}
+{"frame": 1629, "n": 14, "classes": {"road": 37.6, "sidewalk": 1.66, "building": 4.79, "pole": 1.17, "traffic sign": 3.08, "vegetation": 27.02, "terrain": 2.92, "sky": 19.53, "car": 2.11}}
+{"frame": 1630, "n": 12, "classes": {"road": 37.9, "sidewalk": 0.96, "building": 3.52, "pole": 1.57, "traffic sign": 3.09, "vegetation": 26.89, "terrain": 3.11, "sky": 20.86, "car": 2.07}}
+{"frame": 1631, "n": 10, "classes": {"road": 37.46, "sidewalk": 1.24, "building": 2.91, "pole": 1.5, "traffic sign": 3.62, "vegetation": 27.51, "terrain": 3.29, "sky": 20.62, "car": 1.85}}
+{"frame": 1632, "n": 14, "classes": {"road": 37.99, "sidewalk": 0.72, "building": 3.34, "pole": 1.51, "traffic sign": 3.51, "vegetation": 26.95, "terrain": 3.31, "sky": 20.59, "car": 1.9}}
+{"frame": 1633, "n": 13, "classes": {"road": 37.15, "sidewalk": 1.49, "building": 2.63, "pole": 1.6, "traffic sign": 4.08, "vegetation": 27.13, "terrain": 3.23, "sky": 20.52, "car": 1.96}}
+{"frame": 1634, "n": 12, "classes": {"road": 37.21, "sidewalk": 1.44, "building": 2.81, "pole": 1.88, "traffic sign": 3.93, "vegetation": 26.78, "terrain": 2.94, "sky": 20.71, "car": 2.05}}
+{"frame": 1635, "n": 12, "classes": {"road": 37.3, "sidewalk": 1.14, "building": 2.5, "pole": 2.26, "traffic sign": 3.3, "vegetation": 27.07, "terrain": 3.22, "sky": 20.81, "car": 2.19}}
+{"frame": 1636, "n": 12, "classes": {"road": 36.83, "sidewalk": 1.89, "building": 3.38, "pole": 1.91, "traffic sign": 3.17, "vegetation": 26.99, "terrain": 3.26, "sky": 20.33, "car": 2.05}}
+{"frame": 1637, "n": 12, "classes": {"road": 37.31, "sidewalk": 1.58, "building": 2.86, "pole": 1.87, "traffic sign": 3.4, "vegetation": 27.24, "terrain": 3.25, "sky": 20.07, "car": 2.17}}
+{"frame": 1638, "n": 12, "classes": {"road": 36.92, "sidewalk": 1.88, "building": 2.72, "pole": 1.89, "traffic sign": 3.54, "vegetation": 27.3, "terrain": 3.4, "sky": 19.85, "car": 2.32}}
+{"frame": 1639, "n": 11, "classes": {"road": 37.27, "sidewalk": 1.93, "building": 3.58, "pole": 2.67, "traffic sign": 3.13, "vegetation": 27.12, "terrain": 3.43, "sky": 18.68, "car": 2.08}}
+{"frame": 1640, "n": 12, "classes": {"road": 37.37, "sidewalk": 1.68, "building": 2.92, "pole": 2.16, "traffic sign": 2.89, "vegetation": 27.72, "terrain": 3.83, "sky": 19.29, "car": 2.12}}
+{"frame": 1641, "n": 10, "classes": {"road": 37.52, "sidewalk": 1.76, "building": 2.72, "pole": 2.07, "traffic sign": 3.17, "vegetation": 27.94, "terrain": 3.36, "sky": 19.06, "car": 2.33}}
+{"frame": 1642, "n": 11, "classes": {"road": 37.85, "sidewalk": 1.81, "building": 3.58, "pole": 2.68, "traffic sign": 1.99, "vegetation": 27.15, "terrain": 3.39, "sky": 19.34, "car": 2.09}}
+{"frame": 1643, "n": 12, "classes": {"road": 37.74, "sidewalk": 1.57, "building": 3.8, "pole": 2.33, "traffic sign": 2.17, "vegetation": 27.03, "terrain": 3.72, "sky": 19.25, "car": 2.3}}
+{"frame": 1644, "n": 13, "classes": {"road": 37.74, "sidewalk": 1.79, "building": 3.2, "pole": 2.47, "traffic sign": 2.18, "vegetation": 27.11, "terrain": 3.46, "sky": 19.77, "car": 2.2}}
+{"frame": 1645, "n": 12, "classes": {"road": 38.47, "sidewalk": 0.83, "building": 3.23, "pole": 2.55, "traffic sign": 1.72, "vegetation": 26.64, "terrain": 4.07, "sky": 20.38, "car": 2.06}}
+{"frame": 1646, "n": 11, "classes": {"road": 38.0, "sidewalk": 0.64, "building": 2.83, "pole": 1.75, "traffic sign": 1.16, "vegetation": 28.26, "terrain": 4.24, "sky": 20.58, "car": 2.46}}
+{"frame": 1647, "n": 10, "classes": {"road": 37.74, "sidewalk": 1.25, "building": 2.98, "pole": 2.17, "traffic sign": 1.24, "vegetation": 27.52, "terrain": 3.88, "sky": 20.76, "car": 2.35}}
+{"frame": 1648, "n": 11, "classes": {"road": 37.74, "sidewalk": 0.98, "building": 2.29, "pole": 2.39, "traffic sign": 0.82, "vegetation": 27.89, "terrain": 4.24, "sky": 21.28, "car": 2.38}}
+{"frame": 1649, "n": 9, "classes": {"road": 37.76, "sidewalk": 1.0, "building": 2.48, "pole": 2.21, "traffic sign": 0.7, "vegetation": 28.01, "terrain": 4.08, "sky": 21.46, "car": 2.3}}
+{"frame": 1650, "n": 12, "classes": {"road": 37.61, "sidewalk": 1.06, "building": 1.78, "pole": 2.54, "vegetation": 27.63, "terrain": 4.45, "sky": 21.86, "car": 2.71}}
+{"frame": 1651, "n": 10, "classes": {"road": 37.75, "sidewalk": 1.01, "building": 2.78, "pole": 2.26, "vegetation": 28.28, "terrain": 4.23, "sky": 21.66, "car": 1.94}}
+{"frame": 1652, "n": 11, "classes": {"road": 37.64, "sidewalk": 0.9, "building": 2.66, "pole": 2.21, "vegetation": 28.06, "terrain": 4.3, "sky": 21.93, "car": 2.23}}
+{"frame": 1653, "n": 12, "classes": {"road": 37.56, "sidewalk": 1.07, "building": 2.66, "pole": 1.7, "vegetation": 28.07, "terrain": 4.26, "sky": 22.04, "car": 2.16}}
+{"frame": 1654, "n": 10, "classes": {"road": 37.4, "sidewalk": 1.02, "building": 2.68, "pole": 0.76, "vegetation": 29.59, "terrain": 4.26, "sky": 22.01, "car": 2.23}}
+{"frame": 1655, "n": 11, "classes": {"road": 37.33, "building": 2.67, "pole": 0.69, "vegetation": 29.03, "terrain": 4.97, "sky": 22.84, "car": 2.26}}
+{"frame": 1656, "n": 10, "classes": {"road": 37.21, "sidewalk": 1.14, "building": 1.7, "vegetation": 29.74, "terrain": 4.31, "sky": 23.15, "car": 2.43}}
+{"frame": 1657, "n": 10, "classes": {"road": 36.98, "sidewalk": 1.16, "building": 0.8, "pole": 1.0, "vegetation": 30.05, "terrain": 4.13, "sky": 23.41, "car": 2.42}}
+{"frame": 1658, "n": 9, "classes": {"road": 37.71, "sidewalk": 1.21, "building": 1.36, "vegetation": 29.91, "terrain": 4.03, "sky": 23.6, "car": 2.1}}
+{"frame": 1659, "n": 9, "classes": {"road": 38.8, "sidewalk": 0.63, "building": 2.17, "vegetation": 29.19, "terrain": 3.44, "sky": 23.42, "car": 2.25}}
+{"frame": 1660, "n": 8, "classes": {"road": 38.87, "sidewalk": 0.69, "building": 1.82, "vegetation": 29.48, "terrain": 3.28, "sky": 23.56, "car": 2.23}}
+{"frame": 1661, "n": 9, "classes": {"road": 39.39, "building": 1.18, "vegetation": 29.8, "terrain": 3.35, "sky": 23.77, "car": 2.03}}
+{"frame": 1662, "n": 10, "classes": {"road": 39.69, "sidewalk": 0.89, "building": 1.69, "vegetation": 28.99, "terrain": 3.01, "sky": 23.5, "car": 2.09}}
+{"frame": 1663, "n": 9, "classes": {"road": 39.33, "sidewalk": 1.39, "building": 2.99, "vegetation": 27.84, "terrain": 2.96, "sky": 23.42, "car": 2.03}}
+{"frame": 1664, "n": 10, "classes": {"road": 38.55, "sidewalk": 1.78, "building": 2.97, "vegetation": 27.71, "terrain": 3.4, "sky": 23.25, "car": 2.17}}
+{"frame": 1665, "n": 9, "classes": {"road": 39.35, "sidewalk": 1.1, "building": 3.04, "vegetation": 27.7, "terrain": 3.37, "sky": 23.18, "car": 2.17}}
+{"frame": 1666, "n": 10, "classes": {"road": 39.05, "sidewalk": 0.81, "building": 3.28, "vegetation": 27.4, "terrain": 3.81, "sky": 23.18, "car": 2.35}}
+{"frame": 1667, "n": 11, "classes": {"road": 38.77, "sidewalk": 0.84, "building": 2.46, "vegetation": 28.44, "terrain": 3.98, "sky": 23.0, "car": 2.35}}
+{"frame": 1668, "n": 10, "classes": {"road": 39.57, "building": 4.12, "vegetation": 26.81, "terrain": 3.76, "sky": 23.06, "car": 2.17}}
+{"frame": 1669, "n": 12, "classes": {"road": 39.18, "sidewalk": 0.94, "building": 3.66, "vegetation": 27.24, "terrain": 3.44, "sky": 23.13, "car": 2.24}}
+{"frame": 1670, "n": 11, "classes": {"road": 38.88, "sidewalk": 0.6, "building": 3.24, "vegetation": 27.76, "terrain": 3.88, "sky": 23.27, "car": 2.15}}
+{"frame": 1671, "n": 11, "classes": {"road": 38.31, "sidewalk": 0.89, "building": 2.73, "vegetation": 28.14, "terrain": 4.34, "sky": 23.34, "car": 1.94}}
+{"frame": 1672, "n": 11, "classes": {"road": 38.31, "sidewalk": 0.56, "building": 2.03, "vegetation": 28.79, "terrain": 3.95, "sky": 23.51, "car": 2.25}}
+{"frame": 1673, "n": 12, "classes": {"road": 37.34, "sidewalk": 1.31, "building": 2.0, "vegetation": 28.15, "terrain": 4.44, "sky": 23.92, "car": 2.2}}
+{"frame": 1674, "n": 10, "classes": {"road": 37.85, "sidewalk": 1.08, "building": 2.96, "pole": 0.57, "vegetation": 27.11, "terrain": 3.54, "sky": 24.04, "car": 2.77}}
+{"frame": 1675, "n": 11, "classes": {"road": 36.96, "sidewalk": 1.49, "building": 2.27, "vegetation": 27.87, "terrain": 3.79, "sky": 24.34, "car": 2.75}}
+{"frame": 1676, "n": 12, "classes": {"road": 36.89, "sidewalk": 1.51, "building": 1.78, "vegetation": 28.59, "terrain": 3.84, "sky": 24.17, "car": 2.72}}
+{"frame": 1677, "n": 10, "classes": {"road": 37.23, "sidewalk": 1.61, "building": 1.66, "vegetation": 28.27, "terrain": 3.4, "sky": 24.35, "car": 3.03}}
+{"frame": 1678, "n": 11, "classes": {"road": 36.89, "sidewalk": 1.85, "building": 1.78, "vegetation": 28.55, "terrain": 3.2, "sky": 24.17, "car": 3.0}}
+{"frame": 1679, "n": 10, "classes": {"road": 37.57, "sidewalk": 1.33, "building": 2.01, "vegetation": 28.27, "terrain": 3.29, "sky": 24.18, "car": 2.82}}
+{"frame": 1680, "n": 10, "classes": {"road": 37.49, "sidewalk": 2.35, "building": 2.68, "vegetation": 27.87, "terrain": 2.81, "sky": 24.02, "car": 2.45}}
+{"frame": 1681, "n": 10, "classes": {"road": 38.56, "sidewalk": 0.79, "building": 2.52, "vegetation": 27.43, "terrain": 3.24, "sky": 24.45, "car": 2.5}}
+{"frame": 1682, "n": 9, "classes": {"road": 38.49, "sidewalk": 0.85, "building": 2.08, "vegetation": 28.27, "terrain": 3.23, "sky": 24.4, "car": 2.26}}
+{"frame": 1683, "n": 9, "classes": {"road": 38.52, "sidewalk": 0.6, "building": 2.37, "vegetation": 27.93, "terrain": 3.52, "sky": 24.23, "car": 2.64}}
+{"frame": 1684, "n": 9, "classes": {"road": 38.58, "sidewalk": 0.64, "building": 2.64, "vegetation": 28.01, "terrain": 3.36, "sky": 24.07, "car": 2.63}}
+{"frame": 1685, "n": 10, "classes": {"road": 38.14, "sidewalk": 1.05, "building": 2.54, "vegetation": 28.18, "terrain": 3.45, "sky": 23.91, "car": 2.51}}
+{"frame": 1686, "n": 11, "classes": {"road": 37.9, "sidewalk": 1.42, "building": 2.6, "vegetation": 28.23, "terrain": 3.49, "sky": 23.74, "car": 2.19}}
+{"frame": 1687, "n": 11, "classes": {"road": 38.28, "sidewalk": 0.95, "building": 2.3, "vegetation": 28.53, "terrain": 3.76, "sky": 23.93, "car": 1.96}}
+{"frame": 1688, "n": 9, "classes": {"road": 37.99, "sidewalk": 1.07, "building": 2.65, "vegetation": 28.42, "terrain": 3.8, "sky": 24.01, "car": 1.89}}
+{"frame": 1689, "n": 10, "classes": {"road": 38.3, "sidewalk": 0.57, "building": 2.48, "vegetation": 28.48, "terrain": 3.86, "sky": 24.14, "car": 1.95}}
+{"frame": 1690, "n": 11, "classes": {"road": 37.95, "sidewalk": 0.74, "building": 2.05, "vegetation": 28.68, "terrain": 3.74, "sky": 24.39, "car": 2.22}}
+{"frame": 1691, "n": 11, "classes": {"road": 38.11, "sidewalk": 1.41, "building": 2.68, "vegetation": 27.84, "terrain": 3.13, "sky": 24.54, "car": 2.07}}
+{"frame": 1692, "n": 11, "classes": {"road": 37.62, "sidewalk": 1.92, "building": 2.91, "vegetation": 27.67, "terrain": 2.9, "sky": 24.59, "car": 2.25}}
+{"frame": 1693, "n": 11, "classes": {"road": 39.02, "sidewalk": 0.94, "building": 1.97, "fence": 0.78, "vegetation": 27.63, "terrain": 2.79, "sky": 24.67, "car": 1.89}}
+{"frame": 1694, "n": 11, "classes": {"road": 39.32, "sidewalk": 0.66, "building": 2.78, "vegetation": 27.44, "terrain": 2.94, "sky": 24.64, "car": 1.87}}
+{"frame": 1695, "n": 10, "classes": {"road": 38.8, "sidewalk": 1.08, "building": 2.63, "vegetation": 27.23, "terrain": 3.2, "sky": 24.93, "car": 1.91}}
+{"frame": 1696, "n": 11, "classes": {"road": 38.09, "sidewalk": 1.48, "building": 2.67, "vegetation": 27.14, "terrain": 3.61, "sky": 24.8, "car": 1.89}}
+{"frame": 1697, "n": 11, "classes": {"road": 38.81, "sidewalk": 0.87, "building": 3.0, "vegetation": 27.14, "terrain": 3.46, "sky": 24.79, "car": 1.8}}
+{"frame": 1698, "n": 12, "classes": {"road": 39.12, "sidewalk": 0.62, "building": 3.6, "vegetation": 26.46, "terrain": 3.56, "sky": 24.74, "car": 1.68}}
+{"frame": 1699, "n": 11, "classes": {"road": 39.06, "sidewalk": 0.7, "building": 3.42, "vegetation": 26.51, "terrain": 3.56, "sky": 24.62, "car": 1.7}}
+{"frame": 1700, "n": 11, "classes": {"road": 38.63, "sidewalk": 0.79, "building": 3.53, "vegetation": 26.28, "terrain": 3.81, "sky": 24.92, "car": 1.7}}
+{"frame": 1701, "n": 11, "classes": {"road": 39.18, "building": 3.22, "vegetation": 26.23, "terrain": 3.4, "sky": 25.17, "car": 1.79}}
+{"frame": 1702, "n": 10, "classes": {"road": 39.17, "sidewalk": 0.64, "building": 3.6, "vegetation": 25.98, "terrain": 3.1, "sky": 25.39, "car": 1.79}}
+{"frame": 1703, "n": 10, "classes": {"road": 39.48, "building": 3.31, "vegetation": 25.74, "terrain": 3.1, "sky": 25.7, "car": 1.74}}
+{"frame": 1704, "n": 10, "classes": {"road": 38.83, "sidewalk": 0.73, "building": 3.2, "vegetation": 26.06, "terrain": 3.09, "sky": 25.52, "car": 2.15}}
+{"frame": 1705, "n": 11, "classes": {"road": 38.8, "sidewalk": 1.05, "building": 3.12, "vegetation": 25.97, "terrain": 3.07, "sky": 25.63, "car": 1.8}}
+{"frame": 1706, "n": 9, "classes": {"road": 39.02, "sidewalk": 1.03, "building": 3.24, "vegetation": 26.34, "terrain": 2.92, "sky": 25.45, "car": 1.78}}
+{"frame": 1707, "n": 10, "classes": {"road": 37.78, "sidewalk": 2.36, "building": 3.46, "vegetation": 25.87, "terrain": 2.91, "sky": 25.44, "car": 1.93}}
+{"frame": 1708, "n": 12, "classes": {"road": 38.56, "sidewalk": 1.36, "building": 3.08, "vegetation": 26.16, "terrain": 3.16, "sky": 25.61, "car": 1.8}}
+{"frame": 1709, "n": 12, "classes": {"road": 38.36, "sidewalk": 1.93, "building": 3.16, "vegetation": 25.93, "terrain": 2.8, "sky": 25.52, "car": 1.97}}
+{"frame": 1710, "n": 10, "classes": {"road": 37.37, "sidewalk": 1.23, "building": 3.47, "fence": 0.51, "vegetation": 25.76, "terrain": 3.71, "sky": 25.33, "car": 2.28}}
+{"frame": 1711, "n": 11, "classes": {"road": 38.16, "sidewalk": 1.28, "building": 3.05, "vegetation": 25.8, "terrain": 4.01, "sky": 25.21, "car": 2.17}}
+{"frame": 1712, "n": 10, "classes": {"road": 37.8, "sidewalk": 1.13, "building": 2.92, "vegetation": 26.04, "terrain": 3.77, "sky": 25.11, "car": 2.38}}
+{"frame": 1713, "n": 12, "classes": {"road": 38.03, "sidewalk": 1.38, "building": 2.15, "fence": 0.53, "pole": 0.53, "vegetation": 26.08, "terrain": 3.87, "sky": 24.93, "car": 2.16}}
+{"frame": 1714, "n": 11, "classes": {"road": 38.45, "sidewalk": 1.29, "building": 1.57, "fence": 1.36, "vegetation": 26.3, "terrain": 3.55, "sky": 24.98, "car": 2.13}}
+{"frame": 1715, "n": 10, "classes": {"road": 39.09, "sidewalk": 0.83, "building": 1.73, "fence": 1.47, "vegetation": 25.94, "terrain": 3.12, "sky": 24.92, "car": 2.5}}
+{"frame": 1716, "n": 9, "classes": {"road": 39.06, "sidewalk": 0.71, "building": 3.83, "vegetation": 25.46, "terrain": 3.16, "sky": 24.99, "car": 2.53}}
+{"frame": 1717, "n": 11, "classes": {"road": 38.39, "sidewalk": 0.83, "building": 3.22, "vegetation": 26.48, "terrain": 3.05, "sky": 24.77, "car": 2.9}}
+{"frame": 1718, "n": 10, "classes": {"road": 38.27, "sidewalk": 1.66, "building": 2.98, "vegetation": 26.33, "terrain": 3.27, "sky": 24.74, "car": 2.15}}
+{"frame": 1719, "n": 10, "classes": {"road": 38.07, "sidewalk": 1.62, "building": 3.38, "vegetation": 26.66, "terrain": 3.24, "sky": 24.68, "car": 2.04}}
+{"frame": 1720, "n": 10, "classes": {"road": 37.99, "sidewalk": 0.79, "building": 3.25, "vegetation": 27.23, "terrain": 3.75, "sky": 24.99, "car": 1.85}}
+{"frame": 1721, "n": 10, "classes": {"road": 37.9, "sidewalk": 0.88, "building": 3.0, "vegetation": 27.26, "terrain": 3.6, "sky": 25.03, "car": 2.07}}
+{"frame": 1722, "n": 10, "classes": {"road": 37.78, "sidewalk": 1.08, "building": 2.53, "vegetation": 27.32, "terrain": 3.43, "sky": 25.12, "car": 2.41}}
+{"frame": 1723, "n": 12, "classes": {"road": 37.62, "sidewalk": 1.76, "building": 2.42, "vegetation": 27.49, "terrain": 3.02, "sky": 25.25, "car": 1.96}}
+{"frame": 1724, "n": 9, "classes": {"road": 38.1, "sidewalk": 0.77, "building": 3.1, "vegetation": 26.58, "terrain": 3.4, "sky": 25.51, "car": 2.26}}
+{"frame": 1725, "n": 13, "classes": {"road": 38.28, "sidewalk": 0.98, "building": 2.79, "vegetation": 26.14, "terrain": 3.28, "sky": 25.88, "car": 2.17}}
+{"frame": 1726, "n": 10, "classes": {"road": 38.18, "sidewalk": 1.12, "building": 3.33, "vegetation": 25.41, "terrain": 3.37, "sky": 26.06, "car": 2.3}}
+{"frame": 1727, "n": 11, "classes": {"road": 37.78, "sidewalk": 1.13, "building": 2.79, "vegetation": 26.43, "terrain": 3.26, "sky": 25.72, "car": 2.55}}
+{"frame": 1728, "n": 9, "classes": {"road": 38.35, "sidewalk": 0.86, "building": 3.06, "vegetation": 25.7, "terrain": 3.13, "sky": 25.98, "car": 2.69}}
+{"frame": 1729, "n": 9, "classes": {"road": 38.32, "sidewalk": 1.52, "building": 3.3, "vegetation": 24.73, "terrain": 3.21, "sky": 26.22, "car": 2.34}}
+{"frame": 1730, "n": 10, "classes": {"road": 38.91, "sidewalk": 1.41, "building": 3.13, "vegetation": 24.86, "terrain": 2.7, "sky": 26.41, "car": 2.26}}
+{"frame": 1731, "n": 13, "classes": {"road": 39.57, "sidewalk": 0.81, "building": 2.97, "vegetation": 24.46, "terrain": 2.91, "sky": 26.47, "car": 2.28}}
+{"frame": 1732, "n": 12, "classes": {"road": 38.69, "sidewalk": 1.69, "building": 3.21, "vegetation": 24.22, "terrain": 2.82, "sky": 26.73, "car": 2.21}}
+{"frame": 1733, "n": 10, "classes": {"road": 38.17, "sidewalk": 1.47, "building": 3.28, "vegetation": 24.04, "terrain": 3.17, "sky": 26.67, "car": 2.8}}
+{"frame": 1734, "n": 11, "classes": {"road": 38.69, "sidewalk": 1.21, "building": 2.76, "vegetation": 24.0, "terrain": 3.28, "sky": 27.04, "car": 2.64}}
+{"frame": 1735, "n": 10, "classes": {"road": 38.4, "sidewalk": 1.11, "building": 3.21, "vegetation": 23.23, "terrain": 3.49, "sky": 27.76, "car": 2.47}}
+{"frame": 1736, "n": 11, "classes": {"road": 38.44, "sidewalk": 0.68, "building": 3.02, "vegetation": 23.02, "terrain": 3.77, "sky": 28.12, "car": 2.59}}
+{"frame": 1737, "n": 10, "classes": {"road": 38.02, "sidewalk": 1.08, "building": 4.78, "vegetation": 21.27, "terrain": 3.56, "sky": 28.47, "car": 2.46}}
+{"frame": 1738, "n": 11, "classes": {"road": 38.12, "sidewalk": 1.0, "building": 3.31, "vegetation": 22.66, "terrain": 3.68, "sky": 28.6, "car": 2.27}}
+{"frame": 1739, "n": 12, "classes": {"road": 38.38, "sidewalk": 0.92, "building": 3.28, "vegetation": 22.15, "terrain": 3.64, "sky": 28.9, "car": 2.31}}
+{"frame": 1740, "n": 10, "classes": {"road": 38.34, "sidewalk": 1.03, "building": 3.29, "vegetation": 21.91, "terrain": 3.77, "sky": 29.02, "car": 2.23}}
+{"frame": 1741, "n": 10, "classes": {"road": 38.03, "sidewalk": 1.11, "building": 3.11, "vegetation": 21.8, "terrain": 3.86, "sky": 29.03, "car": 2.58}}
+{"frame": 1742, "n": 12, "classes": {"road": 37.93, "sidewalk": 0.94, "building": 3.03, "vegetation": 22.21, "terrain": 3.91, "sky": 28.83, "car": 2.54}}
+{"frame": 1743, "n": 12, "classes": {"road": 37.66, "sidewalk": 0.86, "building": 3.23, "vegetation": 21.84, "terrain": 4.18, "sky": 28.8, "car": 2.87}}
+{"frame": 1744, "n": 11, "classes": {"road": 38.04, "sidewalk": 0.59, "building": 3.02, "vegetation": 22.07, "terrain": 4.14, "sky": 28.78, "car": 2.87}}
+{"frame": 1745, "n": 12, "classes": {"road": 38.44, "sidewalk": 0.68, "building": 2.91, "vegetation": 21.91, "terrain": 3.95, "sky": 28.7, "car": 2.72}}
+{"frame": 1746, "n": 10, "classes": {"road": 38.74, "sidewalk": 0.56, "building": 2.92, "vegetation": 22.02, "terrain": 4.05, "sky": 28.55, "car": 2.69}}
+{"frame": 1747, "n": 12, "classes": {"road": 38.86, "sidewalk": 0.73, "building": 3.3, "vegetation": 21.08, "terrain": 4.17, "sky": 28.68, "car": 2.71}}
+{"frame": 1748, "n": 11, "classes": {"road": 38.36, "sidewalk": 0.96, "building": 3.28, "vegetation": 21.16, "terrain": 4.32, "sky": 28.69, "car": 2.76}}
+{"frame": 1749, "n": 13, "classes": {"road": 38.54, "sidewalk": 1.0, "building": 2.96, "vegetation": 21.34, "terrain": 4.15, "sky": 28.72, "car": 2.51}}
+{"frame": 1750, "n": 11, "classes": {"road": 38.47, "sidewalk": 0.9, "building": 3.3, "vegetation": 21.57, "terrain": 4.38, "sky": 28.61, "car": 2.62}}
+{"frame": 1751, "n": 12, "classes": {"road": 37.98, "sidewalk": 0.83, "building": 2.85, "vegetation": 21.88, "terrain": 4.29, "sky": 28.72, "car": 3.18}}
+{"frame": 1752, "n": 12, "classes": {"road": 38.37, "sidewalk": 0.93, "building": 2.95, "vegetation": 21.89, "terrain": 4.1, "sky": 28.54, "car": 2.82}}
+{"frame": 1753, "n": 11, "classes": {"road": 37.37, "sidewalk": 1.1, "building": 2.88, "vegetation": 22.35, "terrain": 4.04, "sky": 28.51, "car": 3.5}}
+{"frame": 1754, "n": 12, "classes": {"road": 38.15, "sidewalk": 1.03, "building": 2.58, "vegetation": 22.71, "terrain": 3.9, "sky": 28.42, "car": 2.9}}
+{"frame": 1755, "n": 11, "classes": {"road": 37.36, "sidewalk": 1.54, "building": 2.76, "vegetation": 22.46, "terrain": 3.59, "sky": 28.58, "car": 3.49}}
+{"frame": 1756, "n": 11, "classes": {"road": 37.86, "sidewalk": 1.82, "building": 2.64, "vegetation": 22.89, "terrain": 3.34, "sky": 28.63, "car": 2.64}}
+{"frame": 1757, "n": 10, "classes": {"road": 37.07, "sidewalk": 0.87, "building": 2.82, "vegetation": 23.05, "terrain": 4.06, "sky": 28.52, "car": 3.44}}
+{"frame": 1758, "n": 13, "classes": {"road": 37.25, "sidewalk": 1.39, "building": 2.71, "vegetation": 23.14, "terrain": 3.54, "sky": 28.35, "car": 3.39}}
+{"frame": 1759, "n": 12, "classes": {"road": 37.25, "sidewalk": 1.49, "building": 2.94, "vegetation": 23.63, "terrain": 3.96, "sky": 28.24, "car": 2.42}}
+{"frame": 1760, "n": 12, "classes": {"road": 36.77, "sidewalk": 1.25, "building": 2.94, "vegetation": 23.6, "terrain": 4.21, "sky": 28.2, "car": 2.88}}
+{"frame": 1761, "n": 10, "classes": {"road": 36.75, "sidewalk": 1.28, "building": 2.58, "vegetation": 24.19, "terrain": 4.08, "sky": 27.88, "car": 3.17}}
+{"frame": 1762, "n": 11, "classes": {"road": 37.38, "sidewalk": 1.73, "building": 2.1, "vegetation": 24.35, "terrain": 3.69, "sky": 27.64, "car": 2.76}}
+{"frame": 1763, "n": 10, "classes": {"road": 37.04, "sidewalk": 1.71, "building": 2.39, "vegetation": 24.23, "terrain": 3.66, "sky": 27.51, "car": 3.33}}
+{"frame": 1764, "n": 12, "classes": {"road": 37.73, "sidewalk": 1.77, "building": 2.41, "vegetation": 24.52, "terrain": 3.47, "sky": 27.34, "car": 2.46}}
+{"frame": 1765, "n": 9, "classes": {"road": 37.28, "sidewalk": 1.82, "building": 2.75, "vegetation": 24.29, "terrain": 3.47, "sky": 27.29, "car": 2.96}}
+{"frame": 1766, "n": 11, "classes": {"road": 38.0, "sidewalk": 1.53, "building": 2.27, "vegetation": 24.14, "terrain": 3.67, "sky": 27.05, "car": 2.89}}
+{"frame": 1767, "n": 11, "classes": {"road": 37.65, "sidewalk": 1.59, "building": 2.1, "vegetation": 24.25, "terrain": 3.72, "sky": 27.09, "car": 3.17}}
+{"frame": 1768, "n": 12, "classes": {"road": 37.57, "sidewalk": 1.23, "building": 2.32, "vegetation": 24.13, "terrain": 4.05, "sky": 27.29, "car": 3.13}}
+{"frame": 1769, "n": 9, "classes": {"road": 37.68, "sidewalk": 1.14, "building": 2.35, "vegetation": 24.22, "terrain": 4.02, "sky": 27.3, "car": 3.14}}
+{"frame": 1770, "n": 11, "classes": {"road": 38.06, "sidewalk": 0.82, "building": 2.25, "vegetation": 24.15, "terrain": 3.93, "sky": 27.35, "car": 3.1}}
+{"frame": 1771, "n": 11, "classes": {"road": 37.58, "sidewalk": 1.08, "building": 2.06, "vegetation": 24.38, "terrain": 3.87, "sky": 27.51, "car": 3.19}}
+{"frame": 1772, "n": 10, "classes": {"road": 37.84, "sidewalk": 0.88, "building": 2.07, "vegetation": 24.28, "terrain": 3.68, "sky": 27.55, "car": 3.42}}
+{"frame": 1773, "n": 10, "classes": {"road": 38.27, "sidewalk": 1.38, "building": 1.95, "vegetation": 23.7, "terrain": 3.55, "sky": 28.01, "car": 2.82}}
+{"frame": 1774, "n": 10, "classes": {"road": 37.8, "sidewalk": 1.16, "building": 1.93, "vegetation": 23.79, "terrain": 3.67, "sky": 28.16, "car": 3.14}}
+{"frame": 1775, "n": 12, "classes": {"road": 37.81, "sidewalk": 1.43, "building": 1.43, "vegetation": 23.96, "terrain": 3.39, "sky": 28.23, "car": 3.35}}
+{"frame": 1776, "n": 13, "classes": {"road": 37.59, "sidewalk": 1.42, "building": 1.75, "vegetation": 23.98, "terrain": 3.13, "sky": 28.32, "car": 3.45}}
+{"frame": 1777, "n": 12, "classes": {"road": 37.54, "sidewalk": 1.1, "building": 1.65, "vegetation": 23.74, "terrain": 3.59, "sky": 28.35, "car": 3.55}}
+{"frame": 1778, "n": 10, "classes": {"road": 37.77, "sidewalk": 1.26, "building": 1.85, "vegetation": 22.89, "terrain": 3.28, "sky": 28.7, "car": 3.79}}
+{"frame": 1779, "n": 11, "classes": {"road": 37.45, "sidewalk": 1.54, "building": 1.78, "vegetation": 22.8, "terrain": 3.5, "sky": 28.73, "car": 3.69}}
+{"frame": 1780, "n": 11, "classes": {"road": 38.58, "sidewalk": 1.27, "building": 1.89, "vegetation": 22.67, "terrain": 3.4, "sky": 28.52, "car": 3.0}}
+{"frame": 1781, "n": 12, "classes": {"road": 37.98, "sidewalk": 1.3, "building": 1.82, "vegetation": 22.04, "terrain": 3.67, "sky": 29.05, "car": 3.62}}
+{"frame": 1782, "n": 13, "classes": {"road": 39.03, "sidewalk": 1.29, "building": 1.77, "vegetation": 21.5, "terrain": 3.17, "sky": 29.49, "car": 3.46}}
+{"frame": 1783, "n": 12, "classes": {"road": 38.95, "sidewalk": 0.81, "building": 2.48, "vegetation": 21.23, "terrain": 3.45, "sky": 29.27, "car": 3.35}}
+{"frame": 1784, "n": 11, "classes": {"road": 38.69, "sidewalk": 1.05, "building": 2.08, "vegetation": 21.49, "terrain": 3.67, "sky": 29.47, "car": 3.32}}
+{"frame": 1785, "n": 10, "classes": {"road": 39.04, "sidewalk": 1.36, "building": 1.85, "vegetation": 21.44, "terrain": 3.15, "sky": 29.37, "car": 3.51}}
+{"frame": 1786, "n": 10, "classes": {"road": 38.67, "sidewalk": 1.34, "building": 1.82, "vegetation": 21.2, "terrain": 3.61, "sky": 29.55, "car": 3.64}}
+{"frame": 1787, "n": 13, "classes": {"road": 39.8, "sidewalk": 1.04, "building": 1.93, "vegetation": 21.12, "terrain": 3.0, "sky": 29.4, "car": 3.44}}
+{"frame": 1788, "n": 13, "classes": {"road": 39.34, "sidewalk": 1.44, "building": 1.92, "vegetation": 20.85, "terrain": 3.01, "sky": 29.77, "car": 3.35}}
+{"frame": 1789, "n": 14, "classes": {"road": 38.78, "sidewalk": 1.38, "building": 1.67, "vegetation": 21.0, "terrain": 2.96, "sky": 29.83, "car": 3.96}}
+{"frame": 1790, "n": 12, "classes": {"road": 39.07, "sidewalk": 1.29, "building": 1.93, "vegetation": 20.87, "terrain": 2.67, "sky": 30.01, "car": 3.97}}
+{"frame": 1791, "n": 11, "classes": {"road": 38.71, "sidewalk": 1.37, "building": 1.67, "vegetation": 20.84, "terrain": 2.59, "sky": 30.3, "car": 4.2}}
+{"frame": 1792, "n": 12, "classes": {"road": 38.59, "sidewalk": 1.33, "building": 1.6, "vegetation": 20.59, "terrain": 2.71, "sky": 30.42, "car": 4.26}}
+{"frame": 1793, "n": 11, "classes": {"road": 38.36, "sidewalk": 1.54, "building": 1.8, "vegetation": 20.74, "terrain": 2.5, "sky": 30.18, "car": 4.54}}
+{"frame": 1794, "n": 11, "classes": {"road": 38.47, "sidewalk": 1.44, "building": 2.04, "vegetation": 20.98, "terrain": 2.34, "sky": 30.19, "car": 4.08}}
+{"frame": 1795, "n": 11, "classes": {"road": 39.0, "sidewalk": 1.39, "building": 2.09, "vegetation": 20.91, "terrain": 2.27, "sky": 30.45, "car": 3.46}}
+{"frame": 1796, "n": 12, "classes": {"road": 38.82, "sidewalk": 1.25, "building": 2.44, "vegetation": 19.97, "terrain": 2.4, "sky": 30.74, "car": 3.95}}
+{"frame": 1797, "n": 11, "classes": {"road": 39.43, "sidewalk": 0.96, "building": 2.7, "vegetation": 19.83, "terrain": 2.5, "sky": 30.79, "car": 3.45}}
+{"frame": 1798, "n": 11, "classes": {"road": 39.11, "sidewalk": 1.39, "building": 2.37, "vegetation": 20.18, "terrain": 2.35, "sky": 30.65, "car": 3.37}}
+{"frame": 1799, "n": 11, "classes": {"road": 38.85, "sidewalk": 1.38, "building": 2.21, "vegetation": 19.98, "terrain": 2.41, "sky": 30.63, "car": 4.11}}
