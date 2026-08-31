@@ -73,12 +73,21 @@ function useStartupGate() {
     const startedAt = Date.now();
     const poll = async () => {
       try {
-        const next = await api.startup();
+        const next = await api.gatewayHealth();
         if (stopped) return;
-        setStatus(next);
-        if (!next.ready && next.state !== "error") {
-          timer = window.setTimeout(() => { void poll(); }, Math.max(1000, next.retry_after_seconds * 1000));
-        }
+        setStatus({
+          ...INITIAL_STARTUP,
+          deployment_profile: "edge_local",
+          deferred: false,
+          ready: next.status === "ok",
+          state: next.status === "ok" ? "ready" : "starting",
+          stage: next.status === "ok" ? "ready" : "container",
+          message: next.status === "ok" ? "Gateway RoadWatch đã sẵn sàng. Chọn tài khoản để kết nối Driver phù hợp." : "Gateway RoadWatch đang khởi tạo.",
+          started_at: startedAt / 1000,
+          ready_at: next.status === "ok" ? Date.now() / 1000 : null,
+          elapsed_seconds: Math.round((Date.now() - startedAt) / 100) / 10,
+        });
+        if (next.status !== "ok") timer = window.setTimeout(() => { void poll(); }, 2000);
       } catch {
         if (stopped) return;
         setStatus((current) => ({

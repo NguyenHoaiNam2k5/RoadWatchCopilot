@@ -19,6 +19,13 @@ export type StartupStatus = {
   error?: string | null;
 };
 
+export type GatewayHealth = {
+  status: string;
+  service: string;
+  configured_drivers: DriverId[];
+  max_upload_mb: number;
+};
+
 export type MediaItem = {
   name: string;
   source?: string;
@@ -206,6 +213,7 @@ export const api = {
   setActiveDriver: (driver: DriverId) => { activeDriver = driver; },
   activeDriver: () => activeDriver,
   driverQuery: () => `driver=${encodeURIComponent(activeDriver)}`,
+  gatewayHealth: () => request<GatewayHealth>("/gateway-health"),
   startup: () => request<StartupStatus>("/api/startup"),
   login: (username: string, password: string, driver: DriverId = "driver-1") => {
     api.setActiveDriver(driver);
