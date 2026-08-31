@@ -111,6 +111,7 @@ class Storage:
     def seed_demo_users(self) -> None:
         for username, password, role in (
             ("driver", "driver123", "driver"),
+            ("driver2", "driver2123", "driver"),
             ("engineer", "engineer123", "engineer"),
         ):
             with self._lock, self._connection:

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { api, type AlertEvent, type MediaItem, type StartupStatus, type Status, type User } from "./api";
+import { api, type AlertEvent, type DriverId, type MediaItem, type StartupStatus, type Status, type User } from "./api";
 import "./styles.css";
 
 const EMPTY_STATUS: Status = {
@@ -126,6 +126,7 @@ function StartupGate({ status, retry }: { status: StartupStatus; retry: () => vo
 function Login({ onLogin }: { onLogin: (token: string, user: User) => void }) {
   const [username, setUsername] = useState("driver");
   const [password, setPassword] = useState("driver123");
+  const [driver, setDriver] = useState<DriverId>("driver-1");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -134,7 +135,7 @@ function Login({ onLogin }: { onLogin: (token: string, user: User) => void }) {
     setBusy(true);
     setError("");
     try {
-      const result = await api.login(username, password);
+      const result = await api.login(username, password, driver);
       onLogin(result.token, result.user);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Đăng nhập thất bại");
@@ -143,9 +144,16 @@ function Login({ onLogin }: { onLogin: (token: string, user: User) => void }) {
     }
   }
 
-  function useDemo(role: "driver" | "engineer") {
-    setUsername(role);
-    setPassword(role === "driver" ? "driver123" : "engineer123");
+  function useDemo(account: "driver-1" | "driver-2" | "engineer") {
+    if (account === "driver-2") {
+      setUsername("driver2");
+      setPassword("driver2123");
+      setDriver("driver-2");
+      return;
+    }
+    setUsername(account);
+    setPassword(account === "driver-1" ? "driver123" : "engineer123");
+    setDriver("driver-1");
   }
 
   return (
@@ -171,7 +179,7 @@ function Login({ onLogin }: { onLogin: (token: string, user: User) => void }) {
           <label>Mật khẩu<input value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" /></label>
           {error && <div className="form-error">{error}</div>}
           <button className="primary-button" disabled={busy}>{busy ? "Đang kết nối…" : "Vào hệ thống"}</button>
-          <div className="demo-users"><span>Dùng nhanh:</span><button type="button" onClick={() => useDemo("driver")}>Tài xế</button><button type="button" onClick={() => useDemo("engineer")}>Kỹ sư ADAS</button></div>
+          <div className="demo-users"><span>Dùng nhanh:</span><button type="button" onClick={() => useDemo("driver-1")}>Tài xế 1</button><button type="button" onClick={() => useDemo("driver-2")}>Tài xế 2</button><button type="button" onClick={() => useDemo("engineer")}>Kỹ sư ADAS</button></div>
         </form>
       </section>
     </main>

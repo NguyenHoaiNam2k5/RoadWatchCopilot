@@ -207,8 +207,8 @@ export const api = {
   activeDriver: () => activeDriver,
   driverQuery: () => `driver=${encodeURIComponent(activeDriver)}`,
   startup: () => request<StartupStatus>("/api/startup"),
-  login: (username: string, password: string) => {
-    api.setActiveDriver("driver-1");
+  login: (username: string, password: string, driver: DriverId = "driver-1") => {
+    api.setActiveDriver(driver);
     return request<LoginResult>("/api/auth/login", undefined, {
       method: "POST",
       body: JSON.stringify({ username, password }),
