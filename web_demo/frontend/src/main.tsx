@@ -710,9 +710,9 @@ function SessionControls({ token, status, onActivateAudio }: { token: string; st
       {media.map((item) => <option key={item.source ?? item.name} value={item.source ?? item.name}>{item.name} · {item.condition ?? "mixed"} · {item.size_mb} MB</option>)}
     </select>
     <label className={`upload-control ${uploading ? "uploading" : ""}`} htmlFor="roadwatch-upload"><span className="upload-icon">↑</span><span><strong>{uploading ? "Đang tải lên…" : selectedFile ? selectedFile.name : "Thêm video"}</strong><small>{uploading ? "Đang lưu vào kho replay" : selectedFile ? `${(selectedFile.size / 1048576).toFixed(1)} MB · đã chọn` : "MP4 / MOV / MKV · tối đa 24 MB"}</small></span><input id="roadwatch-upload" aria-label="Tải video tùy chỉnh" type="file" accept="video/*" disabled={status.running || uploading} onChange={(event) => { void upload(event.target.files?.[0]); event.currentTarget.value = ""; }} /></label>
-    {!status.running && <button className="primary-button" onClick={() => run(async () => { await onActivateAudio?.(); await api.start(token, source, 0); })} disabled={busy}>{busy ? "Đang xử lý…" : status.frame_id > 0 ? "Bắt đầu phân tích từ đầu" : "Bắt đầu phân tích"}</button>}
+    {!status.running && <button className="primary-button" onClick={() => run(async () => { await onActivateAudio?.(); await api.start(token, source, 0); })} disabled={busy}>{busy ? "Đang xử lý…" : "Bắt đầu phân tích"}</button>}
     {status.running && <>
-      <button className="transport-button" onClick={() => run(async () => { if (status.playback === "paused") { await onActivateAudio?.(); await api.resume(token); } else { await api.pause(token); } })} disabled={busy}>{status.playback === "paused" ? "▶ Tiếp tục" : "Ⅱ Dừng lại"}</button>
+      <button className="transport-button" onClick={() => run(async () => { if (status.playback === "paused") { await onActivateAudio?.(); await api.resume(token); } else { await api.pause(token); } })} disabled={busy}>{status.playback === "paused" ? "▶ Tiếp tục" : "Ⅱ Tạm dừng"}</button>
       <button className="transport-button" onClick={() => run(() => api.seek(token, -10, true))} disabled={busy}>↶ 10s</button>
       <button className="transport-button" onClick={() => run(() => api.seek(token, 10, true))} disabled={busy}>10s ↷</button>
       <button className="transport-button" onClick={() => run(async () => { await api.seek(token, 0); if (status.playback === "paused") await api.resume(token); })} disabled={busy}>↺ Phát lại</button>
@@ -730,6 +730,15 @@ function SessionControls({ token, status, onActivateAudio }: { token: string; st
 
 function Metric({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return <article className="metric-card"><span>{label}{hint && <abbr title={hint}>?</abbr>}</span><strong>{value}</strong></article>;
+}
+
+function useDisplayedMetrics(status: Status): Status["metrics"] {
+  const [displayedMetrics, setDisplayedMetrics] = useState(status.metrics);
+  const metricsAreLive = status.running && status.playback !== "paused";
+  useEffect(() => {
+    if (metricsAreLive) setDisplayedMetrics(status.metrics);
+  }, [metricsAreLive, status.metrics]);
+  return displayedMetrics;
 }
 
 function DriverHUD({ token, status, browserAudio, user, onViewChange, logout }: { token: string; status: Status; browserAudio: BrowserAudioState; user: User; onViewChange: (value: "driver" | "engineer") => void; logout: () => void }) {
@@ -805,7 +814,8 @@ function EngineerConsole({ token, status, browserAudio, user, onViewChange, logo
   const [warning, setWarning] = useState(0.56);
   const [critical, setCritical] = useState(0.78);
   const [message, setMessage] = useState("");
-  const latencies = status.metrics.latencies;
+  const displayedMetrics = useDisplayedMetrics(status);
+  const latencies = displayedMetrics.latencies;
   useEffect(() => {
     api.config(token).then((config) => {
       const risk = config.risk as { fcw_warning?: number; fcw_critical?: number } | undefined;
@@ -823,7 +833,7 @@ function EngineerConsole({ token, status, browserAudio, user, onViewChange, logo
       <HudPanel status={status} role="engineer" />
       <section className="screen-content engineer-content">
         <ScreenIdentity mode="engineer" status={status} user={user} onViewChange={onViewChange} logout={logout} />
-        <div className="metrics-row"><Metric label="Processed FPS" value={status.metrics.processed_fps} hint="FPS frame đã chạy perception + risk; không phải FPS hiển thị." /><Metric label="Display FPS" value={status.metrics.display_fps ?? 0} hint="FPS frame đã encode cho màn hình; frame skip chỉ dùng để hiển thị, không ra cảnh báo mới." /><Metric label="Sampling skip" value={`${((status.metrics.sampling_skip_ratio ?? status.metrics.frame_drop_ratio) * 100).toFixed(1)}%`} hint="Frame bỏ khỏi inference theo cadence; không đồng nghĩa overload drop." /><Metric label="E2E P50" value={`${latencies.end_to_end?.p50_ms ?? 0} ms`} /><Metric label="E2E P95" value={`${latencies.end_to_end?.p95_ms ?? 0} ms`} /><Metric label="Warmup" value={`${status.metrics.warmup_ms ?? 0} ms`} hint="Thời gian nạp model, tách khỏi E2E inference." /></div>
+        <div className="metrics-row"><Metric label="Processed FPS" value={displayedMetrics.processed_fps} hint="FPS frame đã chạy perception + risk; không phải FPS hiển thị." /><Metric label="Display FPS" value={displayedMetrics.display_fps ?? 0} hint="FPS frame đã encode cho màn hình; frame skip chỉ dùng để hiển thị, không ra cảnh báo mới." /><Metric label="Sampling skip" value={`${((displayedMetrics.sampling_skip_ratio ?? displayedMetrics.frame_drop_ratio) * 100).toFixed(1)}%`} hint="Frame bỏ khỏi inference theo cadence; không đồng nghĩa overload drop." /><Metric label="E2E P50" value={`${latencies.end_to_end?.p50_ms ?? 0} ms`} /><Metric label="E2E P95" value={`${latencies.end_to_end?.p95_ms ?? 0} ms`} /><Metric label="Warmup" value={`${displayedMetrics.warmup_ms ?? 0} ms`} hint="Thời gian nạp model, tách khỏi E2E inference." /></div>
         <VideoStage token={token} status={status} />
         <SessionControls token={token} status={status} onActivateAudio={browserAudio.activate} />
         <div className="engineer-bottom-grid">
