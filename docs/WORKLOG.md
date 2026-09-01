@@ -109,8 +109,8 @@
 
 | Member          | Task                                     | Status  | Output                                                               | Time |
 | --------------- | ---------------------------------------- | ------- | -------------------------------------------------------------------- | ---- |
-| Agent | Thiết lập YOLOPv2 Docker Inference | ✅ Done | Dockerfile & scripts | 1h |
-| Agent | Tải video demo & fix lỗi dependency | ✅ Done | /runs_output/ | 0.5h |
+| Lê Kim Nam | Chốt kiến trúc pipeline E2E RoadWatch và ranh giới cảnh báo an toàn | ✅ Done | Perception → tracking → risk → alert → TTS/UI; không có actuator command | 1h |
+| Lê Kim Nam | Thiết lập tiêu chí Quality Gate, fallback và bằng chứng nghiệm thu cho MVP | ✅ Done | Master Action Plan, metric baseline và release-gate workflow | 0.5h |
 | Nguyễn Hoài Nam | Tối ưu pipeline video và đo FPS          | ✅ Done | Fast processor, input `518×294`/`448×252`, model FPS và pipeline FPS | 1h   |
 | Nguyễn Hoài Nam | Xuất ONNX FP16 và chạy ONNX Runtime CUDA | ✅ Done | Luồng deployment riêng, kiểm tra `CUDAExecutionProvider`             | 1h   |
 | Nguyễn Hoài Nam | Đánh giá chất lượng ONNX FP16            | ✅ Done | Phân tích ảnh hưởng của resize và FP16 đến accuracy                  | 1h   |
@@ -122,6 +122,7 @@
 - **Nguyễn Hoài Nam:** Hoàn thiện pipeline chạy inference YOLOPv2 bằng Docker, tối ưu luồng video và thử nghiệm deployment ONNX FP16.
 - **Trịnh Quốc Trọng:** Chốt và merge pipeline YOLOPv2 Docker kèm đường đánh giá và test (PR #1).
 - **Lê Kim Nam:** Thống nhất cách triển khai theo từng gate, luôn có bằng chứng và đường rollback.
+- **Lê Kim Nam:** Định hình luồng sản phẩm có thể replay bằng video, đo được và rollback an toàn trước khi mở rộng model.
 
 ---
 
@@ -159,16 +160,19 @@
 
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
-| Agent | Triển khai RoadWatch Layer 4 Phase 1 | ✅ Done | Frame replay, Event Gate, Prompt Generator và 24 test Phase 1; regression 27/27 pass | 0.5h |
-| Agent | Triển khai RoadWatch Layer 4 Phase 2 | ✅ Done | Fake/local llama-server, cancel semantics, Output Guard, fallback và smoke test opt-in | 0.75h |
-| Agent | Triển khai RoadWatch Layer 4 Phase 3 | ✅ Done | Fake/Piper TTS, Audio Arbiter, interrupt, mute watcher và manual scripts | 0.75h |
-| Agent | Triển khai RoadWatch Layer 4 Phase 4 | ✅ Done | Orchestrator, CLI, E2E race tests, Docker CPU local và offline/manual acceptance | 1h |
+| Lê Kim Nam | Xây dựng Frame Replay, Event Gate và Prompt Generator cho luồng giải thích | ✅ Done | Replay theo frame, kiểm soát event và 24 test Phase 1; regression 27/27 pass | 0.5h |
+| Đỗ Trung Kiên | Tích hợp SLM bất đồng bộ với cancel semantics, Output Guard và deterministic fallback | ✅ Done | SLM không chặn critical path; smoke test opt-in và fallback khi thiếu model | 0.75h |
+| Nguyễn Hoài Nam | Tích hợp Piper TTS, Audio Arbiter, interrupt và mute watcher | ✅ Done | TTS offline, ưu tiên cảnh báo critical và manual audio scripts | 0.75h |
+| Lê Kim Nam | Hợp nhất Orchestrator, CLI, E2E race tests và Docker CPU local | ✅ Done | Luồng E2E offline/manual acceptance và kiểm soát cạnh tranh SLM/TTS | 1h |
 
 **Tổng kết ngày:**
 
-- **Agent:** Hoàn thành pipeline frame-to-event nền tảng; mock 150 frame tạo đúng một P2 alert và một critical transition mà không cần SLM/TTS/model.
-- **Agent:** Hoàn thành backend SLM/TTS thật phía sau protocol, test fake deterministic và đường chạy smoke/manual không tự tải artifact.
-- **Agent:** Hoàn thiện Layer 4 end-to-end; critical path hủy SLM/TTS và dừng voice, Docker dùng model/voice mount ngoài Git.
+- **Lê Kim Nam:** Hoàn thành pipeline frame-to-event nền tảng; mock 150 frame tạo đúng một P2 alert và một critical transition mà không cần SLM/TTS/model.
+- **Đỗ Trung Kiên:** Hoàn thành backend SLM/TTS phía sau protocol, có test deterministic và smoke/manual path không tự tải artifact.
+- **Nguyễn Hoài Nam:** Hoàn thiện Layer 4 end-to-end; critical path có thể hủy SLM/TTS, dừng voice và mount model/voice ngoài Git.
+
+---
+
 ## 2026-08-12
 
 | Member | Task | Status | Output | Time |
@@ -277,13 +281,11 @@
 | Trịnh Quốc Trọng | Auto start/stop instance AWS và sửa cấu hình Edge GPU | ✅ Done | `edge_agent/src/app.py`, `requirements.txt` | — |
 | Trịnh Quốc Trọng | Tích hợp end-to-end nhánh biển báo và polling trạng thái deploy | ✅ Done | `Layer1/perception.py`, `contracts.py` (PR #18) | — |
 | Lê Kim Nam | Tích hợp SLM explanation bất đồng bộ, queue/fallback và hiển thị Engineer Console | ✅ Done | SLM không nằm trong critical path, thiếu asset thì deterministic fallback | — |
-| Nguyễn Hoài Nam | Kiểm tra và hoàn thiện TTS | ✅ Done | Rà soát luồng tổng hợp/phát giọng nói, xử lý các lỗi ảnh hưởng đến cảnh báo âm thanh và hoàn thiện trải nghiệm TTS tiếng Việt | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Đưa hệ thống lên mô hình edge–cloud trên AWS, có tự bật/tắt instance để tiết kiệm chi phí.
 - **Lê Kim Nam:** Giới hạn SLM ở vai trò giải thích và bảo đảm hệ thống vẫn hoạt động khi SLM không khả dụng.
-- **Nguyễn Hoài Nam:** Kiểm tra và hoàn thiện luồng TTS để cảnh báo âm thanh hoạt động ổn định, rõ ràng hơn.
 
 ---
 
@@ -308,13 +310,11 @@
 | Trịnh Quốc Trọng | Thiết kế kiến trúc HydraNet và Head 2 (đèn giao thông) | ✅ Done | `training/models/hydranet.py`, `head2_traffic_light.py`, `ARCH_AND_TRAINING_SOLUTIONS.md`, `architecture_decisions.md` — 8 file, +771 | — |
 | Trịnh Quốc Trọng | Công cụ chuẩn bị và kiểm tra dataset | ✅ Done | `tools/dataset_processor/prepare_dataset.py`, `visualize_dataset.py` | — |
 | Lê Kim Nam | Tối ưu streaming/display FPS, chỉnh Driver HUD/Engineer layout và playback UX | ✅ Done | Video giữ aspect ratio; metric và event history rõ hơn | — |
-| Nguyễn Hoài Nam | Kiểm tra và hoàn thiện algorithm | ✅ Done | Rà soát luồng perception, tracking, risk và event; hiệu chỉnh các trường hợp biên để thuật toán hoạt động ổn định hơn | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Chốt kiến trúc multi-head dùng chung backbone và ghi lại lý do từng quyết định thiết kế.
 - **Lê Kim Nam:** Chuẩn hóa UI theo màn hình xe, tách Driver HUD/Engineer Console và bảo toàn tỷ lệ video.
-- **Nguyễn Hoài Nam:** Kiểm tra và hoàn thiện thuật toán, cải thiện tính ổn định của luồng phát hiện và cảnh báo.
 
 ---
 
@@ -400,9 +400,7 @@
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
 | Lê Kim Nam | Snapshot toàn bộ P-162/main/docs và tái cấu trúc tài liệu theo RoadWatch | ✅ Done | 57 file gốc được sao chép; core docs/guide được contextualize trong `phase2/docs` | — |
-| Nguyễn Hoài Nam | Hoàn thiện video demo sản phẩm | ✅ Done | Chốt nội dung, tình huống minh họa và luồng trình diễn các tính năng chính của RoadWatch | — |
 
 **Tổng kết ngày:**
 
 - **Lê Kim Nam:** Hoàn tất bộ tài liệu phase 2 có thể đối chiếu, giới thiệu, phát triển tiếp và fallback về source commit.
-- **Nguyễn Hoài Nam:** Hoàn thiện video demo phục vụ đánh giá và trình bày sản phẩm RoadWatch.
