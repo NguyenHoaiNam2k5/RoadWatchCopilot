@@ -347,11 +347,13 @@
 | Trịnh Quốc Trọng | Chạy pha tắt mosaic cho model biển báo (RTX 3060) | ✅ Done | `runs/signs_nomosaic` — 12 epoch, 1h35, `batch 6 @1280` (~8/12 GB VRAM) | 1.6h |
 | Trịnh Quốc Trọng | Mở rộng nhật ký huấn luyện | ✅ Done | `AWS_EC2_TRAINING_LOG.md` — thêm mục C.5–C.8 (Tầng 1 hợp nhất, ByteTrack, OCR, Docker) và bài học D.12–D.17 | — |
 | Lê Kim Nam | Hoàn thiện TTS duplicate fix, Piper fingerprint, canonical message và fallback provider | ✅ Done | Không dùng browser voice ngẫu nhiên; WAV có namespace/hash | — |
+| Đỗ Trung Kiên | Tích hợp diễn giải SLM ONNX bất đồng bộ và chuẩn hóa asset | ✅ Done | Prompt/validator theo event, worker FIFO có fallback ngoài critical path; ghi package Qwen2.5-0.5B ONNX Q4F16, checksum và Drive distribution. Commit `1bb4b4d`, `5933716`, `755e46f` | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Truy ra nguyên nhân hộp bao không khít của model biển báo và chạy pha sửa; hệ thống hoá các bài học đã rút vào nhật ký huấn luyện.
 - **Lê Kim Nam:** Khóa audio owner và model Piper chính thức để banner, TTS và cache dùng cùng một nguồn sự thật.
+- **Đỗ Trung Kiên:** Đưa SLM vào vai trò diễn giải có validator/fallback, không để model ngôn ngữ chặn cảnh báo deterministic.
 
 ---
 
@@ -366,12 +368,14 @@
 | Trịnh Quốc Trọng | Sao lưu toàn bộ artifact từ EC2 trước khi dừng máy | ✅ Done | 380 MB về repo (`runs_ec2/`, logs, dataset manifest), `best.pt` đối chiếu **md5 khớp** | — |
 | Trịnh Quốc Trọng | Cập nhật tài liệu kỹ thuật | ✅ Done | `AWS_EC2_TRAINING_LOG.md` **66 → 1.018 dòng** (so với bản commit 27/08), thêm bài học D.18–D.19; `LAYER1_MODEL_PLAN.md` (592 dòng); `detection_yolo26s/TRAINING_REPORT.md` | — |
 | Lê Kim Nam | Kiểm tra model candidate, lane candidate, cloud/AAOS feasibility và tài liệu doanh nghiệp | ✅ Done | Phân biệt Active/Candidate/Blocked, không claim Jetson/VinFast khi chưa có bằng chứng | — |
+| Đỗ Trung Kiên | Xây benchmark ONNX SLM tái lập được cho 8 event | ✅ Done | Dùng cùng prompt/validator runtime; baseline CUDA ARM64 Qwen2.5-0.5B Q4F16 đạt 99/99 output hợp lệ trong phạm vi benchmark độc lập. Commit `442562d`; script/report tại `eval/slm_onnx_benchmark/` | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Hai model Layer 1 chính đều lên số đo mới và đã kiểm chứng trên dashcam thật, không chỉ trên tập val.
 - **Trịnh Quốc Trọng:** Ba giả thuyết kỹ thuật bị chính phép đo bác bỏ (`imgsz` cứu vật nhỏ, P2/4 cho biển tam giác, tắt mosaic cho detection) — đều đã ghi lại thành bài học D.18 thay vì bỏ qua.
 - **Lê Kim Nam:** Đánh giá ứng viên theo event-level evidence và giữ rõ ranh giới giữa demo replay, edge target và tích hợp xe thật.
+- **Đỗ Trung Kiên:** Có baseline chất lượng/latency cho đường diễn giải SLM; số đo không được dùng thay cho latency E2E của RoadWatch.
 
 ---
 
@@ -380,10 +384,12 @@
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
 | Lê Kim Nam | Hợp nhất landing page P-162 với RoadWatch Copilot, chuẩn hóa README, Drive asset bootstrap và package release | ✅ Done | `roadwatch_copilot` có local/GCP/AAOS documentation và asset không commit | — |
+| Đỗ Trung Kiên | Port SLM CUDA theo `web_demo` base mới và hiệu chỉnh evidence | ✅ Done | Đưa SLM ONNX CUDA lên base mới, sửa payload diễn giải cut-in và chuyển speed classifier sang ONNX CUDA. Commit `2a0bf28`, `2143e1b`, `bd1aefd` | — |
 
 **Tổng kết ngày:**
 
 - **Lê Kim Nam:** Chuẩn hóa package RoadWatch để người khác có thể clone, tải asset và chạy đúng luồng E2E.
+- **Đỗ Trung Kiên:** Đồng bộ đường SLM/perception CUDA với base mới thay vì giữ implementation cũ tách rời.
 
 ---
 
@@ -392,10 +398,12 @@
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
 | Lê Kim Nam | Chốt UI/UX mockup, bảo đảm video không méo, kiểm tra performance và fallback | ✅ Done | Driver/Engineer HUD thống nhất, có evidence QA | — |
+| Đỗ Trung Kiên | Chốt checkpoint deploy demo EC2/GCP | ✅ Done | Luồng browser → Cloud Run gateway → EC2 GPU stateful theo driver; model và inference chỉ nằm trên EC2. Commit `93c16e2` | — |
 
 **Tổng kết ngày:**
 
 - **Lê Kim Nam:** Hoàn thiện trải nghiệm Driver/Engineer theo bố cục màn hình xe và giữ an toàn khi hiệu năng suy giảm.
+- **Đỗ Trung Kiên:** Ghi lại checkpoint để tái lập đường demo EC2/GCP, tách gateway public khỏi inference GPU.
 
 ---
 
