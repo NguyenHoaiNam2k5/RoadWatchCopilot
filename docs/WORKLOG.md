@@ -427,13 +427,3 @@
 | 30/08 | Port/tối ưu CUDA runtime theo base `web_demo` mới | Đối chiếu runtime ONNX CUDA, sửa payload giải thích cut-in và đưa speed classifier qua ONNX CUDA. Commit `2a0bf28`, `2143e1b`, `bd1aefd`; không cherry-pick nguyên commit vào `main` vì runtime hiện tại đã phát triển tiếp. |
 | 30/08–31/08 | Đóng gói checkpoint EC2 + Cloud Run gateway | Chuẩn hóa demo tách browser → Cloud Run gateway → EC2 GPU stateful theo driver; model/inference chỉ ở EC2. Mốc source `93c16e2`, runbook hiện hành: [`docs/DEPLOY_PERSONAL_EC2_GCP.md`](DEPLOY_PERSONAL_EC2_GCP.md). |
 | 01/09 | Đối chiếu deliverable với `main` | Chỉ đưa benchmark tái lập và report tóm tắt vào `main`; không merge thẳng branch SLM/deploy cũ để tránh ghi đè logic `web_demo` mới, giữ archive provenance để reviewer vẫn audit được đóng góp. |
-
-### Kết quả và giới hạn
-
-- Qwen2.5-0.5B được chọn cho đường diễn giải vì baseline validator đạt 100% trên
-  các case đã đo; đây là **quality gate của output**, không phải accuracy của
-  perception hay safety validation.
-- Latency sinh SLM cỡ giây nên phù hợp với Engineer Console/asynchronous report,
-  không phù hợp để đặt vào vòng cảnh báo khẩn cấp.
-- Benchmark không tuyên bố E2E FPS/latency. E2E phải đo riêng với video, model
-  heads, queue, GPU contention và Cloud Run gateway.
