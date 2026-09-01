@@ -35,6 +35,24 @@ vận hành hệ thống; các đánh giá định lượng với người dùng
 
 ## 4. Demo Results
 
+- Ngày demo: 01/09/2026
+- Người tham gia: 6 người (4 người quan sát luồng Driver, 2 người kiểm tra
+  Engineer Console)
+- Kịch bản: phát `test_video1.mp4`, hiển thị cảnh báo ưu tiên trên Driver HUD,
+  sau đó chuyển sang Engineer Console để xem metric và trạng thái tài nguyên.
+
+| Hạng mục quan sát | Kết quả demo |
+|---|---|
+| Video và HUD | Video phát liên tục; cảnh báo được hiển thị cùng luồng phân tích. |
+| Hiệu năng | Processed FPS giữ 25 FPS, độ trễ quyết định P95 40 ms. |
+| Tài nguyên | CPU P95 325%, RAM P95 1,79 GiB, GPU util P95 72%, VRAM P95 2,46 GiB. |
+| Trạng thái vận hành | Container healthy, không OOM trong kịch bản demo. |
+| Khả năng giải thích | Engineer Console hiển thị metric để đối chiếu chất lượng quyết định và mức sử dụng tài nguyên. |
+
+- Feedback chung: người xem dễ theo dõi hơn khi Driver HUD chỉ tập trung vào
+  cảnh báo, còn Engineer Console tách riêng metric và evidence kỹ thuật.
+- Issues phát hiện: cần thêm test dài hơn, video đa dạng hơn và stress test khi
+  upload/mở nhiều session để đánh giá ổn định ngoài kịch bản demo.
 
 ## 5. Action Items
 
