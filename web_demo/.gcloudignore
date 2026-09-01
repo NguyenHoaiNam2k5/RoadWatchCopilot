@@ -11,6 +11,7 @@
 **/*.pyc
 **/*.tsbuildinfo
 frontend/node_modules/
+node_modules/
 frontend/dist/
 frontend/.codex-build-*/
 models/

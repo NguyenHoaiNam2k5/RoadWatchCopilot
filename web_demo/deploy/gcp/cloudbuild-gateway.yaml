@@ -1,0 +1,38 @@
+substitutions:
+  _DRIVER_1_ORIGIN: REQUIRED_AT_SUBMIT
+
+steps:
+  - id: build-gateway-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - Dockerfile.gateway
+      - -t
+      - asia-southeast1-docker.pkg.dev/$PROJECT_ID/roadwatch/roadwatch-gateway:$BUILD_ID
+      - .
+  - id: push-gateway-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - asia-southeast1-docker.pkg.dev/$PROJECT_ID/roadwatch/roadwatch-gateway:$BUILD_ID
+  - id: deploy-gateway
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - c3-app-162
+      - --project=$PROJECT_ID
+      - --region=asia-southeast1
+      - --image=asia-southeast1-docker.pkg.dev/$PROJECT_ID/roadwatch/roadwatch-gateway:$BUILD_ID
+      - --allow-unauthenticated
+      - --port=8080
+      - --min=0
+      - --max=1
+      - --concurrency=8
+      - --timeout=3600
+      - --set-env-vars=ROADWATCH_DRIVER_1_ORIGIN=${_DRIVER_1_ORIGIN},ROADWATCH_MAX_UPLOAD_MB=25
+
+images:
+  - asia-southeast1-docker.pkg.dev/$PROJECT_ID/roadwatch/roadwatch-gateway:$BUILD_ID

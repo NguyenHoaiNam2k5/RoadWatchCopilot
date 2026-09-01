@@ -1,4 +1,5 @@
 export type Role = "driver" | "engineer";
+export type DriverId = "driver-1" | "driver-2" | "driver-3";
 
 export type User = { username: string; role: Role };
 
@@ -16,6 +17,13 @@ export type StartupStatus = {
   elapsed_seconds: number;
   retry_after_seconds: number;
   error?: string | null;
+};
+
+export type GatewayHealth = {
+  status: string;
+  service: string;
+  configured_drivers: DriverId[];
+  max_upload_mb: number;
 };
 
 export type MediaItem = {
@@ -55,6 +63,10 @@ export type AlertEvent = {
   canonical_audio_key?: string;
   lifecycle_status?: string;
   suppression_reason?: string;
+  slm_explanation?: string | null;
+  slm_status?: "pending" | "ready" | "fallback" | "disabled" | string;
+  slm_latency_ms?: number | null;
+  slm_failure_reason?: string | null;
   evidence: Record<string, unknown>;
 };
 
@@ -99,6 +111,17 @@ export type Status = {
   error?: string;
   guardrail: string;
   models?: Record<string, { loaded: boolean; provider: string; error?: string }>;
+  slm?: {
+    enabled: boolean;
+    state: string;
+    model: string;
+    provider: string;
+    queue_size: number;
+    generated: number;
+    failed: number;
+    last_latency_ms?: number | null;
+    error?: string | null;
+  };
   audio: {
     enabled: boolean;
     provider: string;
@@ -164,8 +187,18 @@ export type Status = {
   };
 };
 
+// Driver selection is an operator/gateway concern. The public demo always
+// enters Driver 1; later drivers can be routed without exposing topology in UI.
+let activeDriver: DriverId = "driver-1";
+
+function driverHeaders(init?: HeadersInit): Headers {
+  const headers = new Headers(init);
+  headers.set("X-RoadWatch-Driver", activeDriver);
+  return headers;
+}
+
 async function request<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
+  const headers = driverHeaders(init?.headers);
   headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const response = await fetch(path, { ...init, headers });
@@ -177,12 +210,18 @@ async function request<T>(path: string, token?: string, init?: RequestInit): Pro
 }
 
 export const api = {
+  setActiveDriver: (driver: DriverId) => { activeDriver = driver; },
+  activeDriver: () => activeDriver,
+  driverQuery: () => `driver=${encodeURIComponent(activeDriver)}`,
+  gatewayHealth: () => request<GatewayHealth>("/gateway-health"),
   startup: () => request<StartupStatus>("/api/startup"),
-  login: (username: string, password: string) =>
-    request<LoginResult>("/api/auth/login", undefined, {
+  login: (username: string, password: string, driver: DriverId = "driver-1") => {
+    api.setActiveDriver(driver);
+    return request<LoginResult>("/api/auth/login", undefined, {
       method: "POST",
       body: JSON.stringify({ username, password }),
-    }),
+    });
+  },
   status: (token: string) => request<Status>("/api/status", token),
   media: (token: string) => request<MediaItem[]>("/api/media", token),
   library: (token: string) => request<{ schema_version: string; items: MediaItem[] }>("/api/library", token),
@@ -191,7 +230,7 @@ export const api = {
     body.append("file", file);
     const response = await fetch("/api/uploads", {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
+      headers: driverHeaders({ Authorization: `Bearer ${token}` }),
       body,
     });
     if (!response.ok) {
@@ -215,7 +254,7 @@ export const api = {
     }),
   ttsAudio: async (token: string, eventId: string) => {
     const response = await fetch(`/api/tts/events/${encodeURIComponent(eventId)}.wav`, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: driverHeaders({ Authorization: `Bearer ${token}` }),
     });
     if (!response.ok) {
       const payload = await response.json().catch(() => ({ detail: "Piper tiếng Việt chưa sẵn sàng" }));

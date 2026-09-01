@@ -92,6 +92,14 @@
     "enable_lane": true,
     "road_user_classes": [0, 1, 2, 3, 5, 7]
   },
+  "slm": {
+    "enabled": false,
+    "model_dir": "qwen2.5-0.5b",
+    "device": "auto",
+    "max_new_tokens": 112,
+    "queue_size": 8,
+    "max_queue_age_seconds": 8.0
+  },
   "tracking": {
     "iou_threshold": 0.25,
     "max_missed": 8,

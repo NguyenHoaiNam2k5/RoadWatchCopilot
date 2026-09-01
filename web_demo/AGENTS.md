@@ -291,6 +291,22 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260901-032 — Merge RoadWatch EC2/GCP/SLM branch into main
+
+**PRE-WORK**
+
+- Ngày: 2026-09-01.
+- Trạng thái: `IN_PROGRESS`.
+- Mục tiêu: merge `feature/roadwatch-ec2-gcp-e2e` vào `main`, giữ landing `/` của main và dashboard/SLM/gateway của feature branch.
+- Guardrail: resolve trong worktree sạch; không lấy thay đổi uncommitted từ worktree phát triển; không force-push hoặc reset main.
+
+**POST-WORK — 2026-09-01**
+
+- Trạng thái: `PASS` khi merge commit được tạo và push thường lên `origin/main`.
+- Resolution: giữ landing router và ledger main; dashboard branch chuyển thành `RoadWatchApp` tại `/app/`; cache cả `/` và `/app/`; giữ driver gateway/SLM và corrective quick-fill Driver 1 `driver`/`driver123`.
+- Evidence pre-commit: no unmerged paths; `git diff --cached --check` pass; frontend verify 7/7 + production build pass; targeted SLM/API/playback tests 16 passed.
+- Follow-up: chạy ARM64 Docker + EC2 E2E từ main sau merge trước release; thay đổi uncommitted ngoài merge candidate vẫn cần commit riêng nếu owner muốn đưa vào main.
+
 ### WORK-20260831-LANDING-FONT-007 — Chuẩn hóa font tiếng Việt trên landing
 
 **PRE-WORK**

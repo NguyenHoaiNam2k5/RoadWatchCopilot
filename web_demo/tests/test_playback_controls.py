@@ -5,6 +5,7 @@ import pytest
 
 from roadwatch.pipeline import RoadWatchService
 from roadwatch.config import ConfigManager
+from roadwatch.metrics import MetricsCollector
 
 
 class AliveThread:
@@ -31,6 +32,14 @@ class ResetStub:
 class PerceptionStub:
     def status(self) -> dict:
         return {}
+
+
+class SlmStub:
+    def clear_pending(self, _: str) -> None:
+        return None
+
+    def start(self) -> None:
+        return None
 
 
 class ConfigStub:
@@ -145,6 +154,7 @@ def test_start_resets_visual_state_before_new_video(monkeypatch) -> None:
     instance.governor = ResetStub()
     instance.audio = AudioStub()
     instance.perception = PerceptionStub()
+    instance.slm = SlmStub()
 
     monkeypatch.setattr(ConfigManager, "media_source", staticmethod(lambda _: "C:/media/test_video10.mp4"))
     monkeypatch.setattr("roadwatch.pipeline.threading.Thread", DormantThread)
@@ -158,3 +168,18 @@ def test_start_resets_visual_state_before_new_video(monkeypatch) -> None:
     assert instance._status["signs"] == []
     assert instance._status["lane"] == {"quality": 0, "offset": 0}
     assert instance._latest_jpeg is None
+
+
+def test_finished_metrics_keep_processed_fps_stable(monkeypatch) -> None:
+    clock = [100.0]
+    monkeypatch.setattr("roadwatch.metrics.time.time", lambda: clock[0])
+    metrics = MetricsCollector()
+    metrics.mark_processing_started()
+    metrics.processed_frames = 30
+    clock[0] = 102.0
+    metrics.finish()
+    frozen = metrics.snapshot()
+
+    clock[0] = 142.0
+    assert metrics.snapshot()["processed_fps"] == frozen["processed_fps"] == 15.0
+    assert metrics.snapshot()["uptime_seconds"] == frozen["uptime_seconds"] == 2.0

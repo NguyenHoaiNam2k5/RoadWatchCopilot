@@ -88,7 +88,7 @@ test("landing bundles a Vietnamese-capable font at every used text weight", () =
 
 test("service worker caches both public entry points", () => {
   const worker = read("public/sw.js");
-  assert.match(worker, /roadwatch-shell-v4/);
+  assert.match(worker, /roadwatch-shell-v6/);
   assert.match(worker, /"\/app\/"/);
   assert.match(worker, /"\/landing\/favicon\.svg"/);
 });

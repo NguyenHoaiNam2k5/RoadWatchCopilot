@@ -12,7 +12,7 @@
     "object_onnx_model": "yolo11n.onnx",
     "sign_model": "roadwatch_detector_v2.pt",
     "sign_onnx_model": "roadwatch_detector_v2.onnx",
-    "speed_classifier_model": "roadwatch_speed_digits_v2.pt",
+    "speed_classifier_model": "roadwatch_speed_digits_v2.onnx",
     "lane_model": "yolop_lane_detection_640.onnx"
   },
   "demo_runtime": {

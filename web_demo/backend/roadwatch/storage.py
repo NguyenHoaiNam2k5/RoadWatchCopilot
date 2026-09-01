@@ -56,6 +56,10 @@ class Storage:
                     audio_route TEXT NOT NULL DEFAULT 'normal',
                     context_mode TEXT NOT NULL DEFAULT 'normal',
                     run_id TEXT,
+                    slm_explanation TEXT,
+                    slm_status TEXT NOT NULL DEFAULT 'disabled',
+                    slm_latency_ms REAL,
+                    slm_failure_reason TEXT,
                     canonical_audio_key TEXT,
                     audio_claim_id TEXT,
                     audio_play_count INTEGER NOT NULL DEFAULT 0
@@ -92,6 +96,10 @@ class Storage:
             "display_message": "TEXT",
             "spoken_message": "TEXT",
             "run_id": "TEXT",
+            "slm_explanation": "TEXT",
+            "slm_status": "TEXT NOT NULL DEFAULT 'disabled'",
+            "slm_latency_ms": "REAL",
+            "slm_failure_reason": "TEXT",
             "canonical_audio_key": "TEXT",
             "audio_claim_id": "TEXT",
             "audio_play_count": "INTEGER NOT NULL DEFAULT 0",
@@ -103,6 +111,7 @@ class Storage:
     def seed_demo_users(self) -> None:
         for username, password, role in (
             ("driver", "driver123", "driver"),
+            ("driver2", "driver2123", "driver"),
             ("engineer", "engineer123", "engineer"),
         ):
             with self._lock, self._connection:
@@ -133,11 +142,12 @@ class Storage:
                     confidence, risk_score,
                     object_id, location, evidence_json, audio_action, event_uuid, frame_id,
                     source_time, expires_at, lifecycle_status, audio_status, suppression_reason,
-                    display_scope, audio_route, context_mode, run_id, canonical_audio_key,
+                    display_scope, audio_route, context_mode, run_id, slm_explanation, slm_status,
+                    slm_latency_ms, slm_failure_reason, canonical_audio_key,
                     audio_claim_id, audio_play_count
                 ) VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 """,
                 (
@@ -164,12 +174,23 @@ class Storage:
                     event.get("audio_route", "normal"),
                     event.get("context_mode", "normal"),
                     event.get("run_id"),
+                    event.get("slm_explanation"),
+                    event.get("slm_status", "disabled"),
+                    event.get("slm_latency_ms"),
+                    event.get("slm_failure_reason"),
                     event.get("canonical_audio_key"),
                     event.get("audio_claim_id"),
                     int(event.get("audio_play_count", 0) or 0),
                 ),
             )
             return int(cursor.lastrowid)
+
+    def update_event_slm(self, event_uuid: str, status: str, explanation: str | None = None, latency_ms: float | None = None, failure_reason: str | None = None) -> None:
+        with self._lock, self._connection:
+            self._connection.execute(
+                "UPDATE events SET slm_status = ?, slm_explanation = ?, slm_latency_ms = ?, slm_failure_reason = ? WHERE event_uuid = ?",
+                (status, explanation, latency_ms, failure_reason, event_uuid),
+            )
 
     def update_event_audio(
         self,

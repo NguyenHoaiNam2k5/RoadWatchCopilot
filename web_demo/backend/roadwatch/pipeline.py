@@ -21,6 +21,7 @@ from .optional_perception import OptionalPerceptionWorker
 from .perception import PerceptionEngine
 from .risk import RiskEngine
 from .release import verify_release
+from .slm import SlmExplanationWorker, SlmResult
 from .storage import Storage
 from .tracking import IoUTracker
 from .traffic_context import TrafficContextEngine
@@ -98,6 +99,7 @@ class RoadWatchService:
         self.traffic_context = TrafficContextEngine(config)
         self.audio = AudioManager(config, self._audio_lifecycle)
         self.metrics = MetricsCollector()
+        self.slm = SlmExplanationWorker(config, self._slm_lifecycle)
         self.vehicle_io = DisabledVehicleAdapter()
         # Keep the idle/API snapshot aligned with the configured policy. A
         # literal `policy_mode=off` made the feature appear disabled until the
@@ -109,6 +111,7 @@ class RoadWatchService:
         if self.is_running:
             raise RuntimeError("Hãy dừng phiên phân tích trước khi nạp cấu hình mới")
         self.audio.stop()
+        self.slm.close()
         self._build_components()
 
     @property
@@ -147,6 +150,7 @@ class RoadWatchService:
             self.traffic_context.reset()
         self._recent_events.clear()
         self._active_events.clear()
+        self.slm.clear_pending("new_session")
         with self._frame_lock:
             self._latest_jpeg = None
             self._latest_jpeg_sequence = 0
@@ -180,6 +184,7 @@ class RoadWatchService:
             session_id,
             config.get("app", {}),
         )
+        self.slm.start()
         self.audio.start()
         self._thread = threading.Thread(
             target=self._run,
@@ -202,9 +207,7 @@ class RoadWatchService:
             self._latest_jpeg = None
             self._latest_jpeg_sequence = 0
         self._stop_display_worker()
-        self.traffic_context.reset()
-        with self._state_lock:
-            self._status["traffic_context"] = self.traffic_context.snapshot()
+        self.metrics.finish()
 
     def pause(self) -> None:
         with self._state_lock:
@@ -239,6 +242,7 @@ class RoadWatchService:
     def close(self) -> None:
         self.stop()
         self.audio.stop()
+        self.slm.close()
 
     def _start_display_worker(
         self, session_id: str, app_config: dict[str, Any]
@@ -668,12 +672,19 @@ class RoadWatchService:
                     self.metrics.record_suppression(item.get("suppression_reason", "unknown"))
                 for event in emitted:
                     event["run_id"] = run_id
+                    event["slm_status"] = "pending" if self.slm.enabled else "disabled"
+                    event["slm_explanation"] = None
+                    event["slm_latency_ms"] = None
+                    event["slm_failure_reason"] = None
                     event_id = self.storage.add_event(event)
                     event["id"] = event_id
                     self._recent_events.appendleft(event)
                     self.metrics.alerts_emitted += 1
                     self.metrics.record_event(event["event_type"])
                     self._active_events[event["event_id"]] = event
+                    slm_status = self.slm.submit(event)
+                    if slm_status != event["slm_status"]:
+                        event["slm_status"] = slm_status
                     self.audio.submit(event)
 
                 candidate_by_object = {
@@ -775,14 +786,13 @@ class RoadWatchService:
             if optional_worker is not None:
                 optional_worker.close()
             cap.release()
-            self.traffic_context.reset()
             self._stop_display_worker()
+            self.metrics.finish()
             with self._state_lock:
                 if session_id is None or self._status.get("session_id") == session_id:
                     self._status["running"] = False
                     self._status["mode"] = "idle"
                     self._status["playback"] = "stopped"
-                    self._status["traffic_context"] = self.traffic_context.snapshot()
 
     def _set_error(self, message: str) -> None:
         with self._state_lock:
@@ -842,6 +852,7 @@ class RoadWatchService:
             result["active_events"] = list(self._active_events.values())
         result["metrics"] = self.metrics.snapshot()
         result["audio"] = self.audio.status()
+        result["slm"] = self.slm.status()
         result["guardrail"] = "Chỉ hỗ trợ cảnh báo — không tự lái, phanh hoặc đánh lái."
         result["vehicle_io"] = self.vehicle_io.status()
         result["kinematics"] = self.kinematics.status()
@@ -864,6 +875,19 @@ class RoadWatchService:
         elif status == "dropped_stale":
             self.metrics.audio_dropped_stale += 1
             self.metrics.record_suppression(reason or "stale_audio")
+
+    def _slm_lifecycle(self, event_id: str, result: SlmResult) -> None:
+        self.storage.update_event_slm(event_id, result.status, result.explanation, result.latency_ms, result.failure_reason)
+        if result.latency_ms is not None:
+            self.metrics.observe("slm_generation", result.latency_ms)
+        with self._state_lock:
+            for event in self._recent_events:
+                if str(event.get("event_id")) == event_id:
+                    event["slm_status"] = result.status
+                    event["slm_explanation"] = result.explanation
+                    event["slm_latency_ms"] = result.latency_ms
+                    event["slm_failure_reason"] = result.failure_reason
+                    break
 
     def health(self) -> dict[str, Any]:
         inventory = model_inventory()

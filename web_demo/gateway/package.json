@@ -1,0 +1,10 @@
+{
+  "name": "roadwatch-gateway",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "express": "5.1.0",
+    "http-proxy": "1.18.1"
+  }
+}
