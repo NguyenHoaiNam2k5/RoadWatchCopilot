@@ -277,11 +277,13 @@
 | Trịnh Quốc Trọng | Auto start/stop instance AWS và sửa cấu hình Edge GPU | ✅ Done | `edge_agent/src/app.py`, `requirements.txt` | — |
 | Trịnh Quốc Trọng | Tích hợp end-to-end nhánh biển báo và polling trạng thái deploy | ✅ Done | `Layer1/perception.py`, `contracts.py` (PR #18) | — |
 | Lê Kim Nam | Tích hợp SLM explanation bất đồng bộ, queue/fallback và hiển thị Engineer Console | ✅ Done | SLM không nằm trong critical path, thiếu asset thì deterministic fallback | — |
+| Nguyễn Hoài Nam | Kiểm tra và hoàn thiện TTS | ✅ Done | Rà soát luồng tổng hợp/phát giọng nói, xử lý các lỗi ảnh hưởng đến cảnh báo âm thanh và hoàn thiện trải nghiệm TTS tiếng Việt | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Đưa hệ thống lên mô hình edge–cloud trên AWS, có tự bật/tắt instance để tiết kiệm chi phí.
 - **Lê Kim Nam:** Giới hạn SLM ở vai trò giải thích và bảo đảm hệ thống vẫn hoạt động khi SLM không khả dụng.
+- **Nguyễn Hoài Nam:** Kiểm tra và hoàn thiện luồng TTS để cảnh báo âm thanh hoạt động ổn định, rõ ràng hơn.
 
 ---
 
@@ -306,11 +308,13 @@
 | Trịnh Quốc Trọng | Thiết kế kiến trúc HydraNet và Head 2 (đèn giao thông) | ✅ Done | `training/models/hydranet.py`, `head2_traffic_light.py`, `ARCH_AND_TRAINING_SOLUTIONS.md`, `architecture_decisions.md` — 8 file, +771 | — |
 | Trịnh Quốc Trọng | Công cụ chuẩn bị và kiểm tra dataset | ✅ Done | `tools/dataset_processor/prepare_dataset.py`, `visualize_dataset.py` | — |
 | Lê Kim Nam | Tối ưu streaming/display FPS, chỉnh Driver HUD/Engineer layout và playback UX | ✅ Done | Video giữ aspect ratio; metric và event history rõ hơn | — |
+| Nguyễn Hoài Nam | Kiểm tra và hoàn thiện algorithm | ✅ Done | Rà soát luồng perception, tracking, risk và event; hiệu chỉnh các trường hợp biên để thuật toán hoạt động ổn định hơn | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Chốt kiến trúc multi-head dùng chung backbone và ghi lại lý do từng quyết định thiết kế.
 - **Lê Kim Nam:** Chuẩn hóa UI theo màn hình xe, tách Driver HUD/Engineer Console và bảo toàn tỷ lệ video.
+- **Nguyễn Hoài Nam:** Kiểm tra và hoàn thiện thuật toán, cải thiện tính ổn định của luồng phát hiện và cảnh báo.
 
 ---
 
@@ -396,7 +400,9 @@
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
 | Lê Kim Nam | Snapshot toàn bộ P-162/main/docs và tái cấu trúc tài liệu theo RoadWatch | ✅ Done | 57 file gốc được sao chép; core docs/guide được contextualize trong `phase2/docs` | — |
+| Nguyễn Hoài Nam | Hoàn thiện video demo sản phẩm | ✅ Done | Chốt nội dung, tình huống minh họa và luồng trình diễn các tính năng chính của RoadWatch | — |
 
 **Tổng kết ngày:**
 
 - **Lê Kim Nam:** Hoàn tất bộ tài liệu phase 2 có thể đối chiếu, giới thiệu, phát triển tiếp và fallback về source commit.
+- **Nguyễn Hoài Nam:** Hoàn thiện video demo phục vụ đánh giá và trình bày sản phẩm RoadWatch.
