@@ -291,6 +291,26 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260901-034 — Đưa EC2/GCP runbook vào docs
+
+**PRE-WORK**
+
+- Ngày: 2026-09-01.
+- Trạng thái: `IN_PROGRESS`.
+- Mục tiêu: chuyển runbook triển khai cá nhân từ `web_demo/individual/` vào `docs/`, cập nhật toàn bộ link nội bộ và loại bỏ thư mục cũ rỗng.
+- Baseline: `web_demo/individual/` chỉ chứa `DEPLOY_PERSONAL_EC2_GCP.md`; target `docs/DEPLOY_PERSONAL_EC2_GCP.md` chưa tồn tại; README và deployment guide có đúng hai link cũ.
+- Phạm vi: đổi tên/move một Markdown, `README.md`, `docs/DEPLOYMENT.md` và ledger; không thay nội dung hướng dẫn, runtime, cloud hoặc asset.
+- DoD: runbook có vị trí `docs/`, hai link nội bộ hợp lệ, `web_demo/individual/` không còn tồn tại, diff check pass và chỉ commit các file tài liệu liên quan.
+- Guardrail/rollback: chỉ move Git-tracked Markdown đã xác nhận; không xóa asset/cache khác. Rollback là revert commit.
+
+**POST-WORK — 2026-09-01**
+
+- Trạng thái: `PASS`.
+- Đã git-move `web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md` sang `docs/DEPLOY_PERSONAL_EC2_GCP.md`; thư mục nguồn chỉ có file này nên đã được loại bỏ khi rỗng.
+- Đã cập nhật hai link tham chiếu trong `README.md` và `docs/DEPLOYMENT.md` về đường dẫn mới.
+- Evidence: trước move đã xác minh target chưa tồn tại và chỉ có đúng hai link cũ; sau move chạy search link cũ và `git diff --check`. Không thay đổi runtime/deploy/infrastructure.
+- Release/rollback: commit riêng trên `main`; revert commit sẽ trả lại đường dẫn và link cũ.
+
 ### WORK-20260901-033 — Đồng bộ README và Public GCP deployment
 
 **PRE-WORK**

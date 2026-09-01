@@ -79,7 +79,7 @@ Khi thêm Driver 2/3, clone template EC2 sau gate Driver 1, cấp origin riêng 
 set biến gateway tương ứng. Rollback bằng cách chuyển Cloud Run về revision
 trước hoặc đưa origin driver về instance/release trước; không rollback bằng
 xóa model/video đang dùng. Runbook đầy đủ:
-[`web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md`](../web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md).
+[`docs/DEPLOY_PERSONAL_EC2_GCP.md`](DEPLOY_PERSONAL_EC2_GCP.md).
 
 ## 4. AAOS Emulator
 

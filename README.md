@@ -24,7 +24,7 @@ Browser HTTPS
 Cloud Run không chạy model, không giữ inference session và không chứa model/video.
 Mọi `/api/*` được gateway chuyển tiếp đến EC2 của driver đã chọn; mỗi driver có
 state, model và media riêng. Hướng dẫn tái lập EC2 + Cloud Run, upload video và
-rollback nằm tại [`web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md`](web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md).
+rollback nằm tại [`docs/DEPLOY_PERSONAL_EC2_GCP.md`](docs/DEPLOY_PERSONAL_EC2_GCP.md).
 
 ---
 
