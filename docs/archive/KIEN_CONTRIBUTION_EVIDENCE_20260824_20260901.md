@@ -20,6 +20,11 @@ tiên trực tiếp của `main`.
 
 ## Cách đánh giá evidence
 
+- Các hoạt động nghiên cứu, thiết kế, kiểm thử vận hành và biên tập slide trong
+  Worklog được đối chiếu từ hai log cục bộ không commit:
+  `.ai-log/archive/2026-08-28.jsonl` và
+  `.ai-log/archive/2026-09-01.jsonl`. Log giữ prompt/thời điểm; Worklog chỉ
+  tóm tắt hoạt động và kết quả, không sao chép nội dung hội thoại.
 - Benchmark ngày 28/08 là độc lập: không bao gồm video, perception, API,
   Cloud Run, queue contention hay cold start. Vì vậy Worklog chỉ dùng nó để
   chứng minh valid rate/latency sinh SLM, không dùng để claim hiệu năng E2E.

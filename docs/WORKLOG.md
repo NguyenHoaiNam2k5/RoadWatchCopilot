@@ -282,12 +282,14 @@
 | Trịnh Quốc Trọng | Tích hợp end-to-end nhánh biển báo và polling trạng thái deploy | ✅ Done | `Layer1/perception.py`, `contracts.py` (PR #18) | — |
 | Lê Kim Nam | Tích hợp SLM explanation bất đồng bộ, queue/fallback và hiển thị Engineer Console | ✅ Done | SLM không nằm trong critical path, thiếu asset thì deterministic fallback | — |
 | Nguyễn Hoài Nam | Kiểm tra và hoàn thiện TTS | ✅ Done | Rà soát luồng tổng hợp/phát giọng nói, xử lý các lỗi ảnh hưởng đến cảnh báo âm thanh và hoàn thiện trải nghiệm TTS tiếng Việt | — |
+| Đỗ Trung Kiên | Nghiên cứu product positioning và biên tập deck RoadWatch | ✅ Done | Rà narrative giải pháp/hệ thống/giá trị, rà claim cạnh tranh–thị trường theo evidence; tạo phương án trực quan cho slide tính năng và thị trường, tránh diễn giải quá mức về AAOS/OEM camera | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Đưa hệ thống lên mô hình edge–cloud trên AWS, có tự bật/tắt instance để tiết kiệm chi phí.
 - **Lê Kim Nam:** Giới hạn SLM ở vai trò giải thích và bảo đảm hệ thống vẫn hoạt động khi SLM không khả dụng.
 - **Nguyễn Hoài Nam:** Kiểm tra và hoàn thiện luồng TTS để cảnh báo âm thanh hoạt động ổn định, rõ ràng hơn.
+- **Đỗ Trung Kiên:** Chuẩn hóa cách kể câu chuyện sản phẩm từ kỹ thuật sang giá trị, đồng thời giữ rõ giới hạn evidence và khả năng tương thích triển khai.
 
 ---
 
@@ -297,11 +299,13 @@
 | ------ | ---- | ------ | ------ | ---- |
 | Trịnh Quốc Trọng | Cập nhật kiến trúc Layer 1 thế hệ mới với Traffic Light Head (H5) | ✅ Done | `docs/ARCHITECTURE.md` (+62 dòng) | — |
 | Lê Kim Nam | Xử lý seek/pause/video switch, audio dedupe, single owner và service-worker cache | ✅ Done | Session isolation, audio overlap prevention và UI v4 | — |
+| Đỗ Trung Kiên | Khảo sát `training/roadwatch_v2` và đường chạy có quan sát | ✅ Done | So sánh với RoadWatch trước đó, rà hướng local/EC2, asset và trace/metric cần quan sát để bắt lỗi runtime trước khi thay đổi logic | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Bổ sung nhánh nhận diện đèn giao thông vào thiết kế Layer 1.
 - **Lê Kim Nam:** Giải quyết lỗi giữ nhầm video/audio giữa các session và ngăn phát TTS trùng.
+- **Đỗ Trung Kiên:** Xác định baseline cần đo và khả năng observability trước khi tối ưu/integrate model.
 
 ---
 
@@ -313,12 +317,15 @@
 | Trịnh Quốc Trọng | Công cụ chuẩn bị và kiểm tra dataset | ✅ Done | `tools/dataset_processor/prepare_dataset.py`, `visualize_dataset.py` | — |
 | Lê Kim Nam | Tối ưu streaming/display FPS, chỉnh Driver HUD/Engineer layout và playback UX | ✅ Done | Video giữ aspect ratio; metric và event history rõ hơn | — |
 | Nguyễn Hoài Nam | Kiểm tra và hoàn thiện algorithm | ✅ Done | Rà soát luồng perception, tracking, risk và event; hiệu chỉnh các trường hợp biên để thuật toán hoạt động ổn định hơn | — |
+| Đỗ Trung Kiên | Triển khai/đánh giá baseline `roadwatch_v2` trên EC2 GPU | ✅ Done | Chuẩn bị model/video, kiểm tra model object–lane–sign; lần theo chênh lệch UI p95 và E2E latency, frame sampling, polling/buffer và ảnh hưởng upload video | — |
+| Đỗ Trung Kiên | Nghiên cứu phương án perception và streaming | ✅ Done | Đánh giá YOLOPv2 so với detector riêng, vai trò lane mask/line và phương án giữ phân tách model để có thể so sánh chất lượng–độ trễ | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Chốt kiến trúc multi-head dùng chung backbone và ghi lại lý do từng quyết định thiết kế.
 - **Lê Kim Nam:** Chuẩn hóa UI theo màn hình xe, tách Driver HUD/Engineer Console và bảo toàn tỷ lệ video.
 - **Nguyễn Hoài Nam:** Kiểm tra và hoàn thiện thuật toán, cải thiện tính ổn định của luồng phát hiện và cảnh báo.
+- **Đỗ Trung Kiên:** Làm rõ phạm vi latency thực đo và các trade-off giữa chất lượng perception, sampling và streaming trước khi chọn hướng tối ưu.
 
 ---
 
@@ -330,11 +337,14 @@
 | Trịnh Quốc Trọng | Nhật ký huấn luyện AWS EC2 và phương pháp lược dữ liệu | ✅ Done | `training/AWS_EC2_TRAINING_LOG.md`; script lọc dữ liệu và config subset cho train trên AWS | — |
 | Trịnh Quốc Trọng | Dọn thư mục Kaggle cũ và cập nhật `backbone_yolov12s` | ✅ Done | 18 file, +921/−498 | — |
 | Lê Kim Nam | Thiết kế và tích hợp Traffic Context v1: dense mode, selective audio, context beep | ✅ Done | Dense traffic an toàn giảm audio; critical vẫn preempt | — |
+| Đỗ Trung Kiên | Thiết kế phạm vi SLM và quality gate cho RoadWatch | ✅ Done | Phân tích use case có ích so với rule/template, chốt SLM chỉ tạo giải thích sau event; xác định payload evidence, prompt theo event, validator/fallback và yêu cầu chạy bất đồng bộ | — |
+| Đỗ Trung Kiên | Nghiên cứu runtime SLM edge và kế hoạch benchmark | ✅ Done | So sánh CPU/GPU ONNX, Qwen 0.5B/1.7B quantized, TensorRT/TensorRT-LLM; chọn hướng ONNX GPU cùng runtime, benchmark độc lập trước khi tích hợp E2E | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Chuyển hướng huấn luyện sang EC2 và bắt đầu ghi nhật ký huấn luyện làm tài liệu tra cứu.
 - **Lê Kim Nam:** Giảm cảnh báo quá tải trong giao thông đông bằng context engine, selective audio và hysteresis.
+- **Đỗ Trung Kiên:** Chuyển mục tiêu SLM từ “nói cảnh báo tự nhiên” sang diễn giải có evidence cho kỹ sư, không tranh quyền với rule engine/TTS safety path.
 
 ---
 
@@ -347,12 +357,14 @@
 | Trịnh Quốc Trọng | Chạy pha tắt mosaic cho model biển báo (RTX 3060) | ✅ Done | `runs/signs_nomosaic` — 12 epoch, 1h35, `batch 6 @1280` (~8/12 GB VRAM) | 1.6h |
 | Trịnh Quốc Trọng | Mở rộng nhật ký huấn luyện | ✅ Done | `AWS_EC2_TRAINING_LOG.md` — thêm mục C.5–C.8 (Tầng 1 hợp nhất, ByteTrack, OCR, Docker) và bài học D.12–D.17 | — |
 | Lê Kim Nam | Hoàn thiện TTS duplicate fix, Piper fingerprint, canonical message và fallback provider | ✅ Done | Không dùng browser voice ngẫu nhiên; WAV có namespace/hash | — |
+| Đỗ Trung Kiên | Rà dữ liệu đầu vào, prompt và tiêu chí valid cho FCW | ✅ Done | Dùng metadata risk/tracking thực tế thay vì text tự do; thử one-shot, JSON compact, một câu tiếng Việt có nguyên nhân/evidence/ngưỡng và guardrail chống hallucination | — |
 | Đỗ Trung Kiên | Tích hợp diễn giải SLM ONNX bất đồng bộ và chuẩn hóa asset | ✅ Done | Prompt/validator theo event, worker FIFO có fallback ngoài critical path; ghi package Qwen2.5-0.5B ONNX Q4F16, checksum và Drive distribution. Commit `1bb4b4d`, `5933716`, `755e46f` | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Truy ra nguyên nhân hộp bao không khít của model biển báo và chạy pha sửa; hệ thống hoá các bài học đã rút vào nhật ký huấn luyện.
 - **Lê Kim Nam:** Khóa audio owner và model Piper chính thức để banner, TTS và cache dùng cùng một nguồn sự thật.
+- **Đỗ Trung Kiên:** Khóa cấu trúc đầu vào/đầu ra có thể validate trước khi biến SLM thành extension của pipeline.
 - **Đỗ Trung Kiên:** Đưa SLM vào vai trò diễn giải có validator/fallback, không để model ngôn ngữ chặn cảnh báo deterministic.
 
 ---
@@ -368,6 +380,7 @@
 | Trịnh Quốc Trọng | Sao lưu toàn bộ artifact từ EC2 trước khi dừng máy | ✅ Done | 380 MB về repo (`runs_ec2/`, logs, dataset manifest), `best.pt` đối chiếu **md5 khớp** | — |
 | Trịnh Quốc Trọng | Cập nhật tài liệu kỹ thuật | ✅ Done | `AWS_EC2_TRAINING_LOG.md` **66 → 1.018 dòng** (so với bản commit 27/08), thêm bài học D.18–D.19; `LAYER1_MODEL_PLAN.md` (592 dòng); `detection_yolo26s/TRAINING_REPORT.md` | — |
 | Lê Kim Nam | Kiểm tra model candidate, lane candidate, cloud/AAOS feasibility và tài liệu doanh nghiệp | ✅ Done | Phân biệt Active/Candidate/Blocked, không claim Jetson/VinFast khi chưa có bằng chứng | — |
+| Đỗ Trung Kiên | Tối ưu đường benchmark ONNX CUDA ARM64 | ✅ Done | Chẩn đoán giới hạn RAM khi build ONNX Runtime trên `g5g.xlarge`, kiểm soát parallelism/swap và xác minh CUDA provider trước khi đo Qwen 0.5B/1.7B | — |
 | Đỗ Trung Kiên | Xây benchmark ONNX SLM tái lập được cho 8 event | ✅ Done | Dùng cùng prompt/validator runtime; baseline CUDA ARM64 Qwen2.5-0.5B Q4F16 đạt 99/99 output hợp lệ trong phạm vi benchmark độc lập. Commit `442562d`; script/report tại `eval/slm_onnx_benchmark/` | — |
 
 **Tổng kết ngày:**
@@ -375,6 +388,7 @@
 - **Trịnh Quốc Trọng:** Hai model Layer 1 chính đều lên số đo mới và đã kiểm chứng trên dashcam thật, không chỉ trên tập val.
 - **Trịnh Quốc Trọng:** Ba giả thuyết kỹ thuật bị chính phép đo bác bỏ (`imgsz` cứu vật nhỏ, P2/4 cho biển tam giác, tắt mosaic cho detection) — đều đã ghi lại thành bài học D.18 thay vì bỏ qua.
 - **Lê Kim Nam:** Đánh giá ứng viên theo event-level evidence và giữ rõ ranh giới giữa demo replay, edge target và tích hợp xe thật.
+- **Đỗ Trung Kiên:** Hoàn tất lựa chọn Qwen 0.5B theo quality/latency benchmark và tách rõ latency sinh ngôn ngữ khỏi metric E2E.
 - **Đỗ Trung Kiên:** Có baseline chất lượng/latency cho đường diễn giải SLM; số đo không được dùng thay cho latency E2E của RoadWatch.
 
 ---
@@ -384,11 +398,14 @@
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
 | Lê Kim Nam | Hợp nhất landing page P-162 với RoadWatch Copilot, chuẩn hóa README, Drive asset bootstrap và package release | ✅ Done | `roadwatch_copilot` có local/GCP/AAOS documentation và asset không commit | — |
+| Đỗ Trung Kiên | Kiểm thử release `main` mới trên EC2 và so sánh hai source tree | ✅ Done | Port phần SLM đã kiểm chứng sang base mới, chạy replay end-to-end; phân tích sự khác nhau của FPS cap và phạm vi đo E2E trước khi chọn release chuẩn | — |
 | Đỗ Trung Kiên | Port SLM CUDA theo `web_demo` base mới và hiệu chỉnh evidence | ✅ Done | Đưa SLM ONNX CUDA lên base mới, sửa payload diễn giải cut-in và chuyển speed classifier sang ONNX CUDA. Commit `2a0bf28`, `2143e1b`, `bd1aefd` | — |
+| Đỗ Trung Kiên | Thiết kế Cloud Run gateway cho demo đa driver | ✅ Done | Chốt Cloud Run chỉ serve React/gateway, route theo credential driver tới EC2 GPU stateful; giới hạn upload và không đưa model/video/inference vào GCP | — |
 
 **Tổng kết ngày:**
 
 - **Lê Kim Nam:** Chuẩn hóa package RoadWatch để người khác có thể clone, tải asset và chạy đúng luồng E2E.
+- **Đỗ Trung Kiên:** Xác nhận release EC2 mới bằng replay/metric rồi mới tách public UI/gateway khỏi inference GPU.
 - **Đỗ Trung Kiên:** Đồng bộ đường SLM/perception CUDA với base mới thay vì giữ implementation cũ tách rời.
 
 ---
@@ -398,11 +415,14 @@
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
 | Lê Kim Nam | Chốt UI/UX mockup, bảo đảm video không méo, kiểm tra performance và fallback | ✅ Done | Driver/Engineer HUD thống nhất, có evidence QA | — |
+| Đỗ Trung Kiên | Hoàn thiện và kiểm thử demo Cloud Run → EC2 theo driver | ✅ Done | Sửa frontend/gateway, TTS và upload; tạo Driver 2 từ template, route độc lập với Driver 1, kiểm tra session isolation và vận hành start/stop instance | — |
 | Đỗ Trung Kiên | Chốt checkpoint deploy demo EC2/GCP | ✅ Done | Luồng browser → Cloud Run gateway → EC2 GPU stateful theo driver; model và inference chỉ nằm trên EC2. Commit `93c16e2` | — |
+| Đỗ Trung Kiên | Rà chất lượng cảnh báo và nội dung trình bày kỹ thuật | ✅ Done | Kiểm tra replay/time window các event lane/FCW, đánh giá hoán đổi detector YOLO11n–YOLOP; đồng thời xây phương án slide market/kiến trúc và báo cáo tài nguyên | — |
 
 **Tổng kết ngày:**
 
 - **Lê Kim Nam:** Hoàn thiện trải nghiệm Driver/Engineer theo bố cục màn hình xe và giữ an toàn khi hiệu năng suy giảm.
+- **Đỗ Trung Kiên:** Chứng minh được demo đa driver từ public gateway tới EC2 riêng, đồng thời ghi nhận các vấn đề perception/LDW cần tiếp tục hiệu chỉnh bằng replay evidence.
 - **Đỗ Trung Kiên:** Ghi lại checkpoint để tái lập đường demo EC2/GCP, tách gateway public khỏi inference GPU.
 
 ---
@@ -412,8 +432,11 @@
 | Member | Task | Status | Output | Time |
 | ------ | ---- | ------ | ------ | ---- |
 | Lê Kim Nam | Snapshot toàn bộ P-162/main/docs và tái cấu trúc tài liệu theo RoadWatch | ✅ Done | 57 file gốc được sao chép; core docs/guide được contextualize trong `phase2/docs` | — |
+| Đỗ Trung Kiên | Đánh giá kỹ thuật end-to-end và trực quan hóa KPI tài nguyên | ✅ Done | Đo processed FPS, p95 latency, CPU/RAM/GPU/VRAM trên `test_video1.mp4`; tạo các phương án slide KPI để trình bày mức sử dụng tài nguyên thay vì chỉ báo cáo text | — |
+| Đỗ Trung Kiên | Hòa giải nhánh demo EC2/GCP vào `main` | ✅ Done | Resolve có chọn lọc để giữ landing/router `main` cùng dashboard, gateway, driver routing và SLM; kiểm tra build/test trước khi merge để người khác vẫn clone/chạy local được | — |
 
 **Tổng kết ngày:**
 
 - **Lê Kim Nam:** Hoàn tất bộ tài liệu phase 2 có thể đối chiếu, giới thiệu, phát triển tiếp và fallback về source commit.
 - **Nguyễn Hoài Nam:** Hoàn thiện video demo phục vụ đánh giá và trình bày sản phẩm RoadWatch.
+- **Đỗ Trung Kiên:** Đưa demo EC2/GCP và evidence hiệu năng về `main`, đồng thời giữ ranh giới chạy local, Cloud Run gateway và inference GPU.
