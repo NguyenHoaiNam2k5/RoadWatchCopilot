@@ -281,11 +281,13 @@
 | Trịnh Quốc Trọng | Auto start/stop instance AWS và sửa cấu hình Edge GPU | ✅ Done | `edge_agent/src/app.py`, `requirements.txt` | — |
 | Trịnh Quốc Trọng | Tích hợp end-to-end nhánh biển báo và polling trạng thái deploy | ✅ Done | `Layer1/perception.py`, `contracts.py` (PR #18) | — |
 | Lê Kim Nam | Tích hợp SLM explanation bất đồng bộ, queue/fallback và hiển thị Engineer Console | ✅ Done | SLM không nằm trong critical path, thiếu asset thì deterministic fallback | — |
+| Nguyễn Hoài Nam | Kiểm tra và hoàn thiện TTS | ✅ Done | Rà soát luồng tổng hợp/phát giọng nói, xử lý các lỗi ảnh hưởng đến cảnh báo âm thanh và hoàn thiện trải nghiệm TTS tiếng Việt | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Đưa hệ thống lên mô hình edge–cloud trên AWS, có tự bật/tắt instance để tiết kiệm chi phí.
 - **Lê Kim Nam:** Giới hạn SLM ở vai trò giải thích và bảo đảm hệ thống vẫn hoạt động khi SLM không khả dụng.
+- **Nguyễn Hoài Nam:** Kiểm tra và hoàn thiện luồng TTS để cảnh báo âm thanh hoạt động ổn định, rõ ràng hơn.
 
 ---
 
@@ -310,11 +312,13 @@
 | Trịnh Quốc Trọng | Thiết kế kiến trúc HydraNet và Head 2 (đèn giao thông) | ✅ Done | `training/models/hydranet.py`, `head2_traffic_light.py`, `ARCH_AND_TRAINING_SOLUTIONS.md`, `architecture_decisions.md` — 8 file, +771 | — |
 | Trịnh Quốc Trọng | Công cụ chuẩn bị và kiểm tra dataset | ✅ Done | `tools/dataset_processor/prepare_dataset.py`, `visualize_dataset.py` | — |
 | Lê Kim Nam | Tối ưu streaming/display FPS, chỉnh Driver HUD/Engineer layout và playback UX | ✅ Done | Video giữ aspect ratio; metric và event history rõ hơn | — |
+| Nguyễn Hoài Nam | Kiểm tra và hoàn thiện algorithm | ✅ Done | Rà soát luồng perception, tracking, risk và event; hiệu chỉnh các trường hợp biên để thuật toán hoạt động ổn định hơn | — |
 
 **Tổng kết ngày:**
 
 - **Trịnh Quốc Trọng:** Chốt kiến trúc multi-head dùng chung backbone và ghi lại lý do từng quyết định thiết kế.
 - **Lê Kim Nam:** Chuẩn hóa UI theo màn hình xe, tách Driver HUD/Engineer Console và bảo toàn tỷ lệ video.
+- **Nguyễn Hoài Nam:** Kiểm tra và hoàn thiện thuật toán, cải thiện tính ổn định của luồng phát hiện và cảnh báo.
 
 ---
 
@@ -404,3 +408,32 @@
 **Tổng kết ngày:**
 
 - **Lê Kim Nam:** Hoàn tất bộ tài liệu phase 2 có thể đối chiếu, giới thiệu, phát triển tiếp và fallback về source commit.
+- **Nguyễn Hoài Nam:** Hoàn thiện video demo phục vụ đánh giá và trình bày sản phẩm RoadWatch.
+
+---
+
+## 2026-08-28 đến 2026-09-01 — Đỗ Trung Kiên: SLM ONNX và đường triển khai demo
+
+> Mục này bổ sung theo lịch sử commit và evidence kỹ thuật; không sửa hay thay
+> thế ghi nhận của các thành viên khác ở trên. Chi tiết provenance và giới hạn
+> audit: [`docs/archive/KIEN_CONTRIBUTION_EVIDENCE_20260824_20260901.md`](archive/KIEN_CONTRIBUTION_EVIDENCE_20260824_20260901.md).
+
+| Thời điểm | Công việc | Kết quả/bằng chứng |
+| --- | --- | --- |
+| 28/08 | Thiết kế SLM theo ranh giới safety | Xây prompt ngắn theo từng event với payload JSON, one-shot và validator để giải thích đúng object/evidence/ngưỡng; SLM chỉ chạy sau deterministic accepted event, ngoài critical path. Commit `1bb4b4d`. |
+| 28/08 | Thiết kế lifecycle bất đồng bộ | Đưa worker FIFO có hàng đợi giới hạn, deadline queue, lifecycle persistence và deterministic fallback khi asset/model/validator không khả dụng; tránh để sinh ngôn ngữ làm chậm cảnh báo. Commit `1bb4b4d`. |
+| 28/08 | Chuẩn hóa model asset | Ghi package Qwen2.5-0.5B ONNX Q4F16, tokenizer/config/checksum và Drive distribution; model không commit vào Git. Commit `5933716`, `755e46f`. |
+| 29/08 | Đo benchmark độc lập 8 loại event | Chạy Qwen2.5-0.5B ONNX CUDA ARM64, greedy, 128 token, ba repeats/case: 99/99 output qua validator trên baseline; P95 full theo event 0,995–2,821 s, TTFT P50 68,8–128,1 ms. Script và report tái lập: [`eval/slm_onnx_benchmark/`](../eval/slm_onnx_benchmark/). |
+| 30/08 | Port/tối ưu CUDA runtime theo base `web_demo` mới | Đối chiếu runtime ONNX CUDA, sửa payload giải thích cut-in và đưa speed classifier qua ONNX CUDA. Commit `2a0bf28`, `2143e1b`, `bd1aefd`; không cherry-pick nguyên commit vào `main` vì runtime hiện tại đã phát triển tiếp. |
+| 30/08–31/08 | Đóng gói checkpoint EC2 + Cloud Run gateway | Chuẩn hóa demo tách browser → Cloud Run gateway → EC2 GPU stateful theo driver; model/inference chỉ ở EC2. Mốc source `93c16e2`, runbook hiện hành: [`docs/DEPLOY_PERSONAL_EC2_GCP.md`](DEPLOY_PERSONAL_EC2_GCP.md). |
+| 01/09 | Đối chiếu deliverable với `main` | Chỉ đưa benchmark tái lập và report tóm tắt vào `main`; không merge thẳng branch SLM/deploy cũ để tránh ghi đè logic `web_demo` mới, giữ archive provenance để reviewer vẫn audit được đóng góp. |
+
+### Kết quả và giới hạn
+
+- Qwen2.5-0.5B được chọn cho đường diễn giải vì baseline validator đạt 100% trên
+  các case đã đo; đây là **quality gate của output**, không phải accuracy của
+  perception hay safety validation.
+- Latency sinh SLM cỡ giây nên phù hợp với Engineer Console/asynchronous report,
+  không phù hợp để đặt vào vòng cảnh báo khẩn cấp.
+- Benchmark không tuyên bố E2E FPS/latency. E2E phải đo riêng với video, model
+  heads, queue, GPU contention và Cloud Run gateway.
