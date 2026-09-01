@@ -1,46 +1,81 @@
-# Hướng dẫn Triển khai Hệ thống (Deployment Guide)
+# RoadWatch Deployment Guide
 
-RoadWatch Copilot hỗ trợ hai chế độ triển khai: **Local Monolithic** (dành cho lập trình viên phát triển) và **Distributed Edge-Cloud** (dành cho thực tế hoặc AWS).
+Tài liệu này mô tả bốn plane triển khai. Critical warning phải hướng tới edge;
+public cloud chỉ là evaluation/dashboard plane khi chưa có vehicle integration.
 
-## 1. Triển khai Phát triển (Local Dev)
-Sử dụng trên PC/Laptop để lập trình và test toàn bộ hệ thống (AI, Backend, Frontend) trên cùng 1 máy.
+## 1. Local Windows — đường chạy demo chính
 
-**Lệnh khởi chạy:**
+Máy phát triển hiện tại là Windows x64. Local dùng cho replay, UI, test và benchmark; không dùng full fine-tune.
+
+```powershell
+.\scripts\setup.ps1
+.\scripts\start.ps1
+```
+
+Có thể chọn runtime DirectML/CPU theo cấu hình đã được kiểm chứng. Model và video
+nặng được tải ngoài Git theo README; không đặt secret vào source.
+
+## 2. Local Docker
+
 ```bash
 docker compose up -d --build
-```
-Hệ thống sẽ dùng file `docker-compose.yml` ở thư mục gốc. Biến môi trường sẽ tự động kết nối qua mạng nội bộ Docker.
-
----
-
-## 2. Triển khai Phân tán (AWS / Edge-Cloud)
-Sử dụng khi bạn muốn đặt cục AI (Edge Agent) trên xe / máy chủ GPU, và đặt Web Dashboard (Cloud Node) trên một máy chủ Public khác (ví dụ EC2 t3.medium).
-
-### 2.1. Tại máy Edge (Xe hoặc AWS EC2 GPU)
-Máy này chịu trách nhiệm chạy các mô hình AI.
-
-**Lệnh khởi chạy:**
-```bash
-docker compose -f docker-compose.edge.yml up -d --build
-```
-*Lưu ý: Nếu Edge là một máy NVIDIA Jetson Orin NX (chip ARM64), hãy chỉnh sửa `docker-compose.edge.yml` thay dòng `dockerfile: Dockerfile.backend` thành `dockerfile: Dockerfile.jetson` để tương thích phần cứng!*
-
-### 2.2. Tại máy Cloud (Web Server)
-Máy này chịu trách nhiệm phục vụ giao diện Web. Cần đảm bảo kết nối được về máy Edge.
-
-**Bước 1: Cấu hình địa chỉ trỏ về máy Edge**
-Tạo file `.env` ở thư mục gốc chứa source code trên máy Cloud:
-```bash
-echo "EDGE_AGENT_URL=http://<IP-CỦA-MÁY-EDGE>:8001" > .env
+docker compose logs -f
+docker compose down
 ```
 
-**Bước 2: Khởi chạy**
-```bash
-docker compose -f docker-compose.cloud.yml up -d --build
+Kiểm tra `GET /api/health` trước khi mở frontend. Database, upload và cache phải
+được mount vào volume phù hợp; container không được phát actuator command.
+
+## 3. Public GCP — evaluation plane
+
+GCP phục vụ dashboard, replay và HITL cho ban tổ chức. Luồng an toàn là:
+
+```text
+Browser → Cloud Run Web/API → allowlisted model/media assets
+       → bounded replay worker → status/events/audio → Browser
 ```
 
-Web sẽ chạy ở port `80` (Frontend) và port `8005` (Backend).
+Khuyến nghị:
 
-## 3. Kiến trúc Multi-Architecture Docker
-- `Dockerfile.backend`: Build cho x86_64 (Intel/AMD) với thư viện `cu118`.
-- `Dockerfile.jetson`: Build riêng cho nền tảng ARM64 (L4T) của Jetson, sử dụng Base Image của NVIDIA, tránh bị lỗi mất GPU khi cài thư viện qua `pip`.
+- Cloud Run cho FastAPI/web service.
+- Cloud Storage cho model/video/voice đã được allowlist và checksum.
+- Artifact Registry cho container image.
+- Secret Manager cho secret runtime.
+- Cloud Logging/Monitoring cho latency, error và cold start.
+- Không upload model/video vào Git chỉ vì `.gitignore`; cloud phải bootstrap
+  artifact riêng và xác minh hash.
+
+Cloud replay không đại diện cho edge latency. Đo riêng queue time, cold start,
+inference time và E2E P50/P95.
+
+## 4. AAOS Emulator
+
+AAOS app là HMI simulation: import video local, chạy nền và render Driver HUD.
+Khi emulator không truy cập backend host, dùng `10.0.2.2` đúng với Android
+emulator và đảm bảo FastAPI bind `0.0.0.0`; không dùng địa chỉ loopback của
+emulator. GPS phải hiển thị `SIMULATED` hoặc dữ liệu mock, không giả vờ là GPS xe.
+
+```text
+AAOS WebView/HMI → local bridge/API → video replay → HUD/audio
+```
+
+Production integration cần OEM permission, camera service, audio focus, power
+policy và vehicle property contract; hiện chưa có các quyền này.
+
+## 5. ARM64/Jetson readiness
+
+- Đóng gói ARM64 bằng Dockerfile/manifest riêng.
+- Export ONNX và benchmark TensorRT FP16/INT8 trên target thực.
+- Giới hạn thread, batch=1, bounded queue và không chạy SLM trong critical path.
+- EC2 ARM64/GPU chỉ là proxy; không được gọi là benchmark Jetson Orin thật.
+
+## 6. Fallback và release
+
+```text
+Candidate model/runtime
+   ↓ fail health/metric
+Promoted baseline + Piper + Traffic Context off
+```
+
+Giữ revision Cloud Run, image tag, model hash và config hash để rollback. Không
+xóa artifact cũ trong cùng một release window.

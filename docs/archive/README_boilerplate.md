@@ -1,106 +1,56 @@
-# [Tên Dự Án]
+# RoadWatch Copilot — README Blueprint
 
-> Tóm tắt 1 câu: [Vấn đề] → [Giải pháp AI] cho [Target User]
+Đây là bản README blueprint dựa trên template P-162, được điều chỉnh cho
+RoadWatch. README phát hành chính thức nằm ở root của repository sản phẩm.
 
-## Vấn đề (Problem)
+## Vấn đề
 
-Mô tả pain point cụ thể với data/số liệu:
-- Ai đang gặp vấn đề?
-- Vấn đề tốn bao nhiêu thời gian/tiền?
-- Tại sao các giải pháp hiện tại chưa đủ?
+Giao thông hỗn hợp Việt Nam tạo nhiều object trong camera trước. Cảnh báo theo
+box đơn lẻ dễ gây alert fatigue, trong khi cloud-only inference không phù hợp
+cho critical warning có yêu cầu latency thấp.
 
-## Giải pháp (Solution)
+## Giải pháp
 
-Sản phẩm giải quyết vấn đề như thế nào bằng AI:
-- Feature 1: [mô tả]
-- Feature 2: [mô tả]
-- Feature 3: [mô tả]
+- Perception object/sign/lane trên edge.
+- Tracking, path conflict và risk rules có temporal confirmation.
+- Traffic Context phân biệt dense traffic an toàn với nguy cơ ảnh hưởng ego path.
+- AlertGovernor chọn một cảnh báo ưu tiên và chống duplicate.
+- Piper TTS tiếng Việt, beep và HUD; không điều khiển xe.
 
-## Target User
+## Target users
 
-- Primary: [mô tả user chính]
-- Secondary: [mô tả user phụ]
+- Driver: nhận cảnh báo ngắn, rõ đối tượng/vị trí/hành động.
+- Engineer ADAS: replay, HITL, event history, metrics và evidence packet.
 
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
-|-------|-----------|
-| AI Agent | LangGraph + [LLM] |
-| Backend | FastAPI + Python 3.11+ |
-| Frontend | React/Next.js + TypeScript |
-| Database | PostgreSQL / SQLite |
-| DevOps | Docker + GitHub Actions |
+|---|---|
+| Perception | YOLO11/ONNX, traffic-sign detector, YOLOP/TwinLiteNet |
+| Tracking/Risk | ByteTrack-style association, deterministic Python rules |
+| Backend | FastAPI, SQLite, MJPEG/status APIs |
+| Frontend | React, TypeScript, Vite |
+| Audio | Piper `vi_VN-vais1000-medium` |
+| Deployment | Docker, GCP evaluation, AAOS emulator, ARM64 package |
 
 ## Quick Start
 
-```bash
-# 1. Clone repo
-git clone https://github.com/a20-ai-thuc-chien/A20-App-XXX.git
-cd A20-App-XXX
-
-# 2. Setup environment
-cp .env.example .env
-# Edit .env with your API keys
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Run development server
-uvicorn src.main:app --reload
+```powershell
+.\scripts\setup.ps1
+.\scripts\start.ps1
 ```
 
-## Project Structure
+Đọc README root để tải model/media ngoài Git, đăng nhập demo và xử lý fallback.
 
-```
-├── src/
-│   ├── agents/          # LangGraph agent definitions
-│   │   ├── graph.py     # Main graph (nodes + edges)
-│   │   ├── state.py     # State schema
-│   │   ├── nodes/       # Individual nodes
-│   │   └── tools/       # Agent tools
-│   ├── api/             # FastAPI routes
-│   ├── models/          # Pydantic schemas
-│   ├── services/        # Business logic
-│   ├── config.py        # Settings
-│   └── main.py          # App entry point
-├── tests/               # Test suite
-├── docs/                # Documentation
-├── eval/                # Evaluation results
-├── presentation/        # Demo materials
-├── Dockerfile           # Multi-stage build
-├── docker-compose.yml   # Full stack
-└── .github/workflows/   # CI/CD pipelines
-```
+## Safety
 
-## API Endpoints
+RoadWatch chỉ cảnh báo/hỗ trợ. Không tự phanh, đánh lái, tăng ga hoặc gửi lệnh
+đến xe thật. AAOS/Cloud hiện là simulation/evaluation plane nếu chưa có OEM API.
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | /health | Health check |
-| POST | /api/v1/chat | Chat with agent |
-| POST | /api/v1/analyze | Analyze input |
+## Deliverables
 
-## Deliverables Checklist
-
-- [x] Source Code (GitHub)
-- [x] README.md
-- [x] Architecture Diagram (`docs/architecture_diagram.md`)
-- [x] AI Logs (auto-collected)
-- [ ] Live URL / Deploy
-- [ ] Video Demo
-- [ ] Pitch Deck (`presentation/`)
-- [x] Weekly Journal (`JOURNAL.md`)
-- [x] Worklog (`WORKLOG.md`)
-- [ ] Evaluation Evidence (`eval/results/`)
-
-## Team
-
-| Member | Role | Student ID |
-|--------|------|-----------|
-| [Name] | [Role] | [ID] |
-| [Name] | [Role] | [ID] |
-| [Name] | [Role] | [ID] |
-
-## License
-
-MIT
+- Source code và README
+- Architecture diagram
+- Docker/deployment configuration
+- Event/latency/model evaluation evidence
+- Demo UI, AAOS simulation và fallback runbook

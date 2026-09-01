@@ -1,53 +1,67 @@
-# Danh sách Datasets & Benchmarks
+# RoadWatch Datasets và Benchmark Plan
 
-1. **Nhận diện vật thể 2D (2D Object Detection)**
-- COCO Val2017 (Tập Validation): Tiêu chuẩn vàng của thế giới. Tải cực dễ bằng 1 dòng lệnh qua torchvision.datasets hoặc Hugging Face. Dùng để đo chỉ số mAP50 và mAP50-95.
-- BDD100K Object Detection (Tập Val): Bộ dữ liệu giao thông thực tế. Có sẵn dạng công khai trên Hugging Face (`datasets.load_dataset("bdd100k")`), chứa đầy đủ xe máy, ô tô, người đi bộ trong điều kiện đường phố.
+Danh sách dưới đây được chuẩn hóa theo RoadWatch hiện tại. Tên dataset chỉ là
+nguồn tham khảo cho training/evaluation; mọi claim phải có manifest, license,
+split và kết quả chạy thực tế.
 
-2. **Ước lượng chiều sâu (Monocular Depth Estimation)**
-- NYU Depth V2 (Subset): Bài test phổ biến nhất cho chiều sâu. Tải trực tiếp trong 1 giây từ Hugging Face Datasets. Dùng để đo độ sai lệch khoảng cách (Absolute Relative Error - Abs Rel).
-- KITTI Depth Prediction (Tập công khai trên Kaggle): Bản đóng gói sẵn trên Kaggle (không cần vào trang chủ KITTI điền form). Dùng để test khả năng đo khoảng cách mét ($m$) từ 1 camera trước.
+## 1. Object detection
 
-3. **Theo dõi đa mục tiêu ByteTrack (Multi-Object Tracking - MOT)**
-- MOT17 (Validation Set): Đấu trường chuẩn mực cho ByteTrack. Tải file .zip trực tiếp từ trang motchallenge.net hoặc Kaggle mà không cần tạo tài khoản phức tạp. Đo chỉ số MOTA và IDF1.
-- VisDrone-MOT: Bộ test theo dõi góc nhìn giao thông hỗn hợp (xe máy, người đi bộ). Tải mở hoàn toàn từ GitHub/Kaggle, cực kỳ phù hợp với kịch bản xe máy đan xen tại Việt Nam.
+| Nguồn | Vai trò | Trạng thái |
+|---|---|---|
+| COCO road-user classes | Baseline person/bicycle/motorcycle/car/bus/truck | Taxonomy baseline |
+| BDD100K YOLO format | Giao thông đô thị, nhiều xe và người | Dùng cho fine-tune/evaluation |
+| DAWN | Điều kiện thời tiết xấu | Dùng có kiểm soát, phải remap taxonomy |
+| BARD Vehicle Detection | Vehicle domain khác | Cách ly đến khi kiểm tra taxonomy/license |
+| Video target-domain Việt Nam | Night/rain/dense traffic/crossing | Locked replay và pseudo-label review |
 
-4. **Nhận diện hành vi tạt đầu (Cut-in Behavior Detection)**
-- Dashcam Accident Dataset (DAD): Tập video camera hành trình ghi lại các tình huống nguy cơ cao (tạt đầu, phanh gấp). Tải công khai từ GitHub gengshan-y/DAD.
-- Honda Research Institute Driving Dataset (HDD - Cut-in Subset): Tập dữ liệu nhãn hành vi lái xe mở hoàn toàn trên Kaggle, chuyên dùng để test thuật toán phát hiện xe cắt ngang đầu xe.
+Metric bắt buộc: precision, recall, mAP50, mAP50-95 theo class, confusion matrix,
+critical event recall, false alerts/phút và latency P95.
 
-5. **Cảnh báo va chạm FCW tĩnh (Static Forward Collision Warning)**
-- Euro NCAP AEB/FCW Synthetic Test Suite: Bộ kịch bản khoảng cách tĩnh (10m, 5m, 3m) được đóng gói thành các đoạn script Python mở trên GitHub. Chạy thử nghiệm offline trong 5 phút.
-- NHTSA Pre-Crash Scenario Suite (CARLA Town01 Mock): Kịch bản đo khoảng cách an toàn tĩnh dựng sẵn trên simulator CARLA, tải code test miễn phí từ GitHub.
+## 2. Traffic signs
 
-6. **Tính toán Thời gian TTC (Time-to-Collision)**
-- KITTI Raw Video Sequences (Seq 0005 & 0009): Chuỗi khung hình liên tục kèm Ground Truth tốc độ và khoảng cách. Tải trực tiếp file video ngắn từ Kaggle/Hugging Face để test công thức tính $TTC = \frac{Distance}{Relative Speed}$.
-- CARLA Collision Evaluator Script: Bộ script Python công khai trên GitHub dùng để tự động tính độ chính xác của cảnh báo TTC dựa trên file Log video.
+Traffic-sign detector Việt Nam và speed-digit classifier cần đánh giá theo:
 
-7. **Nhận diện vạch kẻ đường (Lane Detection)**
-- TuSimple Lane Detection Benchmark: Bài test dễ làm nhất thế giới cho vạch kẻ đường. Tải file .json và ảnh mở 100% trên GitHub TuSimple/tusimple-benchmark.
-- CULane (Subset trên Kaggle): Bộ test vạch kẻ đường trong điều kiện thực tế (chói sáng, bóng râm). Đã được cộng đồng đưa lên Kaggle tải bằng 1 click.
+- class precision/recall/mAP;
+- temporal continuity;
+- speed value accuracy;
+- multi-sign arbitration;
+- lane relevance và orientation;
+- negative windows không có biển.
 
-8. **Nhận diện vùng an toàn (Drivable Area / Free Space)**
-- BDD100K Drivable Area Subset: Phân vùng khu vực xe có thể di chuyển. Tải bản gán nhãn sẵn trực tiếp qua thư viện datasets của Hugging Face.
-- KITTI Road Dataset: Tải file .zip phân vùng mặt đường trực tiếp từ trang chủ KITTI (phân mục Road) không cần đăng nhập.
+Không phát TTS từ một frame đơn lẻ. Biển mâu thuẫn phải vào ambiguity/HUD-only.
 
-9. **Đọc biển báo giao thông TSR (Traffic Sign Recognition)**
-- GTSRB (German Traffic Sign Recognition Benchmark): Bộ test biển báo phổ biến nhất. Tải tự động bằng 1 dòng code Python: `torchvision.datasets.GTSRB()`.
-- LISA Traffic Sign Dataset: Bộ dữ liệu biển báo giao thông quay bằng camera hành trình, tải mở 100% trên Kaggle.
+## 3. Lane và drivable area
 
-10. **Câu cảnh báo Tiếng Việt động (Dynamic Vietnamese Voice Warning)**
-- VIVOS Dataset: Bộ dữ liệu âm thanh tiếng Việt mở do AILab phát hành. Tải miễn phí 100% để test độ tự nhiên và thời gian trễ (latency) khi phát âm thanh TTS.
-- PhoTTS (Piper-Vietnamese Quality Suite): Tập test chất lượng giọng đọc Tiếng Việt cho các mô hình TTS mỏng nhẹ, tải trực tiếp từ Hugging Face.
+| Nguồn/model | Dùng để đo |
+|---|---|
+| YOLOP | Baseline lane mask + drivable area |
+| UFLDv2 ResNet-18 | Candidate lane geometry, cần lane-count/boundary labels |
+| TwinLiteNet+ Medium | Candidate nhẹ cho lane/drivable segmentation |
+| TuSimple/CULane-style data | Pretraining/reference, không đại diện đầy đủ Việt Nam |
+| Lane review queue RoadWatch | Ground truth target-domain, night/rain/multi-lane |
 
-11. **Ma trận ưu tiên và Lọc nhiễu (Priority Matrix & Noise Filtering)**
-- CARLA ADAS Warning Rules Testbed: Bộ test case dạng code Python (Unit tests) giả lập 20 tình huống cảnh báo chồng lấp (vừa đè vạch vừa có xe tạt đầu) để chấm điểm ma trận quyết định.
-- NuScenes Risk Alert Matrix (JSON Testbed): Tập dữ liệu kịch bản rủi ro trích xuất dạng file .json mở trên GitHub, giúp chạy test độ chính xác của thuật toán lọc nhiễu không cần GPU.
+Metric: lane-count accuracy, boundary F1, boundary jitter, lane quality,
+LDW precision/recall, false LDW/phút và latency/FPS theo condition slice.
 
-12. **Tích hợp SLM Zero-shot (Traffic VLM / SLM Reasoning)**
-- DriveLM (OpenDriveLab / Wayve): Bộ câu hỏi - đáp (VQA) về lý giải tình huống giao thông dành riêng cho các mô hình ngôn ngữ nhỏ/thị giác. Tải file câu hỏi dạng JSON công khai trên Hugging Face.
-- DRAMA (Driving Risk Assessment and Action Dataset): Tập dữ liệu đánh giá lý do gây nguy hiểm và hành động xử lý, tải mở từ GitHub.
+## 4. Tracking và hành vi
 
-13. **Thích ứng môi trường động (Dynamic Environment Adaptation)**
-- BDD100K Night & Rainy Split: Lọc dữ liệu ban đêm và trời mưa từ BDD100K bằng các tag nhãn có sẵn trên Hugging Face để test mô hình khi điều kiện ánh sáng kém.
-- ACDC (Adverse Conditions Dataset with Cityscapes): Bộ benchmark chuyên test AI trong 4 điều kiện thời tiết khắc nghiệt (Mưa, Sương mù, Tuyết, Ban đêm). Tải mở trên Hugging Face/Kaggle.
+- MOT17/VisDrone: tham khảo MOTA/IDF1 và occlusion handling.
+- Dashcam Accident/HDD/CARLA scenarios: tham khảo cut-in/lead-braking;
+  phải kiểm tra license và khác biệt camera geometry trước khi dùng.
+- Fallen rider: taxonomy `upright`, `falling`, `fallen_in_path`,
+  `fallen_outside_path`, `hard_negative`; không trộn nhãn vào person/motorcycle
+  nếu chưa có event annotation.
+
+## 5. Distance/TTC
+
+KITTI/CARLA có thể dùng để kiểm chứng công thức và simulator, nhưng camera
+monocular RoadWatch hiện chưa có calibration/CAN. Runtime chỉ phát image-space
+closing/path-conflict evidence và phải đánh dấu `estimated`.
+
+## 6. Quy tắc dữ liệu
+
+1. Không để cùng một đoạn video xuất hiện ở train và test.
+2. Remap class ID về taxonomy RoadWatch trước khi train.
+3. Lưu license, source URL, checksum, class distribution và manifest.
+4. Human review trước khi biến pseudo-label thành ground truth.
+5. Candidate chỉ được promote sau event regression; mAP tăng đơn lẻ chưa đủ.
