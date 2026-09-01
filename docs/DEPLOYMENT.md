@@ -28,25 +28,58 @@ Kiểm tra `GET /api/health` trước khi mở frontend. Database, upload và ca
 
 ## 3. Public GCP — evaluation plane
 
-GCP phục vụ dashboard, replay và HITL cho ban tổ chức. Luồng an toàn là:
+GCP hiện phục vụ public UI và gateway cho demo; inference không chạy trên Cloud
+Run. Service đang dùng là
+[`c3-app-162`](https://c3-app-162-ivo7erh2oq-as.a.run.app) tại
+`asia-southeast1` trong project `c3-app-162`.
+
+Luồng hiện tại là:
 
 ```text
-Browser → Cloud Run Web/API → allowlisted model/media assets
-       → bounded replay worker → status/events/audio → Browser
+Browser HTTPS
+  → Cloud Run c3-app-162 (React build + gateway)
+  → /api/* proxy theo driver đã đăng nhập
+  → EC2 GPU riêng của driver (FastAPI + model inference + replay + state)
 ```
 
-Khuyến nghị:
+### Boundary bắt buộc
 
-- Cloud Run cho FastAPI/web service.
-- Cloud Storage cho model/video/voice đã được allowlist và checksum.
-- Artifact Registry cho container image.
-- Secret Manager cho secret runtime.
-- Cloud Logging/Monitoring cho latency, error và cold start.
-- Không upload model/video vào Git chỉ vì `.gitignore`; cloud phải bootstrap
-  artifact riêng và xác minh hash.
+- Cloud Run chỉ serve frontend và proxy API; không chứa model, voice, video,
+  database inference hoặc session state.
+- Browser không gọi HTTP trực tiếp tới EC2. Gateway chọn origin qua cấu hình
+  `ROADWATCH_DRIVER_1_ORIGIN`, `ROADWATCH_DRIVER_2_ORIGIN` hoặc
+  `ROADWATCH_DRIVER_3_ORIGIN`; origin không được hard-code vào frontend.
+- Mỗi driver có một EC2 GPU và volume `models/media/data/voices/reports` riêng.
+  Driver 1/2/3 không được dùng chung replay, tracker, event hay upload state.
+- Video upload đi qua API gateway tới EC2 driver đã chọn; Cloud Run không lưu
+  asset upload. Model/video nặng vẫn ngoài Git và được bootstrap trực tiếp vào
+  EC2 theo allowlist + checksum.
+- Artifact Registry chứa image Cloud Run; secret/origin chỉ đặt trong cấu hình
+  runtime, không đưa credential hay Elastic IP vào repository.
 
-Cloud replay không đại diện cho edge latency. Đo riêng queue time, cold start,
-inference time và E2E P50/P95.
+### Kiểm tra và vận hành
+
+```bash
+# Lấy URL/revision đang ready
+gcloud run services describe c3-app-162 \
+  --project c3-app-162 --region asia-southeast1 \
+  --format='value(status.url,status.latestReadyRevisionName)'
+
+# Xem log gateway
+gcloud run services logs read c3-app-162 \
+  --project c3-app-162 --region asia-southeast1 --limit 100
+```
+
+Cloud Run health/HTML `200` chỉ chứng minh UI/gateway sẵn sàng. Gate E2E phải
+đăng nhập đúng driver, chọn hoặc upload video, chạy replay và xác nhận trạng
+thái/frame/event/audio từ EC2 tương ứng. Theo dõi riêng gateway latency/error,
+EC2 inference E2E P50/P95, GPU utilization, VRAM, CPU, RAM và disk.
+
+Khi thêm Driver 2/3, clone template EC2 sau gate Driver 1, cấp origin riêng và
+set biến gateway tương ứng. Rollback bằng cách chuyển Cloud Run về revision
+trước hoặc đưa origin driver về instance/release trước; không rollback bằng
+xóa model/video đang dùng. Runbook đầy đủ:
+[`web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md`](../web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md).
 
 ## 4. AAOS Emulator
 

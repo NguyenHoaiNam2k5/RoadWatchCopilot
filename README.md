@@ -1,8 +1,30 @@
 # 🚗 RoadWatch Copilot
 
-Trợ lý cảnh báo ADAS đa phương thức hoạt động 100% offline trên thiết bị biên (Jetson Orin Nano). Hệ thống phân tích luồng video thời gian thực, tổng hợp ngữ cảnh rủi ro (va chạm, lệch làn, tốc độ) và phát cảnh báo giọng nói tiếng Việt tự nhiên, chính xác vị trí.
+Trợ lý cảnh báo ADAS đa phương thức cho camera trước. Pipeline perception,
+tracking, risk và cảnh báo chạy trên edge/runtime GPU; bản demo web công khai
+cho phép replay video, xem HUD/Engineer Dashboard và phát cảnh báo tiếng Việt.
+RoadWatch chỉ hỗ trợ cảnh báo, không tự lái, phanh hay điều khiển xe.
 
 👉 **[Tài liệu chi tiết: Project Brief & PRD](docs/PROJECT_BRIEF.md)**
+
+---
+
+## 🌐 Bản demo trực tuyến
+
+Mở demo tại **[c3-app-162 trên Cloud Run](https://c3-app-162-ivo7erh2oq-as.a.run.app)**.
+
+Luồng triển khai demo hiện tại:
+
+```text
+Browser HTTPS
+  → Cloud Run c3-app-162 (React UI + API gateway mỏng)
+  → EC2 GPU theo driver (FastAPI + ONNX CUDA + replay + tracking + risk + TTS/SLM)
+```
+
+Cloud Run không chạy model, không giữ inference session và không chứa model/video.
+Mọi `/api/*` được gateway chuyển tiếp đến EC2 của driver đã chọn; mỗi driver có
+state, model và media riêng. Hướng dẫn tái lập EC2 + Cloud Run, upload video và
+rollback nằm tại [`web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md`](web_demo/individual/DEPLOY_PERSONAL_EC2_GCP.md).
 
 ---
 
@@ -20,8 +42,8 @@ Dự án được cấu trúc theo dạng Monorepo với 3 thành phần độc 
 
 ```bash
 # Clone dự án
-git clone https://github.com/AI20K-Build-Cohort-2/team-p-162.git
-cd team-p-162
+git clone https://github.com/AI20K-Build-Phase-Cohort-3/P-162.git
+cd P-162
 
 # Chạy toàn bộ hệ thống bằng Docker (Web Dashboard + Edge Agent giả lập)
 make run-demo
@@ -126,8 +148,8 @@ RoadWatch-Copilot/
 | 1 | Source Code | `edge_agent/`, `training/`, `web_demo/` | ✅ |
 | 2 | README.md | [README.md](README.md) (Boilerplate cũ ở `docs/archive/`) | ✅ |
 | 3 | Architecture Diagram | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | ✅ |
-| 4 | AI Logs | LangSmith (3 env vars) + Auto AI Usage Logging | ✅ |
-| 5 | Live URL | Deploy lên Render/Vercel | ⚡ CI/CD sẵn |
+| 4 | AI Logs | Auto AI Usage Logging + auto-submit khi push | ✅ |
+| 5 | Live URL | [Cloud Run: c3-app-162](https://c3-app-162-ivo7erh2oq-as.a.run.app) | ✅ |
 | 6 | Video Demo | `presentation/` | 📝 |
 | 7 | Pitch Deck | `presentation/` | 📝 |
 | 8 | Development Journal | [docs/JOURNAL.md](docs/JOURNAL.md) | ✅ |

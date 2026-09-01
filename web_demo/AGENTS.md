@@ -291,6 +291,26 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260901-033 — Đồng bộ README và Public GCP deployment
+
+**PRE-WORK**
+
+- Ngày: 2026-09-01.
+- Trạng thái: `IN_PROGRESS`.
+- Mục tiêu: đưa README và phần `Public GCP — evaluation plane` về đúng kiến trúc demo đã deploy: Cloud Run `c3-app-162` phục vụ web/gateway, EC2 GPU riêng chạy inference và giữ state theo driver.
+- Baseline: Cloud Run URL public trả HTTP 200; README còn clone URL Cohort-2 và nhắc Render/Vercel; `docs/DEPLOYMENT.md` vẫn mô tả Cloud Run chạy model/media/replay trực tiếp.
+- Phạm vi: `README.md`, `docs/DEPLOYMENT.md` và ledger này; không thay đổi runtime, Cloud Run revision, EC2, model, asset hay secret.
+- DoD: README có URL public, clone URL đúng remote và sơ đồ cloud ngắn; deployment guide nêu đúng boundary/gateway/driver routing, cách kiểm tra và rollback; diff check pass, chỉ commit ba file tài liệu.
+- Guardrail/rollback: không ghi Elastic IP, credential hoặc asset nặng vào Git; không mô tả Cloud Run như inference/edge proof. Rollback là revert commit tài liệu.
+
+**POST-WORK — 2026-09-01**
+
+- Trạng thái: `PASS`.
+- Đã sửa `README.md`: mô tả đúng RoadWatch là hệ thống cảnh báo, thêm URL public Cloud Run `c3-app-162`, sơ đồ Browser → Cloud Run gateway → EC2 GPU theo driver, link runbook và clone URL đúng remote hiện tại; deliverable Live URL/AI usage logging không còn nhắc Render/Vercel hoặc LangSmith như requirement bắt buộc.
+- Đã sửa `docs/DEPLOYMENT.md` §3: khóa ranh giới Cloud Run/EC2, driver-origin runtime config, isolated state/upload/assets, kiểm tra Cloud Run, E2E gate, telemetry, scale Driver 2/3 và rollback revision/origin.
+- Evidence: Cloud Run `c3-app-162-00017-vg6` ở trạng thái ready và public URL trả HTTP 200 trước khi sửa docs; `git diff --check` PASS sau khi sửa. Không chạy inference vì đây chỉ là thay đổi tài liệu.
+- Release: commit riêng ba file tài liệu lên `main`; rollback bằng `git revert` commit này. Không thay đổi EC2, Cloud Run, asset, credential hoặc AI log collector.
+
 ### WORK-20260901-032 — Merge RoadWatch EC2/GCP/SLM branch into main
 
 **PRE-WORK**
