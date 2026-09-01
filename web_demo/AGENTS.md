@@ -291,6 +291,47 @@ không được chép vào file này. Chỉ lưu đường dẫn, hash, URL và 
 
 ## 12. Work Execution Ledger
 
+### WORK-20260901-036 — Loại Quick Start legacy và sửa link runbook
+
+**PRE-WORK**
+
+- Ngày: 2026-09-01.
+- Trạng thái: `IN_PROGRESS`.
+- Mục tiêu: bỏ Quick Start monorepo/root compose không còn là đường chạy khuyến nghị và sửa link runbook bị hỏng trong `web_demo/README.md` sau khi file đã chuyển sang `docs/`.
+- Baseline: root README còn hướng dẫn `make run-demo`/port 3000 cho compose legacy; `web_demo/README.md` trỏ đến `individual/DEPLOY_PERSONAL_EC2_GCP.md` không còn tồn tại.
+- Phạm vi: `README.md`, `web_demo/README.md`, ledger; không đổi quickstart local hiện hành, source/runtime/deployment hay asset.
+- DoD: Quick Start legacy bị loại, link dùng `../docs/DEPLOY_PERSONAL_EC2_GCP.md`, link/diff check pass; chỉ commit ba file tài liệu.
+- Guardrail/rollback: không xóa compose/Makefile legacy, chỉ bỏ hướng dẫn sai; rollback bằng revert commit.
+
+**POST-WORK — 2026-09-01**
+
+- Trạng thái: `PASS`.
+- Đã bỏ Quick Start monorepo trong `README.md`; README giờ chỉ dẫn người dùng đến đường chạy local hiện hành ở `web_demo/`.
+- Đã sửa `web_demo/README.md` trỏ runbook tới `../docs/DEPLOY_PERSONAL_EC2_GCP.md`.
+- Evidence: target runbook tồn tại, link cũ không còn và `git diff --check` pass. Không thay source/runtime/deploy hay xóa compose/Makefile legacy.
+- Release/rollback: commit riêng ba file tài liệu lên `main`; revert commit để phục hồi wording cũ nếu cần.
+
+### WORK-20260901-035 — Đồng bộ README kiến trúc với runtime RoadWatch hiện hành
+
+**PRE-WORK**
+
+- Ngày: 2026-09-01.
+- Trạng thái: `IN_PROGRESS`.
+- Mục tiêu: thay toàn bộ phần README từ `Kiến trúc Cốt lõi` đến EOF đang phản ánh prototype cũ bằng mô tả đúng source/deployment hiện hành.
+- Baseline đã xác minh: README còn tuyên bố TensorRT FP16, kinematics C++, depth/TTC như capability chính và SLM cập nhật ngưỡng/cảnh báo; source hiện chạy Python/FastAPI, ONNX Runtime provider theo môi trường, deterministic RiskEngine/AlertGovernor và SLM explanation-only bất đồng bộ.
+- Phạm vi: `README.md` và ledger này. Nguồn đối chiếu: `web_demo` config/pipeline/perception/risk/SLM/audio, ARM64 Compose, gateway và các docs deployment/architecture hiện hành.
+- DoD: README nêu đúng active runtime, event/data safety boundary, Cloud Run→EC2 deployment, repo structure, tech stack và trạng thái deliverable; không gọi TensorRT/Jetson benchmark là đã triển khai; markdown/diff check pass.
+- Guardrail/rollback: không sửa source/runtime/hạ tầng; không đưa IP, secret, model/video vào README. Rollback bằng revert commit tài liệu.
+
+**POST-WORK — 2026-09-01**
+
+- Trạng thái: `PASS`.
+- Đã thay `README.md` từ kiến trúc đến EOF: mô tả đúng chain perception → tracking/image-space evidence → RiskEngine/Traffic Context/AlertGovernor → canonical HUD/SQLite/audio; tách rõ Qwen SLM là explanation-only background worker có validator/fallback, không đổi threshold/severity hay tạo cảnh báo.
+- Đã thay inventory/tech stack/deploy plane/deliverable status: ONNX Runtime DirectML/CPU local và CUDA EC2, Cloud Run chỉ UI/gateway, EC2 stateful theo driver, Piper/browser audio, active `web_demo` runtime và TensorRT/Jetson chỉ là future readiness.
+- Evidence: đối chiếu `perception.py`, `risk.py`, `pipeline.py`, `slm.py`, `audio.py`, `tts.py`, `configs/default.json`, ARM64 Compose, gateway và deployment docs; kiểm tra toàn bộ link tương đối trong README tồn tại, `git diff --check` pass, search không còn claim TensorRT FP16/C++/SLM cập nhật TTC cũ.
+- Limitation: phần Quick Start nằm trước phạm vi yêu cầu vẫn gọi compose root legacy; `web_demo/README.md` còn link cũ `individual/...` sau lần move runbook. Hai điểm được giữ ngoài commit này để sửa tách bạch ở work kế tiếp.
+- Release/rollback: chỉ commit `README.md` và ledger sau review; revert commit để quay lại copy cũ. Không chạy inference vì source/runtime không đổi.
+
 ### WORK-20260901-034 — Đưa EC2/GCP runbook vào docs
 
 **PRE-WORK**

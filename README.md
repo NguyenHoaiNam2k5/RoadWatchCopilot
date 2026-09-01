@@ -36,20 +36,6 @@ Toàn bộ các file dung lượng lớn như Data, Models (weights) và Video t
 
 ---
 
-## ⚡ Quick Start (Monorepo)
-
-Dự án được cấu trúc theo dạng Monorepo với 3 thành phần độc lập, có thể chạy chung bằng Docker Compose để mô phỏng (Demo Day).
-
-```bash
-# Clone dự án
-git clone https://github.com/AI20K-Build-Phase-Cohort-3/P-162.git
-cd P-162
-
-# Chạy toàn bộ hệ thống bằng Docker (Web Dashboard + Edge Agent giả lập)
-make run-demo
-```
-*Truy cập Web Dashboard tại: http://localhost:3000*
-
 ## 🛣️ Chạy RoadWatch local để kiểm thử
 
 Thư mục `web_demo/` là bản chạy local của RoadWatch. Cách này phù hợp để kiểm
@@ -100,89 +86,161 @@ báo trạng thái degraded thay vì coi hệ thống đã sẵn sàng.
 
 ---
 
-## 🧠 Kiến trúc Cốt lõi (4-Tier Architecture)
+## 🧠 Kiến trúc hiện hành: deterministic alert, optional SLM
 
-RoadWatch Copilot vận hành dựa trên kiến trúc 4 tầng tối ưu hóa cho thiết bị biên (Edge Device):
-1. **Tầng 1 - Unified Perception Engine:** Xử lý bằng GPU (TensorRT FP16) trích xuất đặc trưng hình ảnh (Box 2D, Depth Z, Lane Line) siêu tốc.
-2. **Tầng 2 - Kinematics Engine:** Xử lý bằng CPU (C++) đa mục tiêu, theo dõi quỹ đạo, định lượng Time-to-Collision (TTC) và Cut-in.
-3. **Tầng 3 - Priority & Decision Matrix:** Rule-based logic cấp thấp đưa ra quyết định cảnh báo khẩn cấp (FCW) tức thì (0ms).
-4. **Tầng 4 - Asynchronous SLM:** Chạy ngầm phi tuyến tính phân tích ngữ cảnh động, cập nhật ngưỡng TTC và phát thanh TTS cảnh báo sớm.
-
-👉 **[Xem chi tiết Thiết kế Kiến trúc](docs/ARCHITECTURE.md)**
-
----
-
-## 📁 Cấu trúc dự án
+Đường chạy demo đang dùng nằm ở `web_demo/`. Cảnh báo critical được quyết định
+bởi logic deterministic; SLM chỉ bổ sung giải thích sau khi event đã được chấp
+nhận. Không có thành phần nào trong project điều khiển ga, phanh hoặc lái.
 
 ```text
-RoadWatch-Copilot/
-├── docs/                 # Tài liệu dự án (PRD, Architecture, Wireframe)
-├── edge_agent/           # [PHẦN 1] Code Edge AI Inference (YOLO, ONNX, OpenCV)
-├── training/             # [PHẦN 2] Môi trường Training Model GPU độc lập
-├── web_demo/             # [PHẦN 3] Web Dashboard
-│   ├── backend/          # FastAPI Backend
-│   └── frontend/         # React SPA (Vite)
-├── docker-compose.yml    # Mô phỏng triển khai toàn bộ hệ thống
-└── Makefile              # Các lệnh tự động hóa
+Video/camera
+  → Perception (object + traffic sign/speed + lane/drivable area)
+  → Tracking + temporal evidence + image-space kinematics
+  → RiskEngine + Traffic Context + AlertGovernor
+  → canonical event → HUD / SQLite evidence / beep + Piper TTS
+  └→ optional Qwen SLM explanation (background, accepted event only)
 ```
 
+### 1. Perception và evidence theo thời gian
+
+- Object baseline là YOLO11n; traffic-sign detector, speed-value classifier và
+  YOLOP lane/drivable-area là các head độc lập. UFLDv2, TwinLiteNet+ và các
+  detector fine-tune chỉ là candidate có promotion gate riêng.
+- `web_demo/backend/roadwatch/perception.py` chọn ONNX Runtime provider theo
+  môi trường. Windows có thể dùng DirectML; local không có GPU phù hợp có thể
+  degraded về CPU. Trên EC2 ARM64 GPU, acceptance gate yêu cầu object, sign,
+  speed và lane đều báo `CUDAExecutionProvider`; CPU fallback không được coi là
+  deploy pass.
+- Track giữ ID, lịch sử, class evidence, lateral motion và closing trend.
+  Khi không có CAN, radar, depth sensor và camera calibration hợp lệ, các đại
+  lượng chỉ là image-space proxy: không công bố khoảng cách mét, ego speed hay
+  TTC như ground truth.
+
+### 2. Risk, context và điều phối cảnh báo
+
+`RiskEngine` sinh FCW, lead-vehicle braking proxy, vulnerable road user,
+cut-in, cross-traffic, LDW và traffic/speed-sign event. `AlertGovernor` quyết
+định severity, temporal confirmation, debounce, cooldown, deduplication,
+preemption và suppression. Traffic Context v1 có các mode `off`, `shadow` và
+`enforce` để giảm alert overload ở giao thông đông; default demo là `enforce`.
+
+HUD, event history, SQLite evidence và audio đều dùng cùng canonical event ID,
+tránh banner/TTS diễn giải khác nhau. Piper `vi_VN-vais1000-medium` (nhãn demo
+**Trúc Ly**) là TTS baseline. Trong web/EC2 demo, browser là audio owner để
+phát WAV cho người dùng; single-owner lock ngăn audio overlap. VieNeu chỉ là
+candidate A/B, không phải release default.
+
+### 3. SLM giải thích, không ra quyết định
+
+Qwen2.5-0.5B-Instruct Q4F16 chạy qua ONNX Runtime CUDA trong profile EC2 khi
+được bật. Local default để SLM tắt. Worker FIFO có queue hữu hạn chỉ nhận event
+đã qua `AlertGovernor`, đóng gói evidence có cấu trúc, validate identity/value/
+threshold/format rồi lưu explanation. Model thiếu, queue đầy, quá hạn hoặc output
+không hợp lệ đều trả fallback xác định; warning/HUD/audio critical vẫn tiếp tục.
+
+SLM không được tạo event, thay severity, cập nhật threshold, suy ra TTC/khoảng
+cách thực hay phát lệnh lái xe. Đây là lớp giải thích kỹ thuật bất đồng bộ, không
+nằm trên critical path.
+
+### 4. Các plane chạy thực tế
+
+| Plane | Vai trò thực tế | Giới hạn |
+|---|---|---|
+| Windows local | Development, replay, test, DirectML/CPU smoke | Không đại diện cho performance edge GPU |
+| EC2 ARM64 GPU | Driver runtime: FastAPI, ONNX CUDA, replay, state, TTS/SLM | G5g/T4G là proxy ARM64, không phải Jetson benchmark |
+| Cloud Run `c3-app-162` | React build và same-origin API gateway | Không có model, video, inference state hay session state |
+| AAOS emulator | HMI/vehicle-contract simulation | Chưa có OEM/VinFast vehicle API |
+
+Browser chỉ gọi Cloud Run qua HTTPS; gateway chuyển `/api/*`, stream và upload
+giới hạn tới EC2 đúng driver. Mỗi driver có EC2, model/media/data/state riêng.
+Xem [architecture](docs/ARCHITECTURE.md), [deployment guide](docs/DEPLOYMENT.md)
+và [runbook EC2 + Cloud Run](docs/DEPLOY_PERSONAL_EC2_GCP.md).
+
+> TensorRT/INT8 và Jetson là hướng readiness tương lai, không phải runtime đã
+> benchmark/triển khai của demo hiện tại.
+
 ---
 
-## 🛠 Tech Stack
+## 📁 Cấu trúc repository
 
-| Component | Technology |
-|-----------|------------|
-| **AI/CV Models** | YOLOv8-nano, ByteTrack, Ultra-Fast Lane Detection |
-| **Inference/Edge** | ONNX Runtime, TensorRT (FP16/INT8), Python |
-| **Backend (Web)** | FastAPI, Uvicorn, WebSockets |
-| **Frontend (Web)**| React, TypeScript, Vite |
-| **Voice/TTS** | Piper TTS (Tiếng Việt Offline) |
-| **DevOps** | Docker, Docker Compose, GitHub Actions |
+```text
+P-162/
+├── web_demo/             # Runtime demo chính: FastAPI, React/Vite, risk, TTS, SLM, gateway
+│   ├── backend/roadwatch/ # Perception orchestration, tracking, risk, alert, audio, SLM
+│   ├── frontend/          # Landing, Driver HUD và Engineer Dashboard
+│   ├── gateway/           # Cloud Run same-origin proxy theo driver
+│   ├── configs/           # Default/release configuration
+│   ├── tests/             # Unit, contract và regression tests
+│   └── docker-compose.arm64-cloud.yml
+├── edge_agent/           # Prototype Layer 1–4 và test/reference lịch sử
+├── training/             # Fine-tune, export và evaluation nghiên cứu; không là runtime web demo
+├── docs/                 # Kiến trúc, deployment, safety, journal và worklog
+├── eval/                 # Evaluation report và benchmark evidence
+├── presentation/         # Pitch deck và demo materials
+├── docker-compose.yml    # Compose legacy/compatibility ở cấp repository
+└── Makefile              # Lệnh legacy/utility; xem web_demo README cho đường chạy hiện hành
+```
 
----
-
-## 📋 10 Deliverables cho Demo Day
-
-| # | Deliverable | File vị trí | Template có sẵn |
-|---|-------------|-------------|:---:|
-| 1 | Source Code | `edge_agent/`, `training/`, `web_demo/` | ✅ |
-| 2 | README.md | [README.md](README.md) (Boilerplate cũ ở `docs/archive/`) | ✅ |
-| 3 | Architecture Diagram | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | ✅ |
-| 4 | AI Logs | Auto AI Usage Logging + auto-submit khi push | ✅ |
-| 5 | Live URL | [Cloud Run: c3-app-162](https://c3-app-162-ivo7erh2oq-as.a.run.app) | ✅ |
-| 6 | Video Demo | `presentation/` | 📝 |
-| 7 | Pitch Deck | `presentation/` | 📝 |
-| 8 | Development Journal | [docs/JOURNAL.md](docs/JOURNAL.md) | ✅ |
-| 9 | Worklog | [docs/WORKLOG.md](docs/WORKLOG.md) | ✅ |
-| 10 | Evaluation Evidence | `eval/` | 📝 |
+Để chạy local hoặc tái lập deploy, dùng hướng dẫn trong
+[`web_demo/README.md`](web_demo/README.md) và runbook EC2/GCP, thay vì suy ra
+runtime từ compose root cũ.
 
 ---
 
-## 📊 AI Usage Logging (Yêu cầu BTC)
+## 🛠 Tech stack đang dùng
 
-Template đã tích hợp sẵn auto-logging hooks cho 6 AI tools:
+| Thành phần | Công nghệ / trạng thái |
+|---|---|
+| Perception | YOLO11n, traffic-sign detector, speed classifier, YOLOP; ONNX là đường deploy GPU |
+| Runtime inference | ONNX Runtime: DirectML/CPU local, CUDA trên EC2 ARM64 release |
+| Decision path | Python, OpenCV, tracking, image-space kinematics, RiskEngine, AlertGovernor, Traffic Context |
+| SLM | Qwen2.5-0.5B-Instruct Q4F16, ONNX Runtime CUDA, async validated explanation |
+| Backend/data | FastAPI, Uvicorn, WebSocket, SQLite evidence/history |
+| HMI/audio | React, TypeScript, Vite, browser Web Audio, Piper Vietnamese TTS |
+| Deploy | Docker Compose ARM64 on EC2; Node/Express gateway + Cloud Build/Cloud Run |
 
-| Tool | Cơ chế | Config |
-|------|--------|--------|
-| Claude Code | `.claude/settings.json` hooks | Tự động |
-| Cursor | `.cursor/hooks.json` | Tự động |
-| OpenAI Codex CLI | `.codex/hooks.json` | Tự động |
-| Gemini CLI | `.gemini/settings.json` | Tự động |
-| GitHub Copilot | `.github/hooks/hooks.json` | Tự động |
-| Antigravity IDE | Pre-push scan transcript | Tự động trên `git push` |
+---
 
-Tất cả prompts và tool calls được log vào `.ai-log/session.jsonl` và tự động submit lên grading server mỗi khi `git push`.
+## 📋 Deliverables Demo Day
 
-**ChatGPT / web tools khác** — log thủ công:
+| # | Deliverable | Vị trí / trạng thái |
+|---|---|---|
+| 1 | Source code | `web_demo/`, `edge_agent/`, `training/` — có |
+| 2 | README | [README.md](README.md) — có |
+| 3 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — có |
+| 4 | AI usage logs | Hooks + auto-submit khi push — có |
+| 5 | Live URL | [Cloud Run: c3-app-162](https://c3-app-162-ivo7erh2oq-as.a.run.app) — HTTP 200 đã kiểm tra |
+| 6 | Video demo | `presentation/` — cần bổ sung video final |
+| 7 | Pitch deck | [`presentation/pitch_deck.pptx`](presentation/pitch_deck.pptx) — có, cần chốt nội dung final |
+| 8 | Development journal | [docs/JOURNAL.md](docs/JOURNAL.md) — có |
+| 9 | Worklog | [docs/WORKLOG.md](docs/WORKLOG.md) — có, tiếp tục cập nhật evidence contributor |
+| 10 | Evaluation evidence | `eval/` — report có khung, cần điền kết quả/artefact final |
+
+---
+
+## 📊 AI Usage Logging
+
+Repository có hooks cho Claude Code, Cursor, Codex CLI, Gemini CLI, GitHub
+Copilot và Antigravity. Hook ghi vào `.ai-log/session.jsonl` và pre-push submit
+lên grading server khi có entry mới. Cài một lần sau khi clone:
+
+```bash
+bash scripts/setup_hooks.sh
+```
+
+Với công cụ không có hook, dùng logger thủ công:
+
 ```bash
 bash scripts/_pyrun.sh scripts/log_manual.py --tool chatgpt --prompt "What you asked"
 ```
 
-> ⚠️ Chạy `bash scripts/setup_hooks.sh` một lần sau khi clone để cài pre-push hook.
+Không commit `.ai-log`, token hoặc transcript nhạy cảm.
 
 ---
 
-## 📖 Đọc Technical Guidebook (Của BTC)
+## 📖 Technical guidebook
 
-**Online (khuyến nghị):** [phoenix.note.transformerlabs.ai/technical-book](https://phoenix.note.transformerlabs.ai/technical-book)
-Đăng nhập bằng GitHub (cùng account đã được BTC mời vào org `AI20K-Build-Cohort-2`).
+[Technical guidebook của BTC](https://phoenix.note.transformerlabs.ai/technical-book)
+
+Đăng nhập bằng GitHub account đã được BTC mời; không hard-code tên cohort cũ vào
+hướng dẫn vận hành dự án.
